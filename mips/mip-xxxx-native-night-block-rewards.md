@@ -1309,12 +1309,6 @@ Cardano data stable on Cardano:
 6. verify the Cardano Reserve releases that are stable on Cardano and the resulting `unassigned_released`; and
 7. compare the result with Midnight's settlement records, claimable balances, and withdrawals.
 
-A public conformance repository linked from this MIP publishes normative JSON and SCALE test
-vectors for every step. At least one
-independent reference implementation, maintained outside the node runtime crate, MUST reproduce the
-vectors before activation. An indexer response is not itself proof of correctness; operators can
-verify against their own Midnight and Cardano nodes.
-
 ## Appendix C: Halt and reconciliation as a diagram
 
 The diagram shows **Halt and reconciliation**. It is not normative.
