@@ -307,8 +307,9 @@ that anyone retains a usable recovery credential.
 `persistentHash<T>(v)`. The bracketed values below are typed tuples, in
 declaration order. Each new domain is the exact ASCII byte string shown,
 with the indicated width and no trailing zeros, according to
-[MIP-0021](./mip-0021-domain-separation.md). Existing device-entry and
-legacy tags retain their specified encodings.
+[MIP-0021](./mip-0021-domain-separation.md). Format 1 requires these typed
+preimages and tags. It is not an alias for the legacy `midnight:account:boot:*`
+recipes. Existing device-entry and fixed-key encodings retain their specified domains.
 
 | Symbol | Domain | Type |
 |---|---|---|
@@ -1206,7 +1207,11 @@ in-place mode change, migration, or bootstrap reset.
   implements the mode for [Passport #211](https://github.com/midnightntwrk/passport/issues/211).
   The [original receipt](https://github.com/midnightntwrk/passport/blob/b94f77eb3a819364924d59aa28191729d9bb7825/contract/evidence/signed-bootstrap/signed-bootstrap-conformance.json)
   identifies the [node harness at `9e14998`](https://github.com/midnightntwrk/passport/blob/9e14998e68f4d09ef9298a66925f89c0c20e6ae3/contract/src/tests/signed-bootstrap-conformance.ts)
-  used for the software-authenticator run.
+  used for the software-authenticator run. The harness compared the session
+  user handle with the deployed address, then supplied a software key through
+  the external-credential adapter. The [browser adapter test](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/tests/signed-bootstrap-client.ts#L160-L186)
+  checked fixture bytes. The tests at this revision do not verify the
+  deployed address in browser creation options through the session helper.
   The node accepted ten transactions, including activation and a pending
   recovery veto. Activation measured `k=18` and 193,751 rows, with one
   29.320 s, 6,460-byte proof observation. The later [client resume regressions](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/tests/signed-bootstrap-resume.ts)
