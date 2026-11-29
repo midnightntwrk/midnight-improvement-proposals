@@ -431,31 +431,37 @@ under section 8.
 
 **Interrupted onboarding.** Before either approval, the client MUST verify
 the network, expected account, commitment, policy and complete deployed
-verifier roster against trusted artefacts. Verify or disclose the intended
-maintenance posture. Protect the temporary key separately from proof inputs
-and from the serialisable public-data record. Durably retain the deployment
-intent before first submission so that retries preserve the deployed address.
-Persist credential metadata with the account and policy before the registration
-trial, and the complete validated approvals before activation submission.
-The client can rebuild the proof from these approvals and record a
-transaction identifier when the transport supplies one. Credentials MUST NOT be recreated automatically on retries:
-reserve registration and approval per account across any concurrent sessions
-and check for existing credentials or outstanding approvals. Use known
-credential IDs in `excludeCredentials` where available. An unsupported
-unsigned candidate may be discarded explicitly before approval.
+verifier roster against trusted artefacts. It MUST verify the maintenance
+policy and disclose any retained authority. The client MUST protect the
+temporary secret and persist the deployment intent before first submission
+so that a retry uses the same account. It MUST persist the credential ID,
+key and account/policy mapping before any registration trial, validate the
+activation assertion before temporary signing, and retain both complete
+approvals before proving or submitting. A retry MUST NOT implicitly register
+another credential or approve a different key. The client MUST coordinate
+registration and approval across concurrent sessions. A candidate whose
+assertion fails the profile may be discarded explicitly before approval.
+The client SHOULD include known credential IDs in `excludeCredentials`.
 
-After a lost reply, verify the deployment and confirmed state. Resubmit the
-same approval only while the expected account is dormant. Once trusted state
-shows `booted` and a cleared commitment, stop activation retries and erase
-protected copies of the temporary secret. Confirm successful onboarding only
-when the intended singleton epoch-0, counter-0 installation is verified.
-If the roster has advanced, inspect the first consumed state in trusted
-contract-action history and recheck current state for recovery. Missing history
-leaves completion unconfirmed. A different initial device or recovery
-replacement must be reported as a distinct outcome. A retained approval permits completing the same target
-after loss of `b`. Loss of both leaves only independently usable recovery
-or abandonment. Clients SHOULD avoid funding dormant accounts and MUST report
-loss of access accurately.
+Before retrying, the client MUST check trusted state for the intended
+deployment. It MAY resubmit the same approvals only while the expected
+account is dormant. Once trusted state establishes that this account has
+consumed bootstrap authority (`booted = true` and a cleared commitment),
+the client MUST stop activation retries, retire the bootstrap record and
+erase the temporary signing secret, including any protected durable copy.
+An unavailable observation alone MUST NOT trigger retirement. The client
+MUST retain ordinary device, viewing and recovery metadata. Retirement
+is independent of whether the intended installation can still be confirmed.
+
+The client MUST confirm successful onboarding only on trusted evidence
+that activation installed exactly the intended epoch-0, counter-0 device.
+If current state no longer establishes that fact, the client MUST distinguish
+an unconfirmed installation, a different first device, and replacement by
+recovery when the evidence permits. An approval or transaction identifier
+alone cannot establish the outcome. A retained approval permits completing
+the same target after loss of `b`. Loss of both leaves only independently
+usable recovery or abandonment. Clients SHOULD avoid funding dormant
+accounts and MUST report loss of access accurately.
 
 ### 4. Seam instantiation
 
@@ -1196,18 +1202,39 @@ in-place mode change, migration, or bootstrap reset.
   clears the reference device set at finalisation before installing the
   successor. The merged correction and its evidence limits are recorded
   in [MIP-0022's implementation section](./mip-0022-account-recovery.md#implementation).
-- **Signed bootstrap.** [Passport #216](https://github.com/midnightntwrk/passport/pull/216)
-  implements section 3.2 for [Passport #211](https://github.com/midnightntwrk/passport/issues/211).
-  [Passport #220](https://github.com/midnightntwrk/passport/pull/220) reconciles the local design and evidence.
-  The [pinned evidence map](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/evidence/signed-bootstrap/README.md)
-  identifies the revision measured for each result. A local node accepted
-  activation with an OpenSSL software authenticator. The circuit measured
-  `k=18` and 193,751 rows, with one 29.320 s, 6,460-byte proof observation.
-  Hardware authenticator coverage, every on-node recovery ordering, and
-  unrestricted malicious-witness testing remain outside these measurements.
-  Two off-curve host-panic cases have no constraint-stage result. See the [reference client](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/SIGNED-BOOTSTRAP.md)
-  for storage, transport and confirmation responsibilities and [SDK #140](https://github.com/midnightntwrk/midnight-passport-sdk/issues/140)
-  for production integration.
+- **Signed bootstrap evidence.** [Passport #216](https://github.com/midnightntwrk/passport/pull/216)
+  implements the mode for [Passport #211](https://github.com/midnightntwrk/passport/issues/211).
+  The [original receipt](https://github.com/midnightntwrk/passport/blob/b94f77eb3a819364924d59aa28191729d9bb7825/contract/evidence/signed-bootstrap/signed-bootstrap-conformance.json)
+  identifies the [node harness at `9e14998`](https://github.com/midnightntwrk/passport/blob/9e14998e68f4d09ef9298a66925f89c0c20e6ae3/contract/src/tests/signed-bootstrap-conformance.ts)
+  used for the software-authenticator run.
+  The node accepted ten transactions, including activation and a pending
+  recovery veto. Activation measured `k=18` and 193,751 rows, with one
+  29.320 s, 6,460-byte proof observation. The later [client resume regressions](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/tests/signed-bootstrap-resume.ts)
+  cover missing transaction identifiers, advanced rosters, unavailable
+  history and recovery replacement. Those results come from local tests.
+  The historical node run does not exercise these later client fixes.
+- **Point-validation evidence.** The [native results](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/evidence/signed-bootstrap/constraints.json)
+  distinguish raw-input preprocessing, coordinate-bound native assignment and
+  full-activation checks. For both `Q` and `R`, the assignment projection
+  accepted the Jubjub identity `(0, 1)`, which belongs to the prime-order
+  subgroup. Raw activation preprocessing rejected it. The [activation circuit](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/contracts/account-bootstrap.compact)
+  explicitly rejects the identity. The [constraint tester](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/tests/signed-bootstrap-constraints.rs)
+  did not test that explicit assertion at the constraint stage with unchecked
+  identity witnesses. Off-curve projections for both points panicked in host
+  arithmetic before constraint evaluation. The [evidence map](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/evidence/signed-bootstrap/README.md)
+  records other boundaries, including the software authenticator and incomplete
+  on-node recovery orderings.
+- **Reference client.** The [session implementation](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/wallet/account.ts)
+  releases the in-memory key on trusted consumption. Integrations that store
+  the temporary scalar must supply its optional `eraseTemporaryKey` callback
+  to remove the durable copy. The session persists the retired record. When
+  the live roster has advanced, the client inspects the first consumed state
+  in contract-action history and rechecks current state for recovery. It can
+  complete after a lost reply without a transaction ID. The reference uses
+  callbacks for trusted chain observation, deployment verification and
+  persistence. Integrators provide atomic reservation across independent
+  processes or tabs. [SDK #140](https://github.com/midnightntwrk/midnight-passport-sdk/issues/140)
+  tracks production integration.
 - This MIP contains no implementation code; the artefacts above are
   its evidence base, and the reference implementation is an acceptance
   criterion, to be linked at its public location on submission.
@@ -1292,7 +1319,9 @@ Conformance is demonstrated by a suite exercising, against a real node:
       approved request. Exercise interrupted deployment, registration and
       submission, including a lost receipt; preserve the original credential,
       refuse replacement after approval, reject an unsupported assertion
-      before temporary signing and verify recovery/retirement outcomes.
+      before temporary signing and verify recovery/retirement outcomes. Show
+      that trusted consumption retires the temporary key even when the initial
+      installation is unconfirmed, and that the ordinary metadata survives.
       Exercise loss of the temporary key with and without a retained approval.
     - Record actual proof verification and on-node state transitions, artefact
       identities, size and proving observations. Separate node, runtime,
