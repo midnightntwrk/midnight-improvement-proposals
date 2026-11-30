@@ -40,8 +40,8 @@ multi-key account contract recommended by MPS-0018, and it instantiates
 the authorisation seam that the Contract Custody of Midnight-Native
 Assets MIP (hereafter "the custody MIP") deliberately left abstract.
 
-Authorisation is by digital signature: each device holds an independent
-Schnorr keypair on the JubJub curve, and every asset-releasing circuit
+In the base scheme, each device holds an independent Schnorr keypair
+on the JubJub curve, and every asset-releasing circuit
 verifies, in-circuit, a signature over a challenge that binds the
 account, the circuit, its arguments, the witness values it consumes
 (pinning the private state the operation executes against), and a
@@ -69,6 +69,11 @@ rolling, single-use entries, so no stable device identifier ever rests
 in ledger state; it carries an epoch mechanism that revokes every
 stale authorisation in one step, and a recovery seam, left abstract
 here, for the recovery-paths MIP recommended by MPS-0018.
+
+An account supporting MIP-0030 can also deploy before its first passkey
+exists. The client uses the new account address as the WebAuthn user
+handle. A temporary Jubjub key authorises installation of that passkey,
+and the passkey proves possession under the policy fixed at deployment.
 
 ## Motivation
 
@@ -141,9 +146,10 @@ interpreted as described in RFC 2119.
 - **Device**: a key-holding party able to authorise account operations:
   a phone, a laptop, a hardware module, or a threshold committee
   presenting a single group key (section 7).
-- **Device key**: an independent Schnorr keypair `(sk, pk = sk·G)` on
-  the JubJub curve. Device keys are never derived from one another or
-  from a shared seed.
+- **Device key**: an independent signing keypair. The base scheme uses
+  Schnorr on JubJub (`pk = sk·G`). The optional bootstrap in section 3.2
+  installs a MIP-0030 P-256 device key. Device keys are never derived
+  from one another or from a shared seed.
 - **Device entry**: the domain-separated hash of a device public key
   together with the account address, the current epoch, and the
   device's use counter, stored as a single-use element of the
@@ -161,7 +167,7 @@ interpreted as described in RFC 2119.
 
 ### 2. Curve and hash
 
-The signature scheme is Schnorr over the JubJub curve with a challenge
+The base signature scheme is Schnorr over the JubJub curve with a challenge
 computed by the Compact standard library's persistent hash:
 
 - **Group.** The prime-order subgroup of JubJub, the twisted Edwards
@@ -214,7 +220,7 @@ export ledger auth_nonce: Uint<64>;
 // most one call.
 ```
 
-The device entry for a public key `pk` at use counter `k` is:
+The device entry for a JubJub public key `pk` at use counter `k` is:
 
 ```compact
 persistentHash<[Bytes<32>, ContractAddress, JubjubPoint, Uint<32>, Uint<64>]>(
@@ -223,9 +229,9 @@ persistentHash<[Bytes<32>, ContractAddress, JubjubPoint, Uint<32>, Uint<64>]>(
 ```
 
 where `DST_DEVICE` is the domain-separation tag
-`"midnight:account:device:v1"`, zero-padded to 32 bytes. The original tags of this MIP are to be
-registered under the registry recommended by MPS-0027. Section 3.2 introduces domains following MIP-0021
-and preserves this existing entry encoding.
+`"midnight:account:device:v1"`, zero-padded to 32 bytes. The original tags
+of this MIP are to be registered under the registry recommended by MPS-0027.
+Section 3.2 uses MIP-0021 domains for the new bootstrap hashes.
 
 Each bound element carries an obligation. The account address makes
 entries for the same key in different accounts unequal, so a device
@@ -286,8 +292,8 @@ offer this additional mode. The deployer commits to an independent temporary
 Jubjub public key and a relying-party policy before the account has an
 address. Once the address exists, the temporary key approves the choice of
 first passkey. The passkey supplies a separate assertion proving possession.
-The contract MUST verify both approvals in-circuit. The temporary key is never
-a device and grants no authority over custody, device management or recovery.
+The contract MUST verify both approvals in-circuit. The temporary key's sole
+authority is to install the first passkey. Only the passkey enters the device set.
 
 **Mode and state.** An account offering both modes MUST fix its mode at
 deployment. The reference ABI appends `initial_bootstrap_mode: Uint<8>`
@@ -297,11 +303,12 @@ Mode 0 requires a zero network field and selects only fixed-key activation.
 Mode 1 requires a nonzero network domain `N` and nonzero boot commitment
 `B` and selects only signed activation. Other values MUST reject. Start with
 an empty device set, zero device count, epoch and authorisation nonce,
-`booted = false`, and an unconsumed commitment. Neither mode permits switching, replacing or resetting
-bootstrap authority. The client MUST be able to construct the viewing key,
-birth recovery public key and wrap, veto window and all deployment inputs
-without the future passkey or its PRF. A stored wrap alone does not establish
-that anyone retains a usable recovery credential.
+`booted = false`, and an unconsumed commitment. The mode and bootstrap
+authority are fixed at deployment. The client MUST be able to prepare every
+deployment input, including the viewing key, birth recovery public key and
+wrap, and veto window, independently of the future passkey and its PRF.
+Clients MUST describe recovery readiness according to the credentials
+actually retained. A stored wrap alone does not establish usable recovery.
 
 **Network, policy and encodings.** Write `H<T>(v)` for Compact
 `persistentHash<T>(v)`. The bracketed values below are typed tuples, in
@@ -325,10 +332,10 @@ zero bytes to form `id41`. Bind its genesis and a fixed chain-instance
 checkpoint. Height zero uses the genesis hash. Use a published distinguishing
 checkpoint for networks that share genesis. Decode both hashes from RPC hex
 as raw 32 bytes in displayed order. The reference client rejects an all-zero
-genesis or checkpoint hash. Clients MUST verify this configuration
-against the intended chain before deployment and again before approval,
-and compare the result to the sealed field. Activation reads the sealed
-field. A state clone with the same configuration is outside this guarantee.
+genesis or checkpoint hash. Clients MUST verify this configuration against
+the intended chain before deployment. Before approval they MUST repeat the
+check and compare the computed `N` to the sealed field. Activation reads
+that field. A state clone with the same configuration is outside this guarantee.
 
 ```text
 N = H<[Bytes<21>, Uint<8>, Bytes<41>, Bytes<32>, Uint<64>, Bytes<32>]>(
@@ -407,9 +414,20 @@ can enforce subgroup membership. A cofactor-only small-order check does not
 establish it. Check `c < r_J` and `0 <= s < r_J` before any reducing cast,
 then require `sG = R + cQ`. Neither private key enters proof generation.
 
-**Activation.** The signed circuit accepts `Q, pk, policy, R, s: Field,
-grind_nonce: Uint<64>, authenticatorData: Bytes<37>, passkey_sig,
-chrome_grease: Boolean`. It MUST require mode 1, `booted = false`, a nonzero
+**Activation.** The reference circuit `activate_initial_passkey` takes the
+following arguments. Here `temporary_pk`, `sig_r`, and `sig_s` are the
+`Q`, `R`, and `s` defined above.
+
+```compact
+activate_initial_passkey(
+  temporary_pk: JubjubPoint, pk: Secp256r1Point, policy: WebAuthnPolicy,
+  sig_r: JubjubPoint, sig_s: Field, grind_nonce: Uint<64>,
+  authenticator_data: Bytes<37>, passkey_sig: Secp256r1EcdsaSignature,
+  chrome_grease: Boolean
+): []
+```
+
+The circuit MUST require mode 1, `booted = false`, a nonzero
 `boot`, an empty device set, and zero device count, epoch and `auth_nonce`.
 It recomputes `B` from the sealed `N` and witnesses, checks it against
 `boot`, recomputes `I`, and verifies both signatures. It computes the
@@ -428,9 +446,9 @@ and sealed configuration retain their values. An abort MUST leave state
 unchanged. `round` is excluded from the intent so a deposit or inbox append
 cannot invalidate approval. Pending recovery and its deadline survive
 activation, permitting the installed device to veto it. If recovery finalises
-first it MUST consume bootstrap authority, permanently invalidating cached
-approvals. If it finalises after activation it retires the installed device
-under section 8.
+first, it MUST set `booted = true` and clear `boot`, permanently invalidating
+cached approvals. If it finalises after activation, it retires the installed
+device under section 8.
 
 **Interrupted onboarding.** Before either approval, the client MUST verify
 the network, expected account, commitment, policy and complete deployed
@@ -441,11 +459,13 @@ so that a retry uses the same account. As soon as the client obtains the
 credential ID and public key from registration, it MUST persist them with
 their account and policy before requesting an assertion. It MUST validate
 the activation assertion before temporary signing and retain both complete
-approvals before proving or submitting. A retry MUST NOT implicitly register
-another credential or approve a different key. The client MUST coordinate
-registration and approval across concurrent sessions. A candidate whose
-assertion fails the profile may be discarded explicitly before approval.
-The client SHOULD include known credential IDs in `excludeCredentials`.
+approvals before proving or submitting. When a saved credential exists,
+a retry MUST use it and MUST NOT implicitly approve a different key. If
+the candidate fails the profile, the client MAY explicitly discard it before
+temporary signing. Once a signed approval can be submitted, the client
+MUST refuse further registration for that account. It MUST coordinate
+registration and approval across concurrent sessions and SHOULD include
+known credential IDs in `excludeCredentials`.
 
 Before retrying, the client MUST check trusted state for the intended
 deployment. It MAY resubmit the same approvals only while the expected
@@ -758,8 +778,8 @@ WebAuthn policy on subsequent device-authorised calls.
   device map to support future per-device scheme agility; under this
   MIP's base device scheme, devices use v1. Section 3.2 is an optional
   deployment mode for accounts that also implement the MIP-0030 P-256 arm.
-  Its format, scheme and profile are bound by separate domains. It changes
-  neither the existing Jubjub device recipes nor the r1 device-entry recipe.
+  Both the bootstrap commitment and the installation intent bind the format,
+  scheme, and profile. Section 3.2 uses the existing r1 device-entry recipe.
 
 ## Rationale
 
@@ -1208,6 +1228,9 @@ in-place mode change, migration, or bootstrap reset.
   in [MIP-0022's implementation section](./mip-0022-account-recovery.md#implementation).
 - **Signed bootstrap evidence.** [Passport #216](https://github.com/midnightntwrk/passport/pull/216)
   implements the mode for [Passport #211](https://github.com/midnightntwrk/passport/issues/211).
+  The [Passport amendment](https://github.com/midnightntwrk/passport/blob/110cdc9620641f7080156ae668a21ab41dec8bca/docs/mps-mip/mips/mip-0013-temporary-jubjub-bootstrap-amendment.md)
+  maps each conformance case to its evidence. The [independent vectors](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/evidence/signed-bootstrap/independent-vectors.json)
+  give byte-exact examples for implementers.
   The [original receipt](https://github.com/midnightntwrk/passport/blob/b94f77eb3a819364924d59aa28191729d9bb7825/contract/evidence/signed-bootstrap/signed-bootstrap-conformance.json)
   identifies the [node harness at `9e14998`](https://github.com/midnightntwrk/passport/blob/9e14998e68f4d09ef9298a66925f89c0c20e6ae3/contract/src/tests/signed-bootstrap-conformance.ts)
   used for the software-authenticator run. The harness compared the session
@@ -1217,7 +1240,9 @@ in-place mode change, migration, or bootstrap reset.
   deployed address in browser creation options through the session helper.
   The node accepted ten transactions, including activation and a pending
   recovery veto. Activation measured `k=18` and 193,751 rows, with one
-  29.320 s, 6,460-byte proof observation. The later [client resume regressions](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/tests/signed-bootstrap-resume.ts)
+  6,460-byte proof. The 29.320-second measurement included provider lookup,
+  loading, and local HTTP transfer. It excluded signing, wallet balancing,
+  and inclusion. The later [client resume regressions](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/tests/signed-bootstrap-resume.ts)
   cover missing transaction identifiers, advanced rosters, unavailable
   history and recovery replacement. Those results come from local tests.
   The historical node run does not exercise these later client fixes. The
@@ -1232,7 +1257,7 @@ in-place mode change, migration, or bootstrap reset.
   explicitly rejects the identity. The [constraint tester](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/tests/signed-bootstrap-constraints.rs)
   did not test that explicit assertion at the constraint stage with unchecked
   identity witnesses. Off-curve projections for both points panicked in host
-  arithmetic before constraint evaluation. The [evidence map](https://github.com/midnightntwrk/passport/blob/f63af64fd453bce0415dfcfe6e0ca3a4e50e09ae/contract/evidence/signed-bootstrap/README.md)
+  arithmetic before constraint evaluation. The [evidence map](https://github.com/midnightntwrk/passport/blob/110cdc9620641f7080156ae668a21ab41dec8bca/contract/evidence/signed-bootstrap/README.md)
   records other boundaries, including the software authenticator and incomplete
   on-node recovery orderings.
 - **Reference client.** On trusted consumption, the [session implementation](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/wallet/account.ts#L615-L633)
@@ -1256,7 +1281,8 @@ in-place mode change, migration, or bootstrap reset.
 
 ## Testing
 
-Conformance is demonstrated by a suite exercising, against a real node:
+Demonstrate cases 1–10 against a real node. Case 11 specifies additional
+coverage for implementations that offer signed bootstrap.
 
 1. **Authorisation happy path**: a gated call with a valid signature
    from an active device executes; `auth_nonce` and `round` advance
@@ -1314,6 +1340,7 @@ Conformance is demonstrated by a suite exercising, against a real node:
 11. **Optional signed bootstrap**: an implementation advertising section 3.2
     MUST demonstrate successful activation on-node and exercise the following
     conformance cases. Identify the enforcing layer for each observation:
+
     - Deploy before passkey creation. Use the raw address as the user handle,
       verify both approvals and install precisely the computed entry.
       Independently reproduce the typed hashes, signatures and entry using
