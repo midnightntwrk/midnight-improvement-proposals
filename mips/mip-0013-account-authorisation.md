@@ -1232,7 +1232,7 @@ in-place mode change, migration, or bootstrap reset.
   explicitly rejects the identity. The [constraint tester](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/tests/signed-bootstrap-constraints.rs)
   did not test that explicit assertion at the constraint stage with unchecked
   identity witnesses. Off-curve projections for both points panicked in host
-  arithmetic before constraint evaluation. The [evidence map](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/evidence/signed-bootstrap/README.md)
+  arithmetic before constraint evaluation. The [evidence map](https://github.com/midnightntwrk/passport/blob/f63af64fd453bce0415dfcfe6e0ca3a4e50e09ae/contract/evidence/signed-bootstrap/README.md)
   records other boundaries, including the software authenticator and incomplete
   on-node recovery orderings.
 - **Reference client.** On trusted consumption, the [session implementation](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/wallet/account.ts#L615-L633)
