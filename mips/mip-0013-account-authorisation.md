@@ -357,9 +357,11 @@ B = H<[Bytes<21>, Uint<16>, Bytes<32>, JubjubPoint,
 ```
 
 **Approval after deployment.** Use the raw 32-byte deployed address `A`
-as the WebAuthn registration `user.id`. Persist the credential ID, public key
-and its mapping to the account and policy. Registration metadata is a lookup
-aid. It does not authenticate the installed key. Let `x,y` be the canonical
+as the WebAuthn registration `user.id`. A returned user handle can help the
+client locate the account. The circuit verifies the temporary signer's
+authority to install the specific key and the passkey's proof of possession.
+It does not verify which user handle was used during registration.
+Let `x,y` be the canonical
 32-byte little-endian P-256 coordinates obtained from the Compact
 `secp256r1PointX/Y(pk) as Bytes<32>` representation. With `A = kernel.self()`,
 `B = boot` and the current epoch and authorisation nonce read from ledger
@@ -435,9 +437,10 @@ the network, expected account, commitment, policy and complete deployed
 verifier roster against trusted artefacts. It MUST verify the maintenance
 policy and disclose any retained authority. The client MUST protect the
 temporary secret and persist the deployment intent before first submission
-so that a retry uses the same account. It MUST persist the credential ID,
-key and account/policy mapping before any registration trial, validate the
-activation assertion before temporary signing, and retain both complete
+so that a retry uses the same account. As soon as the client obtains the
+credential ID and public key from registration, it MUST persist them with
+their account and policy before requesting an assertion. It MUST validate
+the activation assertion before temporary signing and retain both complete
 approvals before proving or submitting. A retry MUST NOT implicitly register
 another credential or approve a different key. The client MUST coordinate
 registration and approval across concurrent sessions. A candidate whose
@@ -1053,11 +1056,11 @@ maintenance is available, or migration to a corrected deployment
 where maintenance authority has been retired. Updating this document
 does not alter an installed verifier or clear existing account state.
 
-Existing fixed-key deployments, addresses, commitments, domain tags and
-authorisation recipes remain valid. Support for section 3.2 is optional.
-Its reference implementation uses a schema-4 artefact with two additional
-constructor arguments and a new verifier. Clients MUST select compatible
-artefacts explicitly, including the original ABI for schema-3 deployments.
+The optional mode preserves the fixed-key commitment and authorisation
+recipes. Each existing schema-3 account keeps its deployed address and
+verifiers. Clients MUST select that deployment's matching artefacts and ABI.
+The reference uses a schema-4 artefact with two additional constructor
+arguments and a new verifier for signed activation.
 The signed mode applies to new deployments. This specification defines no
 in-place mode change, migration, or bootstrap reset.
 
@@ -1217,7 +1220,10 @@ in-place mode change, migration, or bootstrap reset.
   29.320 s, 6,460-byte proof observation. The later [client resume regressions](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/tests/signed-bootstrap-resume.ts)
   cover missing transaction identifiers, advanced rosters, unavailable
   history and recovery replacement. Those results come from local tests.
-  The historical node run does not exercise these later client fixes.
+  The historical node run does not exercise these later client fixes. The
+  evidence for signed bootstrap establishes bounded implementation results.
+  An independent cryptographic review and a formal soundness proof for this
+  bootstrap mode remain outside that evidence.
 - **Point-validation evidence.** The [native results](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/evidence/signed-bootstrap/constraints.json)
   distinguish raw-input preprocessing, coordinate-bound native assignment and
   full-activation checks. For both `Q` and `R`, the assignment projection
@@ -1229,11 +1235,15 @@ in-place mode change, migration, or bootstrap reset.
   arithmetic before constraint evaluation. The [evidence map](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/evidence/signed-bootstrap/README.md)
   records other boundaries, including the software authenticator and incomplete
   on-node recovery orderings.
-- **Reference client.** The [session implementation](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/wallet/account.ts)
-  releases the in-memory key on trusted consumption. Integrations that store
-  the temporary scalar must supply its optional `eraseTemporaryKey` callback
-  to remove the durable copy. The session persists the retired record. When
-  the live roster has advanced, the client inspects the first consumed state
+- **Reference client.** On trusted consumption, the [session implementation](https://github.com/midnightntwrk/passport/blob/941b1b383bb069866607ef528894edb1b9823e3c/contract/src/wallet/account.ts#L615-L633)
+  marks the record retired in memory and releases its temporary key reference.
+  It then awaits `eraseTemporaryKey`, if supplied, before calling `persist`.
+  Integrations that store the temporary scalar must supply the erasure callback
+  to delete their durable copy. If erasure rejects, the call exits before
+  persistence. If persistence rejects after erasure, the durable record may
+  still show its previous state. Both failures propagate even though the
+  in-memory record is retired. When the live roster has advanced, the client
+  inspects the first consumed state
   in contract-action history and rechecks current state for recovery. It can
   complete after a lost reply without a transaction ID. The reference uses
   callbacks for trusted chain observation, deployment verification and
