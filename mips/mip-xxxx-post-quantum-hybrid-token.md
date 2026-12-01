@@ -228,7 +228,7 @@ No prover-key cap is promised. Native secp256k1 verification is already 90–570
 
 AND is the hybrid. OR would accept a signature from whichever algorithm an attacker can forge. Checking only Ed25519 would ignore the post-quantum key. Checking only ML-DSA-65 would claim a verifier Compact does not have.
 
-The on-chain post-quantum check that Compact can run today is a commitment opening under `persistentHash`, or the unchecked `pqCommit` already deployed. Neither is FIPS 204. This MIP keeps the application rule as ML-DSA-65 AND Ed25519, and asks for the builtin rather than pretending the opening is ML-DSA.
+The on-chain post-quantum check that Compact can run today is a commitment opening under `persistentHash`. A Compact 0.36.1 module that registers `persistentHash("qvitrn-rev-v1" || REV)` and spends only when that preimage opens and Ed25519 verifies the intent binding compiles with `proof: true`. Measured prover keys: register 11 MB, spend 289 MB. The spend size is the Ed25519 builtin, not the opening. This opening is not FIPS 204. An application that wants ML-DSA-65 still checks that signature before it builds the proof.
 
 The registry is later. [PR 104](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/104) remains the registry tracker. [MIP-0004](https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0004-fungible-token-standard-with-utxo.md) and the native shielded and unshielded profiles are different standards. [MIP-0018](https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0018-on-chain-token-metadata.md) is not changed here.
 
