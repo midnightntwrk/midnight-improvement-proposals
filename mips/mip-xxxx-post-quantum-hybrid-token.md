@@ -67,27 +67,28 @@ Both signatures are over the same message. ML-DSA-65 additionally binds a contex
 
 | Algorithm | Public key | Signature | Context |
 |---|---|---|---|
-| ML-DSA-65 (FIPS 204) | 1952 bytes | 3309 bytes | 15-byte ASCII `qvitrn-token-1` |
+| ML-DSA-65 (FIPS 204) | 1952 bytes | 3309 bytes | 14-byte ASCII `qvitrn-token-1` |
 | Ed25519 (RFC 8032, pure) | 32 bytes | 64 bytes | none |
 
-Context bytes: `71 76 69 74 72 6e 2d 74 6f 6b 65 6e 2d 31`. An ML-DSA-65 signature made with the empty context does not verify. Ed25519 is pure Ed25519 over the raw message, not Ed25519ph.
+Context bytes: `71 76 69 74 72 6e 2d 74 6f 6b 65 6e 2d 31`. That is 14 bytes, not 15. An ML-DSA-65 signature made with the empty context, or with a padded 15th byte, does not verify. Ed25519 is pure Ed25519 over the raw message, not Ed25519ph.
 
 ### Message
 
 The message is the ASCII domain `QVITRN-TOKEN-1`, a NUL byte (`00`), then the UTF-8 canonical JSON of the intent.
 
-Canonical JSON:
+Canonical JSON is RFC 8785 (JSON Canonicalization Scheme), restricted as follows:
 
+- objects, arrays, strings, booleans, and null
 - object keys sorted by UTF-16 code unit ascending
 - no whitespace
-- strings encoded as JSON strings
-- numbers are safe integers only, decimal, no exponent, no leading zeros
-- arrays keep order
+- strings escaped the way `JSON.stringify` escapes them, which is the RFC 8785 string encoding
+- numbers are safe integers only, in `[-9007199254740991, 9007199254740991]`, decimal, no exponent, no leading zeros, no `-0`
 - no floats, no `undefined`
+- `amount`, `supply`, every balance, and every allowance are canonical decimal strings, not numbers, so a quantity above `2^53 - 1` still has one encoding
 
 ### Identifiers
 
-- Key id: `qvitrn:key:` plus the lowercase hex SHA-256 of the ML-DSA-65 public key.
+- Key id: `qvitrn:key:` plus the lowercase hex SHA-256 of `UTF-8("qvitrn/key@1") || 0x00 || mlDsaPublicKey || ed25519PublicKey`. Both public keys are in the hash. An approval whose Ed25519 key was not part of that hash is `signer`. It does not verify.
 - Desk id: `qvitrn:desk:` plus the lowercase hex SHA-256 of the UTF-8 canonical JSON of `{standard, threshold, officers}`, with officer key ids sorted.
 
 ### Identity
@@ -110,11 +111,17 @@ A logo is empty and is not part of the circuit binding.
 
 An opening state has `standard`, `version`, `kind = "balance"`, `chainId`, `contract`, `assetId`, `name`, `ticker`, `decimals`, `commitment`, `treasury`, `threshold`, `officers` (sorted), `supply = 0`, `balances = {}`, `nonces = {treasury: 0}`, `allowances = {}`.
 
-`stateHash` is the lowercase hex SHA-256 of the UTF-8 canonical JSON of those fields, excluding `stateHash`. A zero balance is omitted. An allowance remainder of 0 is omitted. `threshold` is at least 1 and no greater than the number of distinct officers.
+`commitment` is an issuer label: 1 to 64 visible ASCII characters, not a word phrase of 12 or more words. It is mixed into the state hash. It is not a key, not a signature, and not an owner. The conformance vector uses `00`.
+
+`stateHash` is the lowercase hex SHA-256 of the UTF-8 canonical JSON of those fields, excluding `stateHash`. A zero balance is omitted. An allowance remainder of `"0"` is omitted. `threshold` is at least 1 and no greater than the number of distinct officers. `supply` and every balance are decimal strings. The opening supply is `"0"`.
+
+The vector file contains the opening object and `openingCanonical`. A second implementation rebuilds `openingStateHash` from that object. It does not trust a hash written beside missing fields.
 
 ### Intents
 
-Intents are `issue`, `transfer`, `approve`, `draw`, and `burn`. Every intent carries `standard`, `version`, `intent`, `chain_id`, `contract`, `asset_id`, `nonce`, `created_at`, `expires_at`, `previous_state_hash`, `from_key_id`, and `amount` (integer ≥ 1). `transfer`, `approve`, and `draw` also carry `to_key_id`. `draw` also carries `spender_key_id`.
+Intents are `issue`, `transfer`, `approve`, `draw`, and `burn`. Every intent carries `standard`, `version`, `intent`, `chain_id`, `contract`, `asset_id`, `nonce`, `created_at`, `expires_at`, `previous_state_hash`, `from_key_id`, and `amount`. `transfer`, `approve`, and `draw` also carry `to_key_id`. `draw` also carries `spender_key_id`.
+
+`amount` is a canonical decimal string of base units: `^(0|[1-9][0-9]{0,77})$`, and it must be at least `"1"`. A JSON number is `amount`, including a safe integer. So is `"0"`, a leading zero, or a 79th digit. At 18 decimals, `"1000000000000000000"` is one whole token. A safe-integer cap is not used.
 
 Effects:
 
@@ -128,20 +135,23 @@ The nonce checked is the spender's: `spender_key_id` for `draw`, otherwise `from
 
 ### Authorization
 
-The treasury spends only when at least `threshold` distinct officers each authorize the same intent. One officer cannot move the treasury when `threshold` is 2. A bearer spends with that one hybrid key. Each approval carries a key id, an ML-DSA-65 public key that hashes to that key id, and both signatures. Verification accepts the intent only when both checks succeed.
+The treasury spends only when at least `threshold` distinct officers each authorize the same intent. One officer cannot move the treasury when `threshold` is 2. A bearer spends with that one hybrid key. Each approval carries a key id, both public keys, and both signatures. The key id must be the hash of those two public keys, defined above. Both signatures must verify. An Ed25519 public key that was not inside the key id is `signer`, even if its signature is valid for that other key.
 
 ### Rejection order
 
 1. `standard` — wrong standard or version
 2. `intent` — unknown intent
 3. `field` — a required string is missing
-4. `amount` — not a safe integer ≥ 1
-5. `nonce` — missing or negative; later, not the current nonce
+4. `amount` — not a canonical decimal string of 1 to 78 digits, or it is `"0"`
+5. `nonce` — not a safe integer, or it is negative. This check does not read the ledger.
 6. `expired` — clock or window invalid (`now > expires_at` or `created_at > expires_at`)
 7. `binding` — chain, contract, or asset does not match
 8. `state` — `previous_state_hash` does not match
-9. `signer`, `officer`, `duplicate`, `threshold`, `hybrid_signature` — authorization
-10. `owner`, `balance`, `recipient`, `allowance`, `spender` — effect
+9. `nonce` — the integer is well formed, but it is not the spender's current nonce. This check reads the ledger, so it comes after `state`. The reason is still `nonce`.
+10. `signer`, `officer`, `duplicate`, `threshold`, `hybrid_signature` — authorization, in that order, one approval at a time
+11. `owner`, `balance`, `recipient`, `allowance`, `spender` — effect
+
+Approvals are checked in the order they are submitted. The first failure wins. Every submitted approval must verify. A bad signature is `hybrid_signature` even when another officer in the same list would have made up the threshold. `threshold` is only when every checked approval verified and the number of distinct officers is still below `threshold`. A repeated key id, after the first copy verified, is `duplicate`. A key id that is not an allowed signer is `officer`. A key id that does not match the two public keys in the approval is `signer`.
 
 A missing signature, a wrong length, a zeroed signature of the correct length, or a one-bit change in either signature is `hybrid_signature`. The state does not change.
 
@@ -158,10 +168,12 @@ Published opening values:
 
 | Field | Value |
 |---|---|
-| Key id | `qvitrn:key:a50786fe99087df2a516fd0b3f0a505b63baee6f7b8e1472f59ec104fa2504b7` |
-| Desk id | `qvitrn:desk:c941d6833de23f59e8e7653bc1c7e796811a8821e91d5e3e38d137c955d92acd` |
-| Opening state hash | `c9027167cba8de60aaf770b4fbeb18f43be10c795e811708dec481291f914511` |
-| State hash after issue of 1 | `1862d5778dc62dc22520d3846425ef5a5c11c803276bf2bf580866e82b4eb425` |
+| Key id | `qvitrn:key:28ee7c6989804bc7615606ae61c03c3fd7a6417ffef81c75aefc4d8ea3268e65` |
+| Desk id | `qvitrn:desk:05a91723d552a8fcbe4135277b8b1e70e192e0633a0221e20f45c7e10f04eab3` |
+| Opening state hash | `53cad6a56f8dc759caeddf1fa22dca694867becd049a1228a1daafe64cf70746` |
+| State hash after issue of `"1"` | `ebf807a8729ac1553963b60f384261f830830a60b5cf7b30f5e4c3c00b751512` |
+
+The same file has a second officer (`conformance-pq-2`, `conformance-ed25519-2`), a 2-of-2 desk that issues `"1000000000000000000"` at 18 decimals, one case for each intent, and one case for each rejection reason. A JSON number amount is `amount`. One officer on that desk is `threshold`. A bad signature beside a good one is `hybrid_signature`, not `threshold`. A substituted Ed25519 public key is `signer`.
 
 A second implementation, which does not import the token library, derived these keys, accepted both signatures, and rejected either alone.
 
@@ -199,7 +211,19 @@ Compiler: Compact 0.36.1, language 0.28.0, proof server 9.0.2. The Ed25519 proof
 Until `mlDsa65Verify` exists, a Compact contract can check two things it can actually prove:
 
 1. Ed25519 over the intent binding.
-2. Knowledge of a high-entropy root secret `REV` such that `persistentHash(pad(32, "qvitrn-rev-v1") || REV)` equals the registered commitment, with `REV` bound to the intent.
+2. Knowledge of a 32-byte root secret `REV`.
+
+`REV` is exactly 32 bytes. It is a witness. It is not written to the ledger.
+
+```
+revCommit  = persistentHash(pad(32, "qvitrn-rev-v1"), REV)
+intentHash = persistentHash(pad(32, "qvitrn-token-1"), fromId, toId, amountPad, noncePad)
+spendBind  = persistentHash(REV, intentHash)
+```
+
+`registerRev` stores `revCommit`. `hybridSpend` requires `revCommit` to open, requires `ed25519Verify` of `intentHash` under the caller-supplied point `pk`, and requires `spendBind` to be non-empty. The public inputs of that proof are `fromId`, `toId`, `amountPad`, and `noncePad`, so the proof is about that intent. `spendBind` is not stored. It is not a nullifier. The same `REV` can open again. Replay is the application nonce, which this module does not store.
+
+`hybridSpend` does not store `pk` and does not check it against the key id. The point that signed `intentHash` is whichever point the caller passed. The application key id is what binds that Ed25519 key to the ML-DSA-65 key. The circuit does not.
 
 I compiled that module on Compact 0.36.1. Both circuits returned `proof: true`.
 
@@ -208,7 +232,9 @@ I compiled that module on Compact 0.36.1. Both circuits returned `proof: true`.
 | `registerRev` | the REV commitment | 11 MB |
 | `hybridSpend` | the preimage opens, and Ed25519 verifies the intent binding | 289 MB |
 
-The 289 MB is the Ed25519 builtin. The opening itself is small. REV stays a witness. The ledger stores the 32-byte commitment. This is a preimage check under hash resistance. It is not an ML-DSA-65 signature. The application still refuses to build the proof unless ML-DSA-65 also verifies.
+The 289 MB is the Ed25519 builtin. The opening itself is small. This is a preimage check under hash resistance. It is not an ML-DSA-65 signature. The application still refuses to build the proof unless ML-DSA-65 also verifies.
+
+The Preview `register` circuit does not contain a key. Deploy was block 353968. Register was block 354018. The state was empty for those 50 blocks. The first caller who could produce an Ed25519 signature over a binding of their choice would have set it. Nobody else did. The binding that landed is the one in the table above.
 
 ## Native `mlDsa65Verify` builtin
 
@@ -221,7 +247,7 @@ export circuit mlDsa65Verify<N>(
   message: Bytes<N>,
   signature: Bytes<3309>,
   publicKey: Bytes<1952>,
-  context: Bytes<15>
+  context: Bytes<14>
 ): Boolean;
 ```
 
@@ -230,7 +256,7 @@ Semantics:
 - Algorithm: NIST FIPS 204 ML-DSA-65, pure mode.
 - `publicKey`: canonical 1952-byte encoding.
 - `signature`: canonical 3309-byte encoding.
-- `context`: the 15-byte ASCII `qvitrn-token-1` for this standard. The verifier uses the FIPS 204 non-empty context construction, not the empty context.
+- `context`: `Bytes<14>`, the ASCII `qvitrn-token-1`. The verifier uses the FIPS 204 non-empty context construction, not the empty context. A 15-byte buffer is the wrong type.
 - Returns true only if ML-DSA.Verify succeeds (hint unpacking, infinity-norm, hint weight, and challenge hash). Returns false otherwise. A contract that requires the signature uses `assert`.
 
 Stack changes this draft asks for and does not perform:
