@@ -70,7 +70,7 @@ Both signatures are over the same message. ML-DSA-65 additionally binds a contex
 | ML-DSA-65 (FIPS 204) | 1952 bytes | 3309 bytes | 14-byte ASCII `qvitrn-token-1` |
 | Ed25519 (RFC 8032, pure) | 32 bytes | 64 bytes | none |
 
-Context bytes: `71 76 69 74 72 6e 2d 74 6f 6b 65 6e 2d 31`. That is 14 bytes, not 15. An ML-DSA-65 signature made with the empty context, or with a padded 15th byte, does not verify. Ed25519 is pure Ed25519 over the raw message, not Ed25519ph.
+Context bytes: `71 76 69 74 72 6e 2d 74 6f 6b 65 6e 2d 31`. That is 14 bytes, not 15. An ML-DSA-65 signature made with the empty context, or with a padded 15th byte, does not verify. Ed25519 is pure Ed25519 over the raw message, not Ed25519ph. The edge rule is RFC 8032, not ZIP-215. A non-canonical S, or a non-canonical public key, does not verify. Two libraries that disagree on an odd signature are not both conforming.
 
 ### Message
 
@@ -151,7 +151,7 @@ The treasury spends only when at least `threshold` distinct officers each author
 10. `signer`, `officer`, `duplicate`, `threshold`, `hybrid_signature` — authorization, in that order, one approval at a time
 11. `owner`, `balance`, `recipient`, `allowance`, `spender` — effect
 
-Approvals are checked in the order they are submitted. The first failure wins. Every submitted approval must verify. A bad signature is `hybrid_signature` even when another officer in the same list would have made up the threshold. `threshold` is only when every checked approval verified and the number of distinct officers is still below `threshold`. A repeated key id, after the first copy verified, is `duplicate`. A key id that is not an allowed signer is `officer`. A key id that does not match the two public keys in the approval is `signer`.
+Approvals are checked in the order they are submitted. The first failure wins. Every submitted approval must verify. A bad signature is `hybrid_signature` even when another officer in the same list would have made up the threshold. `threshold` is only when every checked approval verified and the number of distinct officers is still below `threshold`. A repeated key id is `duplicate` before the second copy's signatures are checked. A bad signature on the second copy of the same officer is still `duplicate`. A key id that is not an allowed signer is `officer`. A key id that does not match the two public keys in the approval is `signer`.
 
 A missing signature, a wrong length, a zeroed signature of the correct length, or a one-bit change in either signature is `hybrid_signature`. The state does not change.
 
@@ -173,7 +173,7 @@ Published opening values:
 | Opening state hash | `53cad6a56f8dc759caeddf1fa22dca694867becd049a1228a1daafe64cf70746` |
 | State hash after issue of `"1"` | `ebf807a8729ac1553963b60f384261f830830a60b5cf7b30f5e4c3c00b751512` |
 
-The same file has a second officer (`conformance-pq-2`, `conformance-ed25519-2`), a 2-of-2 desk that issues `"1000000000000000000"` at 18 decimals, one case for each intent, and one case for each rejection reason. A JSON number amount is `amount`. One officer on that desk is `threshold`. A bad signature beside a good one is `hybrid_signature`, not `threshold`. A substituted Ed25519 public key is `signer`.
+The same file has a second officer (`conformance-pq-2`, `conformance-ed25519-2`) and a 2-of-2 desk. The desk object carries its opening state and its intent, the same way the main case does. Asset `QV-DESK`, name `Desk`, ticker `QDESK`, 18 decimals, amount `"1000000000000000000"`. Each of the four intent cases carries its state, intent, and approvals. Each rejection case carries its state, intent, approvals, and clock. A JSON number amount is `amount`. One officer on that desk is `threshold`. A bad signature beside a good one is `hybrid_signature`, not `threshold`. A substituted Ed25519 public key is `signer`. A repeated officer whose second copy has a bad signature is `duplicate`.
 
 A second implementation, which does not import the token library, derived these keys, accepted both signatures, and rejected either alone.
 
@@ -210,22 +210,24 @@ Compiler: Compact 0.36.1, language 0.28.0, proof server 9.0.2. The Ed25519 proof
 
 Until `mlDsa65Verify` exists, a Compact contract can check two things it can actually prove:
 
-1. Ed25519 over the intent binding.
+1. Ed25519 over the intent binding, against the public key stored at register.
 2. Knowledge of a 32-byte root secret `REV`.
 
-`REV` is exactly 32 bytes. It is a witness. It is not written to the ledger.
+`REV` is exactly 32 bytes. It is a witness. It is not written to the ledger. The Ed25519 public key is stored as a `Curve25519Point` at register. A spend verifies against that stored key. The caller does not supply a different point.
+
+Compact cannot hash a `Curve25519Point`, and it cannot convert one to `Bytes<32>`. Folding the point into `revCommit` is not expressible. Storing the point and verifying against it is the binding that makes the Ed25519 check count on chain.
 
 ```
 revCommit  = persistentHash(pad(32, "qvitrn-rev-v1"), REV)
 intentHash = persistentHash(pad(32, "qvitrn-token-1"), fromId, toId, amountPad, noncePad)
-spendBind  = persistentHash(REV, intentHash)
+edPk       = the Curve25519Point stored at register
 ```
 
-`registerRev` stores `revCommit`. `hybridSpend` requires `revCommit` to open, requires `ed25519Verify` of `intentHash` under the caller-supplied point `pk`, and requires `spendBind` to be non-empty. The public inputs of that proof are `fromId`, `toId`, `amountPad`, and `noncePad`, so the proof is about that intent. `spendBind` is not stored. It is not a nullifier. The same `REV` can open again. Replay is the application nonce, which this module does not store.
+`registerRev` stores `revCommit` and `edPk`. `hybridSpend` requires `revCommit` to open and requires `ed25519Verify` of `intentHash` under the stored point. The public inputs of that proof are `fromId`, `toId`, `amountPad`, and `noncePad`, so the proof is about that intent. The same `REV` can open again. Replay is the application nonce, which this module does not store.
 
-`hybridSpend` does not store `pk` and does not check it against the key id. The point that signed `intentHash` is whichever point the caller passed. The application key id is what binds that Ed25519 key to the ML-DSA-65 key. The circuit does not.
+The stored point is not proven equal to the Ed25519 half of the application key id. That binding stays in the application. The circuit is not FIPS 204.
 
-I compiled that module on Compact 0.36.1. Both circuits returned `proof: true`.
+The previous module, which took a caller-supplied point, compiled on Compact 0.36.1 with `proof: true`. The stored-point module type-checks on the same compiler. The measured keys below are for the previous module.
 
 | Circuit | What it checks | Prover key |
 |---|---|---|
