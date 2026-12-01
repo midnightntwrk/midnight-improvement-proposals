@@ -1,3 +1,18 @@
+---
+MPS: "0052"
+Title: Proving Cost of Non-Native Signature Verification
+Authors:
+  - Hector Bulgarini (hbulgarini)
+  - Nicolas Di Prima (NicolasDP)
+  - Facundo Lerena (faculerena)
+Status: Proposed
+Category: Core
+Created: 26-NOV-2026
+Requires: none
+Replaces: none
+MIP: none
+---
+
 <!--
  Copyright 2026 Midnight Foundation
 
@@ -13,18 +28,6 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
-
----
-MPS: xxxx # assigned by editors
-Title: Proving Cost of Non-Native Signature Verification
-Authors: Hector Bulgarini <hector.bulgarini@midnight.foundation> (hbulgarini), Nicolas Di Prima <nicolas.diprima@iohk.io> (NicolasDP), Facundo Lerena <facu@midnames.com> (faculerena)
-Status: Proposed
-Category: Core
-Created: 26-NOV-2026
-Requires: none
-Replaces: none
-MIP: none
----
 
 ## Abstract
 
