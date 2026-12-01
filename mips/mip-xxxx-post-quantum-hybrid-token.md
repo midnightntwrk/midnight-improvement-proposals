@@ -31,25 +31,27 @@ License: Apache-2.0
 
 ## Abstract
 
-This MIP specifies a contract-profile fungible token, `qvitrn-token-1`, in which a balance moves only when an ML-DSA-65 signature and an Ed25519 signature both verify the same intent. Either signature alone is refused. A treasury desk spends when `threshold` distinct officers each produce that pair. A bearer spends with one hybrid key.
+This is the contract-profile fungible token standard `qvitrn-token-1`.
 
-Compact 0.36.1 on ledger 9 can verify Ed25519. It cannot verify ML-DSA-65. The balance rule is an application conformance rule until a native `mlDsa65Verify` builtin exists. A one-shot Preview contract has checked one Ed25519 signature over a registry binding and stored a 32-byte commitment of an ML-DSA public key. It did not check that signature. This MIP does not claim otherwise.
+A balance moves only when two signatures verify the same intent: ML-DSA-65 (FIPS 204, context `qvitrn-token-1`) and Ed25519 (RFC 8032, pure). Either signature alone is refused. The reason is `hybrid_signature`. The state does not change.
 
-This is not the token registry. It does not merge the open registry MPS. It does not specify the unshielded or shielded UTxO profiles. It is not mainnet. It moves no tNIGHT.
+A treasury desk spends when `threshold` distinct officers each produce that pair. A bearer spends with one hybrid key. A draw spends an allowance and the spender's nonce.
 
-The file name uses `xxxx` because MIP-0001 requires an editor to assign the number.
+Compact 0.36.1 on ledger 9 can verify Ed25519. It cannot verify ML-DSA-65. The hybrid rule is therefore an application rule until a native `mlDsa65Verify` builtin exists. The on-chain check that Compact can run today is Ed25519 plus a preimage opening of a root secret under `persistentHash`. That opening is not FIPS 204.
+
+A one-shot Preview contract has checked one Ed25519 signature over a registry binding and stored a 32-byte commitment of an ML-DSA public key. It did not check that signature. This draft does not claim otherwise.
+
+This is not a registry. It does not specify the unshielded or shielded UTxO profiles. It is not mainnet. It moves no tNIGHT.
+
+The file name uses `xxxx` because an editor assigns the number.
 
 ## Motivation
 
-Wallets and businesses need a token rule they can implement before the registry schema is settled. A classical signature alone is not a post-quantum spend rule. A post-quantum signature alone is not enough while Ed25519 is the algorithm Compact can check. Requiring both on the same bytes means a balance moves only if each algorithm accepts that intent.
+A classical signature alone is not a post-quantum spend rule. A post-quantum signature alone is not enough while Ed25519 is the algorithm Compact can check. Both have to accept the same bytes.
 
-Verifying ML-DSA-65 in user-level Compact is infeasible on Compact 0.36.1:
+I measured the Compact limit. An 8-bit constrained XOR compiles with `proof: true` and a prover key of about 449 KB. One polynomial step modulo \(q = 8380417\) compiles too: 447 KB for 4 coefficients, 1.8 MB for 16. Full ML-DSA-65 verify is hundreds of Keccak-f[1600] permutations plus the NTT product, UseHint, and the norm check. Compact has no `^`, no SHAKE, and no `mlDsa65Verify`. That circuit does not fit a Preview proof.
 
-- Compact arithmetic is `+`, `-`, and `*`. The compiler rejects `^`. SHAKE256 needs XOR, AND, and rotation.
-- An 8-bit constrained XOR (`a + b - 2·a·b` on witnessed bits) compiles with `proof: true` and a prover key of about 449 KB. One polynomial step modulo `q = 8380417` compiles too: 447 KB for 4 coefficients, 1.8 MB for 16. A 256-coefficient step projects to roughly 25–30 MB. Full ML-DSA-65 verify is hundreds of Keccak-f[1600] permutations plus the NTT product, UseHint, and the norm check. That does not fit a Preview proof.
-- Existing native gadgets are already large. An Ed25519 registration circuit produced a 277 MB prover key and was killed for memory on a 4 GB host. Native `secp256k1EcdsaVerify` circuits are reported at 90–570 MB ([midnightntwrk/servicedesk#203](https://github.com/midnightntwrk/servicedesk/issues/203)).
-
-A native ZKIR builtin, backed by a dedicated gadget in [midnight-zk](https://github.com/midnightntwrk/midnight-zk), is required before Preview or Mainnet can enforce ML-DSA-65 inside one spend proof. Until that ships, applications enforce the hybrid rule and the ledger enforces Ed25519.
+Existing native gadgets are already large. My Ed25519 registration circuit produced a 277 MB prover key and was killed for memory on a 4 GB host. Native `secp256k1EcdsaVerify` circuits are reported at 90–570 MB. A native builtin is the path to an on-chain ML-DSA check. It is not shipped.
 
 A word phrase of 12 or more words is not an owner and not an asset id. The Midnight account that submits a transaction stays classical. That account is not the token holder.
 
@@ -57,7 +59,7 @@ A word phrase of 12 or more words is not an owner and not an asset id. The Midni
 
 ### Versioning
 
-The standard id is `qvitrn-token-1`, version `1`. A behavior change requires a new version. Superseding this document requires another MIP.
+Standard id: `qvitrn-token-1`. Version: `1`. A behavior change requires a new version. Superseding this document requires another MIP.
 
 ### Algorithms
 
@@ -68,7 +70,7 @@ Both signatures are over the same message. ML-DSA-65 additionally binds a contex
 | ML-DSA-65 (FIPS 204) | 1952 bytes | 3309 bytes | 15-byte ASCII `qvitrn-token-1` |
 | Ed25519 (RFC 8032, pure) | 32 bytes | 64 bytes | none |
 
-The context bytes are `71 76 69 74 72 6e 2d 74 6f 6b 65 6e 2d 31`. An ML-DSA-65 signature made with the empty context does not verify. Ed25519 is pure Ed25519 over the raw message, not Ed25519ph.
+Context bytes: `71 76 69 74 72 6e 2d 74 6f 6b 65 6e 2d 31`. An ML-DSA-65 signature made with the empty context does not verify. Ed25519 is pure Ed25519 over the raw message, not Ed25519ph.
 
 ### Message
 
@@ -102,7 +104,7 @@ Commitments, for wallets that recompute them:
 - `tickerCommit = SHA-256(UTF-8("qvitrn/ticker@1:" || ticker))`
 - `decimalsPad` is 32 bytes: byte 0 is `01`, byte 31 is `decimals`, the rest are `00`
 
-A logo is empty and is not part of the circuit binding. This MIP does not say where identity is stored.
+A logo is empty and is not part of the circuit binding.
 
 ### State
 
@@ -145,12 +147,12 @@ A missing signature, a wrong length, a zeroed signature of the correct length, o
 
 ### Conformance vector
 
-[vectors.json](./mip-xxxx-post-quantum-hybrid-token/vectors.json) is a public vector. Seeds are labels, not wallets:
+[vectors.json](./mip-xxxx-post-quantum-hybrid-token/vectors.json) is the public vector. Seeds are labels, not wallets:
 
 - ML-DSA-65 seed: `SHA-256(UTF-8 "qvitrn-token-1/conformance-pq")`
 - Ed25519 seed: `SHA-256(UTF-8 "qvitrn-token-1/conformance-ed25519")`
 
-An implementation passes only if it derives those public keys, rebuilds the canonical message, accepts both signatures, and rejects either signature alone, without trusting a `bothAccepted` flag in the file.
+An implementation passes only if it derives those public keys, rebuilds the canonical message, accepts both signatures, and rejects either signature alone. It must not trust a `bothAccepted` flag in the file.
 
 Published opening values:
 
@@ -161,7 +163,11 @@ Published opening values:
 | Opening state hash | `c9027167cba8de60aaf770b4fbeb18f43be10c795e811708dec481291f914511` |
 | State hash after issue of 1 | `1862d5778dc62dc22520d3846425ef5a5c11c803276bf2bf580866e82b4eb425` |
 
-### What the ledger checks today
+A second implementation, which does not import the token library, derived these keys, accepted both signatures, and rejected either alone.
+
+## What the ledger checks today
+
+### Preview register
 
 The Preview profile is one circuit, `register`.
 
@@ -171,8 +177,6 @@ The Preview profile is one circuit, `register`.
 - `pqCommit` is SHA-256 of the ML-DSA-65 public key. The circuit does not verify an ML-DSA-65 signature.
 
 `persistentHash` is not SHA-256. The binding in the indexed state is the ledger hash.
-
-### Preview evidence
 
 Network: Midnight Preview. Not mainnet. No tNIGHT was moved.
 
@@ -190,9 +194,25 @@ The indexer at `https://indexer.preview.midnight.network/api/v4/graphql` returns
 
 Compiler: Compact 0.36.1, language 0.28.0, proof server 9.0.2. The Ed25519 proof was produced on that proof server.
 
-### Native `mlDsa65Verify` builtin
+### Interim on-chain opening
 
-This is the ledger change that would make the hybrid rule a consensus rule. It is not implemented. A local prover that adds the opcode is not Preview: Preview nodes verify against the released verifier.
+Until `mlDsa65Verify` exists, a Compact contract can check two things it can actually prove:
+
+1. Ed25519 over the intent binding.
+2. Knowledge of a high-entropy root secret `REV` such that `persistentHash(pad(32, "qvitrn-rev-v1") || REV)` equals the registered commitment, with `REV` bound to the intent.
+
+I compiled that module on Compact 0.36.1. Both circuits returned `proof: true`.
+
+| Circuit | What it checks | Prover key |
+|---|---|---|
+| `registerRev` | the REV commitment | 11 MB |
+| `hybridSpend` | the preimage opens, and Ed25519 verifies the intent binding | 289 MB |
+
+The 289 MB is the Ed25519 builtin. The opening itself is small. REV stays a witness. The ledger stores the 32-byte commitment. This is a preimage check under hash resistance. It is not an ML-DSA-65 signature. The application still refuses to build the proof unless ML-DSA-65 also verifies.
+
+## Native `mlDsa65Verify` builtin
+
+This is the ledger change that would make the hybrid rule a consensus rule. It is not implemented. A local prover that adds the opcode is not Preview. Preview nodes verify against the released verifier.
 
 Compact standard library:
 
@@ -213,35 +233,32 @@ Semantics:
 - `context`: the 15-byte ASCII `qvitrn-token-1` for this standard. The verifier uses the FIPS 204 non-empty context construction, not the empty context.
 - Returns true only if ML-DSA.Verify succeeds (hint unpacking, infinity-norm, hint weight, and challenge hash). Returns false otherwise. A contract that requires the signature uses `assert`.
 
-Stack changes, none of which this MIP performs:
+Stack changes this draft asks for and does not perform:
 
-1. [midnight-zk](https://github.com/midnightntwrk/midnight-zk) — a gadget for SHAKE256 / Keccak-f[1600] and for arithmetic in `Z_q[X]/(X^256+1)`, `q = 8380417`, in the Plonk/KZG proof system.
-2. [midnight-zkir](https://github.com/midnightntwrk/midnight-zkir) — a `ml_dsa_65_verify` instruction with a cost-model weight.
-3. compactc — expose `mlDsa65Verify<N>` and lower it to that instruction.
-4. Proof server and ledger verifier — ship keys so nodes validate the new constraint. This is a released proof server, not a private fork.
+1. A gadget in midnight-zk for SHAKE256 / Keccak-f[1600] and for arithmetic in \(\mathbb{Z}_q[X]/(X^{256}+1)\), \(q = 8380417\), in the Plonk/KZG proof system.
+2. A `ml_dsa_65_verify` instruction in midnight-zkir, with a cost-model weight.
+3. compactc exposes `mlDsa65Verify<N>` and lowers it to that instruction.
+4. A released proof server and ledger verifier ship the keys. A private fork is not Preview.
 
-Optional later overload: `message: Bytes<32>` where the intent was first reduced with `persistentHash`, so the builtin does not absorb a variable-length message. This standard signs the raw domain-separated canonical bytes. A 32-byte overload would be a different message and needs its own vectors.
+When that builtin ships, a v2 circuit asserts it beside `ed25519Verify`. The intent format stays. The application rule stays.
 
-No prover-key cap is promised. Native secp256k1 verification is already 90–570 MB. A target of `k ≤ 16` on a 4–8 GB host is a goal for the implementation, not a guarantee of this MIP.
+No prover-key cap is promised. A target of \(k \le 16\) on a 4–8 GB host is a goal for that implementation, not a guarantee of this draft.
 
 ## Rationale
 
 AND is the hybrid. OR would accept a signature from whichever algorithm an attacker can forge. Checking only Ed25519 would ignore the post-quantum key. Checking only ML-DSA-65 would claim a verifier Compact does not have.
 
-The on-chain post-quantum check that Compact can run today is a commitment opening under `persistentHash`. A Compact 0.36.1 module that registers `persistentHash("qvitrn-rev-v1" || REV)` and spends only when that preimage opens and Ed25519 verifies the intent binding compiles with `proof: true`. Measured prover keys: register 11 MB, spend 289 MB. The spend size is the Ed25519 builtin, not the opening. This opening is not FIPS 204. An application that wants ML-DSA-65 still checks that signature before it builds the proof.
-
-The registry is later. [PR 104](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/104) remains the registry tracker. [MIP-0004](https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0004-fungible-token-standard-with-utxo.md) and the native shielded and unshielded profiles are different standards. [MIP-0018](https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0018-on-chain-token-metadata.md) is not changed here.
+The application layer keeps the FIPS 204 signature so any external verifier can check it. The ledger layer checks what Compact can check. The two layers are not the same, and this draft says so.
 
 ## Path to Active
 
-Active as an application standard means two independent implementations pass the conformance vector, and public text still says the ledger does not verify ML-DSA-65. Active as a consensus rule requires a released proof server that implements `mlDsa65Verify`, and a contract that asserts it. That is a later change.
+Active as an application standard means two independent implementations pass the conformance vector, and the text still says the ledger does not verify ML-DSA-65. Active as a consensus rule requires a released proof server that implements `mlDsa65Verify`, and a contract that asserts it.
 
 ### Acceptance Criteria
 
 - A second implementation derives the vector keys, accepts both signatures, and rejects either alone.
 - The Preview contract above still shows `checked` and the published binding.
 - No text in this MIP says that Preview or mainnet verifies ML-DSA-65.
-- PR 104 is not merged as a side effect of this draft.
 - `mlDsa65Verify` is specified, not claimed as shipped.
 
 ### Implementation Plan
@@ -250,7 +267,7 @@ Applications implement the hybrid check before they change a balance. The ledger
 
 ## Backwards Compatibility Assessment
 
-No hard fork. Existing contracts are untouched. The one-shot Preview contract cannot be registered again. Nodes do not gain a primitive until the builtin is released. Adopting the builtin later is additive: the intent format stays, and a v2 circuit can assert `mlDsa65Verify` beside `ed25519Verify`.
+No hard fork. Existing contracts are untouched. The one-shot Preview contract cannot be registered again. Nodes do not gain a primitive until the builtin is released. Adopting the builtin later is additive.
 
 ## Security Considerations
 
@@ -262,7 +279,7 @@ ML-DSA-65 here is the NIST parameter set. The chain account remains classical. T
 
 ## Implementation
 
-No Midnight node, ledger, or Compact standard-library change is included in this draft. The missing ledger piece is `mlDsa65Verify`, specified above.
+No Midnight node, ledger, or Compact standard-library change is included in this draft. The missing ledger piece is `mlDsa65Verify`, specified above. The interim opening is a contract module, not a consensus change.
 
 ## Testing
 
@@ -275,14 +292,9 @@ A user-side run of those checks against the Preview contract passed: 9 persona c
 - NIST FIPS 204, Module-Lattice-Based Digital Signature Standard (ML-DSA)
 - RFC 8032, Edwards-Curve Digital Signature Algorithm (EdDSA)
 - Preview indexer: `https://indexer.preview.midnight.network/api/v4/graphql`
-- Registry MPS, unnumbered: https://github.com/midnightntwrk/midnight-improvement-proposals/pull/104
 - midnight-zk: https://github.com/midnightntwrk/midnight-zk
 - midnight-zkir: https://github.com/midnightntwrk/midnight-zkir
 - Prover-key report: https://github.com/midnightntwrk/servicedesk/issues/203
-
-## Acknowledgements
-
-The priority of defining unshielded, shielded UTxO, and contract-based token standards before the registry schema is the reason this draft is limited to the contract profile.
 
 ## Copyright Waiver
 
