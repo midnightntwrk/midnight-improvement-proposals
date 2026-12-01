@@ -72,6 +72,7 @@ MPS-0017: governance-observability (in review)
 [MPS-0050: post-quantum-confidentiality-zswap](/mps/mps-0050-post-quantum-confidentiality-zswap.md)  
 [MPS-0051: post-quantum-spending-authorization](/mps/mps-0051-post-quantum-spending-authorization.md)  
 [MPS-0052: non-native-signature-cost](/mps/mps-0052-non-native-signature-cost.md)  
+[MPS-0053: variable-length-hashing](/mps/mps-0053-variable-length-hashing.md)  
 
 # MIPs
 
