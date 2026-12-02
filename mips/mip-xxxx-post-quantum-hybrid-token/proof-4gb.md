@@ -1,6 +1,6 @@
 # 4 GB spend proof
 
-Proof server 9.0.2, one worker, no swap. This is the Keccak-256 preimage plus Ed25519 `spend` circuit. It is not an ML-DSA-65 verification and not a Preview transaction.
+Proof server 9.0.2, one worker, no swap. This is the Keccak-256 preimage plus Ed25519 `spend` circuit from before mandatory rotation. It is not an ML-DSA-65 verification. It is not a Preview transaction. It is not a proof of the 491-instruction circuit.
 
 | Fact | Value |
 |---|---|
@@ -17,7 +17,10 @@ Proof server 9.0.2, one worker, no swap. This is the Keccak-256 preimage plus Ed
 | Peak server RSS | 3,738,588 KB (3,828,314,112 bytes) |
 | Lowest RAM left | 32,768 KB |
 | Contract address in the proof | local dummy address |
+| Circuit | previous optional-rotation spend, 480 instructions |
 | Preview submission | not sent |
 | tNIGHT moved | no |
 
 An earlier `/prove` on this machine was killed with signal 137 when a second worker and the parameter download ran together. One worker finishes. It is tight.
+
+The mandatory-rotation circuit is 491 instructions and a 276,844,480-byte prover key. Its Preview deploy is in [preview-deploy.md](./preview-deploy.md). That deploy does not include a register or a spend.
