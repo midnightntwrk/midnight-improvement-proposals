@@ -359,7 +359,15 @@ An NFT or data mint is signed by the issuer desk. A later transfer is signed by 
 
 [asset-family.json](./mip-xxxx-post-quantum-hybrid-token/asset-family.json) is the public run of those three cases. It is not a second fungible vector. The fungible vector in this draft still has to pass unchanged.
 
-`qvitrn-token-pretzel-1` is reserved for an experimental Pretzel parameter set plus Ed25519, after a separate review. It is not in this run. Smaller signatures are not a Compact benchmark and are not equal security. `qvitrn-token-proof-1` is reserved for a Compact-verified proof that a PQ signature verified. It is not built. `qvitrn-token-rev-1` remains the interim REV opening. REV is not ML-DSA.
+`qvitrn-token-pretzel-1` is reserved for Pretzel-(4,4) plus Ed25519. Pretzel is an IACR ePrint preprint, 2026/2970, received 2026-11-21. The published implementation lists a 1,361-byte signature and a 1,742-byte public key for Pretzel-(4,4), against ML-DSA-65's 3,309 and 1,952. The repository is research code and says it has not been audited. No Compact constraint count, prover memory, or proving time has been measured here. Smaller signatures are not a Compact benchmark and are not equal security. The profile is not implemented.
+
+`qvitrn-token-proof-1` is the primary near-term target: a Compact-verified proof that a PQ signature verified, bound to the exact intent and state transition. It is not built. No proof system, proof size, or Compact verifier cost is claimed.
+
+`qvitrn-token-rev-1` remains the interim REV opening. REV is not ML-DSA.
+
+A key moves `created → registered → active`, and from `active` to `rotated`, `suspended`, or `revoked`. Only an active key authorizes. An AI agent receives a scoped delegation: assets, operations, amount, expiry, recipients, rate, and an emergency key. The agent cannot rewrite that policy. A signed `pq-proof` or `native-circuit` intent cannot be replayed as `application`.
+
+Conformance is Level 1, application hybrid, for `qvitrn-token-1` and the three asset profiles. Level 3 or above is required before calling any of this chain-enforced post-quantum authorization. This draft is not Level 3.
 
 ## Copyright Waiver
 
