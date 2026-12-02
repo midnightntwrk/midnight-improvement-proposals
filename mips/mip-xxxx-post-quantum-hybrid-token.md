@@ -148,10 +148,19 @@ The treasury spends only when at least `threshold` distinct officers each author
 7. `binding` — chain, contract, or asset does not match
 8. `state` — `previous_state_hash` does not match
 9. `nonce` — the integer is well formed, but it is not the spender's current nonce. This check reads the ledger, so it comes after `state`. The reason is still `nonce`.
-10. `signer`, `officer`, `duplicate`, `threshold`, `hybrid_signature` — authorization, in that order, one approval at a time
-11. `owner`, `balance`, `recipient`, `allowance`, `spender` — effect
+10. Authorization, one approval at a time, in this order: the public-key bytes are present, or `signer`; the key id is in the allowed set, or `officer`; the key id was already used, or `duplicate`; the key id is the hash of those two public keys, or `signer`; both signatures verify, or `hybrid_signature`. After the list, fewer than `threshold` distinct officers is `threshold`.
+11. Effect, and only the checks for that intent:
+    - `issue`: `owner`
+    - `transfer`: `balance`, then `recipient`
+    - `burn`: `balance`
+    - `approve`: none
+    - `draw`: `spender`, then `allowance`, then `balance`
 
-Approvals are checked in the order they are submitted. The first failure wins. Every submitted approval must verify. A bad signature is `hybrid_signature` even when another officer in the same list would have made up the threshold. `threshold` is only when every checked approval verified and the number of distinct officers is still below `threshold`. A repeated key id is `duplicate` before the second copy's signatures are checked. A bad signature on the second copy of the same officer is still `duplicate`. A key id that is not an allowed signer is `officer`. A key id that does not match the two public keys in the approval is `signer`.
+A key id that is not an allowed signer is `officer` before the binding is checked. The `officer` case is a real second key, whose id matches its two public keys, that is not on the desk. A key id that does not match its two public keys, and is an allowed signer, is `signer`.
+
+Approvals are checked in the order they are submitted. The first failure wins. A bad signature is `hybrid_signature` even when another officer in the same list would have made up the threshold. `threshold` is only when every checked approval verified and the number of distinct officers is still below `threshold`. A repeated key id is `duplicate` before the second copy's signatures are checked. A bad signature on the second copy of the same officer is still `duplicate`.
+
+Each effect case breaks one rule. The `allowance` case draws against a balance and no allowance. The `spender` case draws where the spender is the owner, and both the allowance and the balance would have passed. A draw that spends an allowance down to zero omits that entry. It does not store `"0"`.
 
 A missing signature, a wrong length, a zeroed signature of the correct length, or a one-bit change in either signature is `hybrid_signature`. The state does not change.
 
@@ -173,7 +182,7 @@ Published opening values:
 | Opening state hash | `53cad6a56f8dc759caeddf1fa22dca694867becd049a1228a1daafe64cf70746` |
 | State hash after issue of `"1"` | `ebf807a8729ac1553963b60f384261f830830a60b5cf7b30f5e4c3c00b751512` |
 
-The same file has a second officer (`conformance-pq-2`, `conformance-ed25519-2`) and a 2-of-2 desk. The desk object carries its opening state and its intent, the same way the main case does. Asset `QV-DESK`, name `Desk`, ticker `QDESK`, 18 decimals, amount `"1000000000000000000"`. Each of the four intent cases carries its state, intent, and approvals. Each rejection case carries its state, intent, approvals, and clock. A JSON number amount is `amount`. One officer on that desk is `threshold`. A bad signature beside a good one is `hybrid_signature`, not `threshold`. A substituted Ed25519 public key is `signer`. A repeated officer whose second copy has a bad signature is `duplicate`.
+The same file has a second officer (`conformance-pq-2`, `conformance-ed25519-2`) and a 2-of-2 desk. The desk object carries its opening state and its intent, the same way the main case does. Asset `QV-DESK`, name `Desk`, ticker `QDESK`, 18 decimals, amount `"1000000000000000000"`. Each of the four intent cases carries its state, intent, and approvals. Each rejection case carries its state, intent, approvals, and clock. A JSON number amount is `amount`. One officer on that desk is `threshold`. A bad signature beside a good one is `hybrid_signature`, not `threshold`. A substituted Ed25519 public key is `signer`. A real second key that is not on the desk is `officer`. A repeated officer whose second copy has a bad signature is `duplicate`. The `allowance` case has a balance and no allowance. The `spender` case has both an allowance and a balance, and the spender is the owner. A spent allowance of zero is omitted, so the draw after-hash does not contain `"0"`.
 
 A second implementation, which does not import the token library, derived these keys, accepted both signatures, and rejected either alone.
 
