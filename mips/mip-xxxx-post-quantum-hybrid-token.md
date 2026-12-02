@@ -1,6 +1,6 @@
 ---
 MIP: xxxx
-Title: Post-quantum Hybrid Token Standard
+Title: Post-quantum Hybrid Asset Standard
 Authors:
   - Bikram Biswas (BikramBiswas786)
 Status: Draft
@@ -31,13 +31,21 @@ License: Apache-2.0
 
 ## Abstract
 
-This is the contract-profile fungible token standard `qvitrn-token-1`.
+This draft specifies a hybrid asset family. The reference profile is the fungible standard `qvitrn-token-1`, and that profile is unchanged.
 
-A balance moves only when two signatures verify the same intent: ML-DSA-65 (FIPS 204, context `qvitrn-token-1`) and Ed25519 (RFC 8032, pure). Either signature alone is refused. The reason is `hybrid_signature`. The state does not change.
+A balance, a unique token, a semi-fungible quantity, or a data commitment changes only when two signatures verify the same intent: ML-DSA-65 (FIPS 204) and Ed25519 (RFC 8032, pure). Either signature alone is refused. The reason is `hybrid_signature`. The state does not change.
 
-A treasury desk spends when `threshold` distinct officers each produce that pair. A bearer spends with one hybrid key. A draw spends an allowance and the spender's nonce.
+`qvitrn-token-1` uses the 14-byte context `qvitrn-token-1`. A treasury desk spends when `threshold` distinct officers each produce that pair. A bearer spends with one hybrid key. A draw spends an allowance and the spender's nonce.
 
-Compact 0.36.1 on ledger 9 can verify Ed25519. It cannot verify ML-DSA-65. The hybrid rule is therefore an application rule until a native `mlDsa65Verify` builtin exists. The on-chain check that Compact can run today is Ed25519 plus a preimage opening of a root secret under `persistentHash`. That opening is not FIPS 204.
+The same rule, under a different profile id, context, and key-id domain, covers:
+
+- `qvitrn-nft-1` — one owner per token id. The file stays off the ledger.
+- `qvitrn-sft-1` — a quantity per `(asset id, token id)`. A transfer names the token id.
+- `qvitrn-data-1` — a commitment to a package: content hash, byte length, encryption profile, locator commitment, and access, recovery, and rights policies. The file is not stored. The anchor does not prove the file is true or legally owned.
+
+A signature under one profile does not verify under another. `qvitrn-token-pretzel-1` and `qvitrn-token-proof-1` are reserved and not implemented. Pretzel is not claimed equal to ML-DSA-65.
+
+Compact 0.36.1 on ledger 9 can verify Ed25519. It cannot verify ML-DSA-65. Every profile above is application-enforced. The on-chain check that Compact can run today is Ed25519 plus a preimage opening of a root secret under `persistentHash`. That opening is not FIPS 204.
 
 A one-shot Preview contract has checked one Ed25519 signature over a registry binding and stored a 32-byte commitment of an ML-DSA public key. It did not check that signature. This draft does not claim otherwise.
 
@@ -332,6 +340,26 @@ A user-side run of those checks against the Preview contract passed: 9 persona c
 - midnight-zk: https://github.com/midnightntwrk/midnight-zk
 - midnight-zkir: https://github.com/midnightntwrk/midnight-zkir
 - Prover-key report: https://github.com/midnightntwrk/servicedesk/issues/203
+
+## Asset family
+
+`qvitrn-token-1` is the fungible reference. This section adds three profiles. It does not change the fungible intent, the fungible key id, the 14-byte context, or the fungible vectors.
+
+Each new profile has its own ML-DSA context, equal to the profile id, and its own key-id label `qvitrn/key@1/<profile>`. The fungible label stays `qvitrn/key@1`. Enforcement on all four is `application`. A receipt from these profiles says that. It does not say the chain verified ML-DSA-65.
+
+| Profile | Operations | State that moves |
+|---|---|---|
+| `qvitrn-nft-1` | `mint`, `transfer`, `burn`, `approve`, `lock`, `unlock`, `metadata`, `rights` | One token id. Owner, metadata commitment, rights commitment, lock. A locked token does not transfer. |
+| `qvitrn-sft-1` | `issue`, `transfer`, `burn` | Supply and balances of one token id. The intent carries `token_id` and a decimal `amount`. |
+| `qvitrn-data-1` | `anchor`, `transfer`, `revoke`, `supersede`, `rights` | A record: `contentHash`, `sha-256`, `byteLength`, package id, encryption profile, locator commitment, access policy, recovery policy, rights, status. |
+
+A data intent that carries `content` or `plaintext` is `content` and does not anchor. The encryption profile must not be `ml-dsa-65` or `ed25519`. Those names are the authorization algorithms, not a file-encryption profile.
+
+An NFT or data mint is signed by the issuer desk. A later transfer is signed by the owner. One signature is `hybrid_signature`. A semi-fungible transfer of a token id that has no balance is `balance`, and the other token ids stay put.
+
+[asset-family.json](./mip-xxxx-post-quantum-hybrid-token/asset-family.json) is the public run of those three cases. It is not a second fungible vector. The fungible vector in this draft still has to pass unchanged.
+
+`qvitrn-token-pretzel-1` is reserved for an experimental Pretzel parameter set plus Ed25519, after a separate review. It is not in this run. Smaller signatures are not a Compact benchmark and are not equal security. `qvitrn-token-proof-1` is reserved for a Compact-verified proof that a PQ signature verified. It is not built. `qvitrn-token-rev-1` remains the interim REV opening. REV is not ML-DSA.
 
 ## Copyright Waiver
 

@@ -1,0 +1,108 @@
+{
+  "enforcement": "application",
+  "mainnetEligible": false,
+  "chainVerifiesMlDsa65": false,
+  "profiles": {
+    "qvitrn-token-1": {
+      "assetClass": "fungible",
+      "pq": "ml-dsa-65",
+      "enforcement": "application",
+      "status": "reference",
+      "changesBalances": true
+    },
+    "qvitrn-nft-1": {
+      "assetClass": "nft",
+      "pq": "ml-dsa-65",
+      "enforcement": "application",
+      "status": "reference",
+      "changesBalances": false
+    },
+    "qvitrn-sft-1": {
+      "assetClass": "sft",
+      "pq": "ml-dsa-65",
+      "enforcement": "application",
+      "status": "reference",
+      "changesBalances": true
+    },
+    "qvitrn-data-1": {
+      "assetClass": "data",
+      "pq": "ml-dsa-65",
+      "enforcement": "application",
+      "status": "reference",
+      "changesBalances": false
+    },
+    "qvitrn-token-pretzel-1": {
+      "assetClass": "fungible",
+      "pq": "pretzel",
+      "enforcement": "none",
+      "status": "not-implemented",
+      "note": "Experimental and unaudited. Not a replacement for qvitrn-token-1. Not equal to ML-DSA-65."
+    },
+    "qvitrn-token-proof-1": {
+      "assetClass": "fungible",
+      "pq": "ml-dsa-65",
+      "enforcement": "none",
+      "status": "not-implemented",
+      "note": "Proof-wrapped verification is the production target. It is not built."
+    },
+    "qvitrn-token-rev-1": {
+      "assetClass": "fungible",
+      "pq": "none",
+      "enforcement": "rev-proof",
+      "status": "interim",
+      "note": "REV plus Ed25519. REV is not ML-DSA."
+    }
+  },
+  "why": {
+    "bank": "A treasury cannot pay unless ML-DSA-65 and Ed25519 both sign the same fungible intent.",
+    "artist": "A unique work is minted, transferred, locked, or burned under that same rule. The file stays off the ledger.",
+    "lab": "A notebook, a sequence, or a result is anchored as a hash, a length, and a policy. The ledger does not store the file and does not say the file is true.",
+    "journalist": "An evidence package uses the data profile. Custody can move. The package can be revoked or superseded. That is not a claim of legal title.",
+    "batch": "A lot, an edition, or a ticket class is a token id plus a quantity. A transfer names the token id. Another lot does not move."
+  },
+  "nft": {
+    "minted": true,
+    "owner": "qvitrn:key:abf3b9612a0139c1cc134a8fd068b367b651a9d8a860b99b663c6469ece8d8b8",
+    "oneSignature": "hybrid_signature",
+    "transferred": true,
+    "stateHash": "f64f62a80f4b5775fe273cba3c8d5cd535e9375fea16276fe92e0eff2f84ca24"
+  },
+  "data": {
+    "anchored": true,
+    "storesContent": false,
+    "contentHash": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+    "rawContent": "content",
+    "revoked": true
+  },
+  "sft": {
+    "issued": true,
+    "paid": true,
+    "buyerBalance": "40",
+    "otherLot": "balance"
+  },
+  "isolation": {
+    "nftSignatureIsNotFungible": true,
+    "fungibleSignatureIsNotNft": true
+  },
+  "receipt": {
+    "profile": "qvitrn-nft-1",
+    "asset_class": "nft",
+    "pq_algorithm": "ml-dsa-65",
+    "enforcement": "application",
+    "pq_signature": "verified-by-application",
+    "ed25519": "verified-by-application",
+    "chain_account_authorization": "classical",
+    "chain_id": "midnight:preview",
+    "contract": "qvitrn-asset-family",
+    "asset_id": "QV-WORK",
+    "previous_state_hash": "3fd56a8aad1b6252fb50d68ceb059cf05e122d560c7853a55a99d8080140f76e",
+    "new_state_hash": "f64f62a80f4b5775fe273cba3c8d5cd535e9375fea16276fe92e0eff2f84ca24",
+    "nonce": 0,
+    "mainnet_eligible": false,
+    "limitations": [
+      "ML-DSA-65 is checked by the application, not by Compact",
+      "The Midnight account that submits the transaction is classical",
+      "A data NFT stores a commitment, not the file, and does not prove the file is true or legally owned"
+    ]
+  }
+}
