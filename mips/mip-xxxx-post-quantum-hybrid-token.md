@@ -43,7 +43,7 @@ The same rule, under a different profile id, context, and key-id domain, covers:
 - `qvitrn-sft-1` — a quantity per `(asset id, token id)`. A transfer names the token id.
 - `qvitrn-data-1` — a commitment to a package: content hash, byte length, encryption profile, locator commitment, and access, recovery, and rights policies. The file is not stored. The anchor does not prove the file is true or legally owned.
 
-A signature under one profile does not verify under another. `qvitrn-token-pretzel-1` and `qvitrn-token-proof-1` are reserved and not implemented. Pretzel is not claimed equal to ML-DSA-65.
+A signature under one profile does not verify under another. `qvitrn-token-pretzel-1` has a Compact contract that checks Ed25519 and stores a commitment of the Pretzel public key. That contract does not verify Pretzel-(4,4). `qvitrn-token-proof-1` is reserved and not implemented. Pretzel is not claimed equal to ML-DSA-65.
 
 Compact 0.36.1 on ledger 9 can verify Ed25519. It cannot verify ML-DSA-65. Every profile above is application-enforced. The on-chain check that Compact can run today is Ed25519 plus a preimage opening of a root secret under `persistentHash`. That opening is not FIPS 204.
 
@@ -359,7 +359,7 @@ An NFT or data mint is signed by the issuer desk. A later transfer is signed by 
 
 [asset-family.json](./mip-xxxx-post-quantum-hybrid-token/asset-family.json) is the public run of those three cases. It is not a second fungible vector. The fungible vector in this draft still has to pass unchanged.
 
-`qvitrn-token-pretzel-1` is reserved for Pretzel-(4,4) plus Ed25519. Pretzel is an IACR ePrint preprint, 2026/2970, received 2026-11-21. The published implementation lists a 1,361-byte signature and a 1,742-byte public key for Pretzel-(4,4), against ML-DSA-65's 3,309 and 1,952. The repository is research code and says it has not been audited. No Compact constraint count, prover memory, or proving time has been measured here. Smaller signatures are not a Compact benchmark and are not equal security. The profile is not implemented.
+`qvitrn-token-pretzel-1` is Pretzel-(4,4) plus Ed25519, for fungible, NFT, semi-fungible, and data intents. Pretzel is an IACR ePrint preprint, 2026/2970, received 2026-11-21. The published implementation lists a 1,361-byte signature and a 1,742-byte public key for Pretzel-(4,4), against ML-DSA-65's 3,309 and 1,952. The repository is research code, not audited, and its build asserts `aarch64-apple-darwin`. This host cannot link `verify`. The Compact circuits `registerPretzel` and `spendPretzel` check Ed25519 and a 32-byte commitment of that public key. They do not check the lattice signature. On Compact 0.36.1 the Ed25519 prover key is 289,422,545 bytes for `registerPretzel` and 226,506,134 bytes for `spendPretzel`. Those sizes are the Ed25519 builtin. They are not a Pretzel circuit measurement. A spend with Ed25519 and no 1,361-byte Pretzel signature is refused. A spend with both lengths is still refused here, because the lattice verifier is not linked. That refusal is not a verification result. No Compact constraint count for the lattice arithmetic has been measured. Smaller signatures are not that measurement and are not equal security. The contract is not deployed. It is not mainnet.
 
 `qvitrn-token-proof-1` is the primary near-term target: a Compact-verified proof that a PQ signature verified, bound to the exact intent and state transition. It is not built. No proof system, proof size, or Compact verifier cost is claimed.
 
