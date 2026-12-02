@@ -29,12 +29,18 @@ MPS: MPS-0019
  limitations under the License.
 -->
 
+This MIP is one of three written as parts of one solution: NIGHT Staking on Cardano (the staking
+MIP), Native NIGHT Block Production Rewards: Accrual and Claims (this document), and Native NIGHT
+Block Production Rewards: Cardano Reserve Release (the reserve MIP). The three are meant to be
+reviewed and accepted together. The order in which they become Active is set by their acceptance
+criteria.
+
 ## Abstract
 
 This proposal defines native Midnight block-production rewards. The protocol records each block
 producer, applies the published tokenomics formula, and accumulates the result for the producing
 pool. A producing pool is a registered candidate: a Cardano stake pool registered for Midnight and
-admitted at the stake snapshot under the required staking MIP, [NIGHT Staking on
+admitted at the stake snapshot under the staking MIP, [NIGHT Staking on
 Cardano](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/421). Once per Cardano
 epoch, the stake snapshot that selected that Cardano epoch's committees also supplies the inputs to
 a public, reproducible split of the pool's reward between its operator, its ADA delegators and the
@@ -42,20 +48,20 @@ holders of cNIGHT locked behind it, on the margin in its Cardano pool registrati
 any fixed cost in NIGHT that its Midnight registration declares.
 
 Rewards accrue automatically as NIGHT entitlements in runtime state and settle into Midnight's
-existing ledger reward balances, from which the recipient claims them. While Reserve control remains
-on Cardano, Midnight's existing bridge mirrors each finalized scheduled release from the Cardano
-Reserve, defined by the required Reserve MIP, [Native NIGHT Block Production Rewards: Cardano
+existing ledger reward balances, from which the recipient claims them.
+Midnight's existing bridge mirrors each scheduled release, once it is stable on Cardano, from the Cardano
+Reserve, defined by the reserve MIP, [Native NIGHT Block Production Rewards: Cardano
 Reserve Release](mip-xxxx-cardano-reserve-release.md), into its block-reward pool, and an entitlement becomes claimable only when settlement pays
 it out of NIGHT released that way. Cardano needs no knowledge of Midnight for this. A recipient then
 uses the existing signed reward-claim transaction to create a spendable unshielded NIGHT UTXO on
 Midnight. No Cardano per-recipient payout contract, batcher, or virtual account is required.
 
 Pool registration, the lock that carries a recipient's Midnight reward address, and the stake
-snapshot all come from the required staking MIP; this proposal only reads the snapshot record and
+snapshot all come from the staking MIP; this proposal only reads the snapshot record and
 defines none of them. Runtime, RPC, indexer, CLI, and SDK interfaces expose reward addresses,
 forecasts, accrued and release-gated balances, per-block calculations, the split of each Cardano
-epoch, and withdrawals. Independent implementations can recompute payouts from finalized public data
-and normative vectors.
+epoch, and withdrawals. Independent implementations can recompute payouts from public data, finalized on
+Midnight and stable on Cardano, and normative vectors.
 
 ## Motivation
 
@@ -81,12 +87,12 @@ forecasting, or withdrawal.
 
 The initially proposed MIP-0024 proposes paying NIGHT on Cardano through virtual accounts, contracts, a rewards pool,
 batchers, fee pools, and a data pump. That design does not satisfy the current requirement that rewards be distributed as NIGHT on Midnight. Native accrual reuses the ledger's existing conservation and claim machinery and eliminates per-recipient Cardano payouts.
-It does not bypass the tokenomics whitepaper's cross-chain supply invariant: while Reserve control
-remains on Cardano, Midnight unlocks no more reward NIGHT than the finalized Reserve release it
-has observed on Cardano.
+It does not bypass the tokenomics whitepaper's cross-chain supply invariant:
+Midnight unlocks no more reward NIGHT than the Reserve release, stable on Cardano,
+that it has observed.
 
-Independent verification in this proposal means deterministic recomputation from finalized public
-inputs. A verifier may obtain those inputs from its own full node or compare independent indexers.
+Independent verification in this proposal means deterministic recomputation from public inputs, finalized on
+Midnight and stable on Cardano. A verifier may obtain those inputs from its own full node or compare independent indexers.
 Succinct verification without a full node is outside this proposal.
 
 ## Specification
@@ -98,37 +104,37 @@ Succinct verification without a full node is outside this proposal.
   rule 24, Selection). Rewards are calculated per block, and are split and settled once per Cardano
   epoch.
 * *cNIGHT* is NIGHT on Cardano.
-* `cnight_weight` is the rational `w_n/w_d` that the snapshot record carries: the lovelace of stake
-  per STAR of cNIGHT (staking rule 25, cnight\_weight).
+* `cnight_weight` is the rational `w_n/w_d` that the snapshot record carries: what one STAR of
+  staked cNIGHT adds to virtual stake, where one lovelace of ADA stake adds 1 (staking rule 25,
+  cnight\_weight).
 * `initial_reward_reserve`, stored as `initial_reward_reserve_star`, is the NIGHT in the Reserve
   when reward calculation starts, in STAR. It is a constant of the Midnight chain specification and
-  equals the required Reserve MIP's constant of the same name. It is not a field of
+  equals the reserve MIP's constant of the same name. It is not a field of
   `RewardParametersV1`, no governance action writes it, and it changes only through a superseding
   MIP and a runtime upgrade.
-* A *lock* is the delegation lock of the required staking MIP: a UTXO at its staking contract whose
-  datum names an owner credential, one pool and a `reward_address`, and which holds the cNIGHT it
-  stakes, which may be none.
+* A *lock* is a lock of the staking MIP: a UTXO at its staking contract whose datum names an owner
+  credential, one pool and a `reward_address`. A *staking lock* holds cNIGHT, and its
+  `reward_address` receives that lock's share. An *address lock* holds no cNIGHT, and its
+  `reward_address` is where its owner's share as an ADA delegator of the pool is paid.
 * A *Midnight epoch* is one committee session: 300 slots of 6 s today, 30 minutes, so a Cardano
   epoch of five days is as long as 240 Midnight epochs, and overlaps 240 or 241 of them.
 * The *operator* of a registered candidate is the SPO that runs it, the party paid the operator's
   amount in **Epoch reward split**.
-* `operator_id` identifies a registered candidate and is its `pool_id` (see **Registered candidates
-  and payees**).
 * `pool_id` is the 28-byte Blake2b-224 hash of a Cardano stake-pool verification key.
 * `R` is the per-block base distribution rate, written `r_n/r_d` in formulas (see **Tokenomics
   parameters**).
-* A *registered candidate* is a Cardano stake pool that the required staking MIP admits at a stake
+* A *registered candidate* is a Cardano stake pool that the staking MIP admits at a stake
   snapshot (see **Registered candidates and payees**). A registered candidate can be selected for a
   committee, and only a registered candidate earns. A *committee member* is a registered or
   permissioned candidate that selection placed in a committee (staking rule 24, Selection).
-* The *required Reserve MIP* is Native NIGHT Block Production Rewards: Cardano Reserve Release
+* The *reserve MIP* is Native NIGHT Block Production Rewards: Cardano Reserve Release
   (`mip-xxxx-cardano-reserve-release.md`). It defines the release of Reserve NIGHT on Cardano and
   the record that the bridge writes for each mirrored release.
-* The *required staking MIP* is NIGHT Staking on Cardano (`mip-xxxx-night-staking-on-cardano.md`).
+* The *staking MIP* is NIGHT Staking on Cardano (`mip-xxxx-night-staking-on-cardano.md`).
   This MIP cites its rules as "staking rule N, Name", and takes from it the pool registration, the
   lock, `cnight_weight` and the stake snapshot record. It defines none of them.
 * `reserve_pool` is Midnight's actual `M.R` balance. It moves only when the bridge mirrors a
-  finalized Cardano Reserve release.
+  Cardano Reserve release that is stable on Cardano.
 * `reward_address` is a Midnight `UserAddress`, 32 bytes, that a pool names in its Midnight
   registration and a recipient names in a lock. It holds the ledger balance of the unclaimed reward
   and receives the claimed NIGHT, and a withdrawal is signed by the key from which the ledger
@@ -143,19 +149,23 @@ Succinct verification without a full node is outside this proposal.
   (staking rule 23, Snapshot record): the one record per Cardano epoch that lists the registered
   candidates, the locks and the ADA delegators, and from which that Cardano epoch's committees are
   selected.
-* `stake_address` is the network-tagged Cardano reward address for a stake credential. The snapshot
+* `stake_address` is the network-tagged Cardano address of a stake credential, which Cardano calls a
+  reward address; this MIP says stake address so that "reward address" always means a Midnight
+  address. The snapshot
   record gives a stake credential as a kind byte and a 28-byte hash, and on one network the two
   forms name the same credential.
 * `STAR` is the smallest NIGHT unit. Consensus arithmetic uses whole STAR.
-* `STAR_PER_NIGHT` is a network constant equal to 1,000,000; the required Reserve MIP uses the same
+* `STARS_PER_NIGHT` is the Midnight ledger's constant, 1,000,000 STAR per NIGHT; the reserve MIP uses the same
   denomination. It is not a governable parameter and MUST be published with the tokenomics
   parameters.
 * `unassigned_released` is released NIGHT available to settle: the balance of `block_reward_pool`
   less its balance at activation and less all escrow. A Cardano transaction or release is
-  *finalized* in this MIP when it is stable under the network's Cardano stability rule.
+  *stable on Cardano* when it is stable under the network's Cardano stability rule; this MIP says
+  *finalized* only of Midnight blocks and state.
 * `unsettled_draw` is finalized base draw not yet paid out by native settlement, `P` in **Settlement
   gate and supply invariant**.
-* *Virtual stake* is a pool's stake in lovelace with its locked cNIGHT counted: its ADA stake plus
+* *Virtual stake* is a pool's weight, a whole number with no unit: each lovelace of its ADA stake
+  counts 1, plus
   `floor(cnight * w_n / w_d)` for each lock that counts and names it (staking rule 19, Virtual
   stake). The split uses the same term for each lock (see **Epoch reward split**).
 
@@ -163,10 +173,10 @@ No consensus calculation uses floating-point arithmetic.
 
 ### Registered candidates and payees
 
-A registered candidate is a Cardano stake pool that the required staking MIP admits at the stake
+A registered candidate is a Cardano stake pool that the staking MIP admits at the stake
 snapshot (staking rule 18, Pools at the snapshot): the registration set on Cardano holds an active
 and valid registration for its `pool_id`, and Cardano holds the pool as registered, with or without
-ADA delegated to it. `operator_id` is its `pool_id`. A pool that Cardano has retired, or whose
+ADA delegated to it. A pool that Cardano has retired, or whose
 registration is inactive or invalid at the snapshot, is not a registered candidate in that Cardano
 epoch and earns nothing in it. A registered candidate is not yet a producer: it produces blocks only
 in the committees that select it. This MIP reads the snapshot record (staking rule 23, Snapshot
@@ -175,7 +185,7 @@ record carries the `margin` and the `owners` of its Cardano pool registration ce
 `fixed_cost` and `reward_address` of its Midnight registration, and it lists the locks and the ADA
 delegators that are the pool's payees (see **Epoch reward split**). The split needs the
 per-delegator rows of the record. The record carries those rows, and how they reach the runtime in
-bounded pages is Open Question 4 of the required staking MIP.
+bounded pages is Open Question 4 of the staking MIP.
 
 A recipient names the Midnight address at which it is paid in a lock, in a Cardano transaction that
 the lock's owner credential authorizes (staking rule 5, Owner authorization). The key behind a
@@ -187,8 +197,8 @@ balance to another address, so a recipient that loses the key of an address lose
 credited to it.
 
 Rewards on locked cNIGHT go to the `reward_address` of the lock that holds it. An ADA delegator's
-rewards go to the `reward_address` of a lock owned by its stake credential that names the pool it
-delegates to; that lock need not hold any cNIGHT. A delegator with no such lock still earns: the
+rewards go to the `reward_address` of an address lock owned by its stake credential that names the
+pool it delegates to. A delegator with no such address lock still earns: the
 runtime keeps its share in escrow under its `stake_address` until **Bounded native settlement**
 releases it.
 
@@ -205,25 +215,20 @@ it creates another node. Rewards calculated for earlier Cardano epochs settle as
 whose lock no longer counts (staking rule 14, Effective lock) keeps the rewards already credited,
 and the share that its ADA delegation earns later is held in escrow.
 
-This MIP reads the record as the required staking MIP adopts it (staking rule 17, Snapshot
+This MIP reads the record as the staking MIP adopts it (staking rule 17, Snapshot
 finality), and that MIP bounds how Midnight reads locks and registrations from Cardano and returns
 the record in bounded pages (staking rule 27, Bounded units).
 
 ### Author attribution
 
-The block author is derived from the active BABE authority index and the immutable committee
-record for the block's Midnight epoch. It is never supplied by an environment variable, RPC parameter,
-indexer, or other unverified inherent.
-
-For a registered producer, the committee record provides `operator_id`, its `pool_id` (staking rule
-24, Selection), and the snapshot record of the Cardano epoch supplies the operator's
-`reward_address` and reward terms. An ineligible producer generates an attribution record with zero
-reward; if it has no operator identity, the record's `operator_id` is empty. Failure to map an
-eligible consensus author to the immutable committee and operator identity is an invalid block
-transition; it does not pay a fallback recipient or create an unowned escrow entry. The committee
-record holds the pool key of every registered member, so the mapping can fail only when consensus
-state is inconsistent. Every honest node then rejects the block, and block production stops when the
-fault covers the whole committee.
+Each block has one author: the committee seat that the network's consensus engine names, in the
+block header, as the block's producer, in the committee against which consensus accepts the block.
+That committee is one selected under staking rule 24, Selection. No other input names the author,
+in particular no data the block's author supplies that consensus does not verify. If the seat is a
+registered seat, the block is attributed to the `pool_id` that the seat carries. If it is a
+permissioned seat, the block's `BlockRewardRecordV1` has zero reward and no `pool_id`. A block for
+which consensus names no seat of that committee is invalid; no fallback recipient is paid and no
+unowned escrow entry is created.
 
 ### Tokenomics parameters
 
@@ -289,18 +294,20 @@ Governance MUST reject a parameter set whose `distribution_rate_n/distribution_r
 equal that derivation. Every denominator, `expected_blocks_per_year`, and `B` MUST be non-zero, and
 `B + T` MUST be less than or equal to one.
 
-The distribution rate is derived from the `pi` this MIP recommends, settled before the Reserve logic
-of the required Reserve MIP is frozen, and changes only if `pi` changes. `R_a` is the only input to
-the Cardano release, so after the Reserve logic is frozen it is permanent. The initial subsidy ratio
+The distribution rate is derived from `pi`. A value of `pi` MUST be present before this MIP moves to
+`Proposed`. It may still change after that, which takes a superseding MIP, an upgrade of the
+reserve MIP's Reserve logic (reserve MIP, **Pause and upgrade**) and a new parameter version on
+Midnight; a change pays
+rewards at a different rate from then on and does not alter a calculated or settled Cardano epoch. `R_a` is the only input to
+the Cardano release. The initial subsidy ratio
 is 95/100. Under the current NIGHT MiCA white paper, monetary-policy parameters are outside the scope
-of today's governance authorities (Open Question 1), so `pi`, `R_a` and the subsidy ratio are not
-changed by any governance action under this MIP; a change requires a superseding MIP under the
-decentralized on-chain governance that the disclosure anticipates.
+of today's governance authorities (Open Question 1), so no governance action under this MIP changes
+`pi`, `R_a` or the subsidy ratio; a change requires a superseding MIP.
 
-Block time stays on Midnight. `gamma` is derived from the slot duration, and `R` from `R_a` and
-`gamma`. A change of slot duration MUST rescale `gamma` and `R` in the same runtime upgrade, so that
+Block time stays on Midnight. `gamma` is `ms_per_year / slot_duration_ms`, where `ms_per_year` is
+31,536,000,000, a year of 365 days, as in the reserve MIP, and `R` is derived from `R_a` and `gamma`. A change of slot duration MUST rescale `gamma` and `R` in the same runtime upgrade, so that
 `R * gamma = R_a` still holds, and the Cardano release does not move. Such a change MUST take effect
-at a release-interval boundary and only to a slot duration that divides the required Reserve MIP's
+at a release-interval boundary and only to a slot duration that divides the reserve MIP's
 `release_interval_ms`, which keeps the release covering what Midnight can draw. A parameter version
 that only rescales `R` and `gamma` this way is not a monetary change. `initial_reward_reserve` and
 the denomination are constants of the chain specification (**Terminology and units**), compiled into
@@ -339,7 +346,7 @@ where:
 The block state transition decreases `reward_reserve_outstanding` by `N_b` and increases
 `unsettled_draw` by `N_b`. Normal fork choice rolls back transitions on non-canonical branches;
 only finalized draws count towards settlement. The Cardano Reserve releases on its own schedule
-under the required Reserve MIP, which covers finalized draws once the release interval containing
+under the reserve MIP, which covers finalized draws once the release interval containing
 them has been released. Consequently, the canonical reconciliation identity is:
 
 ```
@@ -378,7 +385,7 @@ BlockRewardRecordV1 {
     block_number:           u64,
     midnight_epoch:         u64,
     cardano_epoch:          u32,
-    operator_id:            bytes,
+    pool_id:                bytes,
     base_draw_star:         u128,
     producer_reward_star:   u128,
     treasury_reward_star:   u128,
@@ -400,7 +407,7 @@ private or implementation-specific state.
 The split for Cardano epoch `E` uses the stake snapshot record of Cardano epoch `E` (staking rule
 23, Snapshot record), the record that `snapshot_id` identifies and from which the committees of the
 Midnight epochs of Cardano epoch `E` were selected (staking rule 24, Selection), and no other
-source. When and how that record is taken is the required staking MIP's (staking rule 16, Snapshot
+source. When and how that record is taken is the staking MIP's (staking rule 16, Snapshot
 points), and this MIP does not restate it. Nodes MUST NOT substitute a newer local snapshot. The
 split runs once per Cardano epoch, after the last block of that Cardano epoch is finalized, for each
 pool that produced a block in it, on its producer total `P_pool`, the sum of `N_a` over those
@@ -431,9 +438,9 @@ The payees of a pool in Cardano epoch `E` are fixed by the snapshot record:
 
 * each row of `delegators` that names the pool, except a row whose stake credential is the key
   credential of one of the pool's `owners`, with `s_i` its `lovelace`; and
-* each row of `locks` that names the pool, with `s_i = floor(cnight * w_n / w_d)`, where `cnight` is
-  the STAR of cNIGHT in the lock and `w_n/w_d` is the record's `cnight_weight`, the lovelace of
-  stake per STAR of cNIGHT (staking rule 19, Virtual stake).
+* each staking lock that names the pool, with `s_i = floor(cnight * w_n / w_d)`, where `cnight` is
+  the STAR of cNIGHT in the lock and `w_n/w_d` is the record's `cnight_weight` (staking rule 19,
+  Virtual stake).
 
 The lovelace of the `delegators` rows that name the pool and belong to its `owners` is the pool's
 pledge, and it is the operator's own stake, `s_operator`. An owner is not paid as a delegator: the
@@ -457,17 +464,20 @@ operator           = operator_cut + share_operator + rounding_remainder
 `s` equals the pool's virtual stake, which is above zero for every pool that a committee holds
 (staking rule 24, Selection).
 
-The operator's amount is paid at the pool's `reward_address`, and a lock's `share_i` at the lock's
-`reward_address`. A lock always names its own address (staking rule 2, Output), so a lock's share
-is never in doubt, and several locks that name one address are simply several payees. An ADA
+The operator's amount is paid at the pool's `reward_address`, and a staking lock's `share_i` at that
+lock's `reward_address`. A lock always names its own address (staking rule 2, Output), so a staking
+lock's share is never in doubt, and several staking locks that name one address are simply several
+payees. An ADA
 delegation names no address of its own, so a stake credential's `share_i` borrows one: it is paid
-at the `reward_address` that the credential's locks for the pool name, the locks in the record
-whose owner is that credential and whose pool is that pool. It is held in escrow when the
-credential has no lock for the pool, or when its locks for the pool name different addresses,
-because no rule then picks one of them.
+at the `reward_address` that the credential's address locks for the pool name. It is held in
+escrow when the credential has no address lock for the pool, or when its address locks for the pool
+name different addresses, because no rule then picks one of them. A staking lock is not an address
+lock: a stake credential that delegates ADA to the pool and whose only lock for the pool is a
+staking lock has no address lock for the pool, so its `share_i` as a delegator is held in escrow
+until **Bounded native settlement** releases it.
 
 Every amount is a non-negative integer number of STAR. The operator, each `delegators` row that is
-not an owner's and each `locks` row is one payee, a `RewardPayee`, and outputs are ordered as the
+not an owner's and each staking lock is one payee, a `RewardPayee`, and outputs are ordered as the
 payees of a pool are in **Bounded native settlement**. The split's canonical output is the ordered
 collection of non-negative `(payee, amount_star)` entitlements, the operator's among them, and it
 MUST satisfy:
@@ -506,9 +516,9 @@ and let `M.R`, `M.L` and `M.U` be NIGHT in the Midnight Reserve, protocol-locked
 protocol-unlocked states. Per-block calculation and the split of a Cardano epoch create
 deterministic entitlements, but do not by themselves make those amounts claimable.
 
-Under the [required Reserve MIP](./mip-xxxx-cardano-reserve-release.md), the Cardano Reserve
+Under the [reserve MIP](./mip-xxxx-cardano-reserve-release.md), the Cardano Reserve
 contract releases NIGHT from `C.R` to `C.L` on a fixed POSIX timer, and Midnight's existing bridge
-mirrors each finalized release: it moves the same amount from `reserve_pool` (`M.R`) to
+mirrors each release once it is stable on Cardano: it moves the same amount from `reserve_pool` (`M.R`) to
 `block_reward_pool` with `DistributeReserve`, and records a `ReserveReleaseObservationV1`. The
 unassigned balance of `block_reward_pool` is protocol-locked (`M.L`) until settled: it is credited
 to no one, and only settlement pays it out. Settled amounts, whether to a recipient's unclaimed
@@ -516,7 +526,7 @@ balance, to escrow, or to the Treasury, leave it.
 
 **The settlement gate.** Settlement consumes one interface, *released NIGHT available to settle*,
 which is `unassigned_released`. While Cardano controls the Reserve, observation supplies it, through
-the bridge's mirroring. After a handover under the required Reserve MIP, a later MIP supplies it
+the bridge's mirroring. If a later MIP hands release timing to Midnight, that MIP supplies it
 from the computed schedule instead; nothing else in this MIP changes.
 
 **State.** Midnight keeps, in chain state:
@@ -548,32 +558,37 @@ M.U <= C.L
 equality once every release is stable. Settlement moves into `M.U` no more than `S <= L`, and the
 bridge's mirroring moves into `M.L` no more than Cardano has moved into `C.L`. That preserves
 `M.U <= C.L` given that it holds at activation, which the activation state checks, and that ordinary
-bridge movements preserve it on their own (required Reserve MIP, Open Question 5). An implementation
+bridge movements preserve it on their own (reserve MIP, Open Question 5). An implementation
 MAY store equivalent cumulative or delta values, but all public reconciliation interfaces and test
 vectors use the definitions above.
 
 ```mermaid
 flowchart LR
-    subgraph CAR["Cardano (required Reserve MIP)"]
+    subgraph CAR["Cardano (reserve MIP)"]
         RES["Reserve release<br/>C.R → C.L, Q grows"]
     end
-    subgraph MID["Midnight (this MIP)"]
-        BRG["Bridge mirrors stable release<br/>M.R → block_reward_pool<br/>L grows"]
-        BLK["Eligible block<br/>draws N_b from B_o<br/>D grows"]
-        SET["Settlement chunk<br/>pool → unclaimed, escrow, Treasury<br/>S grows; never above L − S or P"]
-        CLM["Claim<br/>spendable NIGHT UTXO"]
+    subgraph MID["Midnight"]
+        subgraph BRI["Bridge (reserve MIP)"]
+            BRG["Bridge mirrors stable release<br/>M.R → block_reward_pool<br/>L grows"]
+        end
+        subgraph REW["Rewards (this MIP)"]
+            BLK["Eligible block<br/>draws N_b from B_o<br/>D grows"]
+            SET["Settlement chunk<br/>pool → unclaimed, escrow, Treasury<br/>S grows; never above L − S or P"]
+            CLM["Claim<br/>spendable NIGHT UTXO"]
+        end
         BLK --> SET
         BRG --> SET --> CLM
     end
     RES -- "once stable" --> BRG
 ```
 
-**Coverage.** The required Reserve MIP's schedule guarantees that once an interval's release is
+**Coverage.** The reserve MIP's schedule guarantees that once an interval's release is
 mirrored, `L` is at least the cumulative draw of every block in that interval and earlier ones.
 Midnight checks this after mirroring each release, and again whenever a block in an already released
 interval becomes finalized: the cumulative draw of all finalized blocks up to that interval's end
-MUST NOT exceed `L`. Coverage counts slots, so it can fail only if Midnight broke the slot-duration
-rule in **Tokenomics parameters**, or through a fault. Its failure would delay claims; it cannot
+MUST NOT exceed `L`. Each branch of Midnight's chain MUST hold at most one block per slot: a block's
+slot MUST be later than its parent's. Coverage counts slots, so it can fail only if Midnight broke
+this rule or the slot-duration rule in **Tokenomics parameters**, or through a fault. Its failure would delay claims; it cannot
 unlock unbacked NIGHT, because settlement never exceeds `unassigned_released`.
 
 `L - D`, when positive, is *undrawn release*: NIGHT released for slots in which no eligible block
@@ -587,7 +602,7 @@ cause, if any of the following occurs:
 
 - a finalized state fails one of the identities of **Settlement gate and supply invariant**;
 - coverage fails;
-- the Cardano Reserve has an unexpected spend, as the required Reserve MIP defines it;
+- the Cardano Reserve has an unexpected spend, as the reserve MIP defines it;
 - a previously stable release is later absent because of an exceptional rollback or consensus
   failure; or
 - `reserve_pool` moves other than by the bridge's `DistributeReserve` for a valid, mirrored release,
@@ -611,7 +626,7 @@ Cardano epoch:
 ```
 SettlementEntry = enum {
     Treasury,
-    Pool          { operator_id: [u8; 28], payee: RewardPayee },
+    Pool          { pool_id: [u8; 28], payee: RewardPayee },
     EscrowRelease { stake_credential: (u8, [u8; 28]) }
 }
 
@@ -625,7 +640,7 @@ RewardPayee = enum {
 Entries sort by Cardano epoch, then by variant in the order shown, then by their fields in order,
 each compared by value. Within a Cardano epoch the treasury amount therefore comes before every pool
 and the escrow releases come after every pool, and within a pool the operator comes first, then its
-delegators, then its locks. `stake_credential` and `utxo` have the forms that the snapshot record
+delegators, then its staking locks. `stake_credential` and `utxo` have the forms that the snapshot record
 gives them (staking rule 23, Snapshot record). Both types are encoded with SCALE like the other
 records of this MIP, so the codec writes the variant, and this MIP assigns no byte value by hand.
 
@@ -635,19 +650,16 @@ treasury components, MUST be less than or equal to both its unsettled entitlemen
 `unassigned_released` that remains, and that entry waits at the head of the queue until enough
 release has been mirrored.
 
-An operator's entry settles to the pool's `reward_address`, and a lock's entry to the lock's
-`reward_address`. A stake credential's entry settles to the `reward_address` that its locks for the
-pool name. When the credential has no lock for the pool, or its locks for the pool name different
-addresses, the entry is settled to escrow: it stays in `block_reward_pool`, moves from the
-unassigned balance into `escrow[stake_address]`, and counts towards `S`. No entry is held at the
-head of the queue for lack of a lock. A Cardano epoch holds one escrow release for each stake
-address whose escrow is not empty once the pool entries of that Cardano epoch are settled, and whose
-credential owns one or more locks in its snapshot record that all name one `reward_address`. The
-release moves the whole of `escrow[stake_address]` to that address with the reward-chunk entry
-point, without changing `S`. The credential needs no share in that Cardano epoch, so a delegator
-that has left its pool collects its escrow with a lock that holds no cNIGHT. That lock must name a
-pool that is a registered candidate at the snapshot, because the record lists no other lock (staking
-rule 23, Snapshot record); a lock that names a retired pool releases nothing. Between chunks,
+Each entry settles to the `reward_address` that **Epoch reward split** gives it. An entry the split
+holds in escrow stays in `block_reward_pool`, moves from the unassigned balance into
+`escrow[stake_address]`, and counts towards `S`; no entry is held at the head of the queue for lack
+of an address lock. A Cardano epoch holds one escrow release for each stake address whose escrow is
+not empty once the pool entries of that Cardano epoch are settled, and whose credential owns one or
+more address locks in its snapshot record that all name one `reward_address`. The release moves the
+whole of `escrow[stake_address]` to that address with the reward-chunk entry point, without
+changing `S`. The credential needs no share in that Cardano epoch, so a delegator that has left its
+pool collects its escrow with an address lock for a pool that is a registered candidate at the
+snapshot; an address lock that names a retired pool releases nothing. Between chunks,
 `block_reward_pool` equals its balance at activation plus the sum of all escrow balances plus
 `unassigned_released`.
 
@@ -700,10 +712,33 @@ midnight-cli query stake-pool-rewards --reward-address ... [--epoch ...]
 midnight-cli transaction withdraw-rewards --reward-address ... --amount all|STAR --out-file ...
 ```
 
-A recipient creates, updates, unbonds and unlocks a lock with Cardano transactions, as the required
-staking MIP defines them (staking rules 1 to 4), with that MIP's tooling, and this MIP adds no
+A recipient creates, updates, unbonds and unlocks a lock with Cardano transactions, as the staking MIP defines them (staking rules 1 to 4), with that MIP's tooling, and this MIP adds no
 command for it. The SDK provides typed equivalents for reward queries, offline claim construction,
 external signing, submission, and confirmation.
+
+### Entitlement ownership
+
+The owner of an entitlement is the holder of the key of the
+`reward_address` at which it is paid; while it is held in escrow, its owner is the stake credential
+under whose `stake_address` it is kept. Once an entitlement is calculated, only these actions change
+who owns it or reduce it:
+
+1. a `ClaimRewardsTransaction` signed by the key of the reward address, paying that key's own
+   address; this reduces the entitlement and leaves its owner unchanged; and
+2. settlement of escrow to the `reward_address` of an address lock owned by the same stake
+   credential; this passes the entitlement from the stake credential to the holder of that address's
+   key.
+
+Settling a calculated entitlement into its recipient's balance changes neither its owner nor its
+amount. No parameter change or other governance action under this MIP adds an action to this list;
+adding one requires a superseding MIP. Action 2 rests on the staking contract, a fixed script whose
+hash Midnight holds in runtime storage, written by the runtime upgrade that brings the staking MIP
+into force, with no call that sets it (staking MIP, **Normative language**); so only the owner
+credential names the address. An entitlement calculated in error, for example after a
+software defect or a corrupted snapshot, stays as calculated until a superseding MIP specifies the
+correction, the affected entitlements and the public evidence for it; nothing in this MIP corrects
+it. No condition of **Halt and reconciliation** names such an error, so its settlement continues
+unless the error also causes one of those conditions.
 
 ### Public query interface
 
@@ -714,7 +749,7 @@ POST, so that wallets, explorers and test harnesses can port existing Cardano in
 
 | Midnight query | Koios counterpart | Fields, in Koios's names where one exists |
 |---|---|---|
-| Account status | `account_info` | `stake_address`, `status` (whether it owns a lock for its pool, and whether its locks for that pool name one reward address), `delegated_pool`, `rewards` (calculated entitlement), `withdrawals` (claims), `rewards_available` (claimable); plus its locks with their reward addresses, escrow, release-gated and unsettled amounts |
+| Account status | `account_info` | `stake_address`, `status` (whether it owns an address lock for its pool, and whether its address locks for that pool name one reward address), `delegated_pool`, `rewards` (calculated entitlement), `withdrawals` (claims), `rewards_available` (claimable); plus its locks with their reward addresses, escrow, release-gated and unsettled amounts |
 | Reward history | `account_reward_history` | `earned_epoch`, `spendable_epoch` (the Cardano epoch in which the entitlement became claimable), `amount`, `type` (`leader` or `member`), `pool_id` |
 | Pool totals per Cardano epoch | `pool_history` | `epoch_no`, `active_stake`, `block_cnt`, `delegator_cnt`, `margin`, `fixed_cost` (the fixed cost in NIGHT), `pool_fees` (operator aggregate), `deleg_rewards` (delegator aggregate); plus locked cNIGHT, `cnight_weight`, lock aggregate, treasury amount, rounding remainder, split form identifier and hash, snapshot identifier |
 | Pool delegators | `pool_delegators` | `stake_address`, `amount`, `active_epoch_no`; plus the pool's locks, each with its owner, cNIGHT and reward address |
@@ -760,9 +795,8 @@ Stating the gate as an interface, released NIGHT available to settle, lets a lat
 its producer without changing this MIP.
 
 The supply invariant is stated beside the settlement executor that must keep it, and the halt rules
-beside the state they protect, so that one document holds the whole Midnight side. The required
-Reserve MIP holds only what becomes permanent when the Cardano Reserve logic is frozen, plus the
-observation record.
+beside the state they protect. The reserve MIP states its own scope, which includes the bridge's
+rules for mirroring a release.
 
 ### Relationship to MIP-0024
 
@@ -784,7 +818,7 @@ MIP-0024 remains relevant design input. This proposal retains or adapts its:
 * funded, permissionless submission of Reserve release transactions; and
 * Cardano stability, replay, migration, audit, and public-recomputation requirements.
 
-It does not use MIP-0023: Cardano needs no proof of Midnight state. The companion Reserve MIP
+It does not use MIP-0023: Cardano needs no proof of Midnight state. The reserve MIP
 changes MIP-0024's time-based worst-case pool refill into an exact per-interval release of the
 published curve's maximum draw. It also changes the token path from Cardano-unlocked
 recipient payout (`C.R -> C.U`) to protocol-locked backing for native Midnight settlement
@@ -796,7 +830,7 @@ epoch. Recipients control consolidation timing, small amounts can accumulate, an
 not produce dust UTXOs. The existing claim transaction already authenticates the owner and creates
 spendable unshielded NIGHT.
 
-The pool registration, the lock and the stake snapshot are taken from the required staking MIP
+The pool registration, the lock and the stake snapshot are taken from the staking MIP
 rather than defined here, so that committee selection and rewards read one registration and one
 snapshot record. A recipient names its reward address in a lock that its own Cardano credential
 authorizes, and the key behind the address signs nothing, because the address only receives and a
@@ -809,9 +843,9 @@ debits an unclaimed balance. The cost is that a recipient whose key is lost or s
 balance credited to that key's address, and this MIP accepts that loss and adds no mechanism to
 recover it.
 
-Every operator is a Cardano stake pool, backed by ADA delegated to it and by cNIGHT locked behind
+Every registered candidate is a Cardano stake pool, backed by ADA delegated to it and by cNIGHT locked behind
 it, so one snapshot record and one split serve every pool. ADA stake and cNIGHT stake are added
-through `cnight_weight`, the rate that the required staking MIP sets and that the snapshot record
+through `cnight_weight`, the rate that the staking MIP sets and that the snapshot record
 carries, so the split uses the same weight that selected the committee.
 
 The margin follows Cardano: reading a pool's margin from its Cardano certificate keeps one set of
@@ -850,12 +884,13 @@ Alternatives rejected are:
 
 ### Acceptance Criteria
 
-This MIP requires Native NIGHT Block Production Rewards: Cardano Reserve Release, whose
+This MIP requires the reserve MIP, whose
 `ReserveReleaseObservationV1` records it consumes as the released NIGHT available to settle, and
-NIGHT Staking on Cardano, whose stake snapshot record supplies the registered candidates, the payees
-and their reward addresses. The Reserve MIP depends on no other MIP, and the staking MIP is accepted
-and activated together with this one. Reward calculation starts with the first Midnight block at or
-after the required Reserve MIP's `anchor_posix_ms`. *Activation* is the network upgrade that enables
+the staking MIP, whose stake snapshot record supplies the registered candidates, the payees
+and their reward addresses. The three MIPs activate in one coordinated upgrade: the reserve MIP is
+Accepted, and its Plutus script is deployed with its `anchor_posix_ms` at or after this MIP's
+activation. Reward calculation starts with the first Midnight block at or
+after the reserve MIP's `anchor_posix_ms`. *Activation* is the network upgrade that enables
 the feature; the MIP becomes `Active` once the criteria below hold.
 
 This MIP may move from Accepted to Active only when all of the following are true on Midnight
@@ -874,9 +909,9 @@ mainnet:
    shapes of **Public query interface**.
 5. An operator, a delegator or a holder of locked cNIGHT can query accrued rewards and withdraw
    them through supported CLI and SDK flows into spendable unshielded NIGHT on Midnight.
-6. The required Cardano Reserve-release MIP is Active on the target network, and the required
-   staking MIP meets its other acceptance criteria and activates in the same coordinated
-   upgrade.
+6. The reserve MIP is Accepted and its Plutus script is deployed with its `anchor_posix_ms` at or
+   after this MIP's activation; the staking MIP meets its other acceptance criteria; and the three
+   MIPs activate in the same coordinated upgrade.
 7. Settlement pays only out of `unassigned_released`, never above it; no entitlement becomes
    claimable while released NIGHT is insufficient; and the reward executor never moves
    `reserve_pool`.
@@ -885,8 +920,8 @@ mainnet:
    interruption, rollback, and upgrade scenarios, and halts closed on each condition of **Halt and
    reconciliation**.
 9. Independent implementations reproduce every normative vector and a representative sample of
-   mainnet payouts from finalized Midnight and Cardano data.
-10. Locks that name different addresses, a missing lock, a change of reward address, settlement
+   mainnet payouts from Midnight data finalized on Midnight and Cardano data stable on Cardano.
+10. Address locks that name different addresses, a missing address lock, a change of reward address, settlement
     interruption, runtime upgrade, and replay do not move rewards away from their payee,
     duplicate, destroy, or strand them.
 11. Supply-invariant, migration, performance, and adversarial test suites pass, and the feature has
@@ -896,8 +931,7 @@ mainnet:
 
 1. Ratify the published tokenomics constants, derivation, document hash, governance origin, Cardano
    snapshot schema, canonical encodings, and normative calculation vectors before `Proposed`.
-2. Read each pool's Midnight registration and each lock from the snapshot record of the required
-   staking MIP, and mark the initial permissioned authorities reward-ineligible.
+2. Read each pool's Midnight registration and each lock from the snapshot record of the staking MIP, and mark the initial permissioned authorities reward-ineligible.
 3. Activate or replace the block-reward pallet path, derive block authors from consensus, and add
    versioned parameters, per-block records, accumulators per Cardano epoch, escrow, and the bounded
    settlement queue.
@@ -925,30 +959,30 @@ check after `PayBlockRewardsToTreasury`. It also requires a later ledger release
 Open Question 3, that adds an atomic reward-chunk entry point or equivalent temporary-state commit
 boundary.
 
-Producer registration is the Midnight registration of the required staking MIP, and no pool holds
+Producer registration is the Midnight registration of the staking MIP, and no pool holds
 one before that MIP is active. The initial permissioned authorities are ineligible under the
 consensus `reward_eligible` flag. A cNIGHT/DUST registration names no reward address; only a lock
-does. Rewards for a stake address without a lock for its pool accrue in escrow until it has one.
+does. Rewards for a stake address without an address lock for its pool accrue in escrow until it has one.
 Existing ledger balances do not change. `block_reward_pool` and `unclaimed_block_rewards` retain
 their meaning, and existing version-2 `ClaimRewardsTransaction` transactions remain valid.
 
 Activation also requires the Cardano Reserve-release transition and the bridge's mirroring of it
 to be operational. Pending entitlements remain non-claimable if Cardano releases stop or Midnight
-cannot finalize their observation.
+does not mirror them in blocks finalized on Midnight.
 
 The activation state is constructed as follows:
 
-1. At the audited activation block, read the Cardano Reserve balance, Midnight's `reserve_pool`
-   (`M.R`), Midnight's `block_reward_pool`, and the total of `unclaimed_block_rewards`, and publish
-   them with the audit.
-2. Activation requires the Cardano Reserve balance, `M.R` and the ratified `initial_reward_reserve`
+1. At the audited activation block, read the NIGHT in the NIGHT UTXO that the reserve MIP's `Init`
+   reads, Midnight's `reserve_pool` (`M.R`), Midnight's `block_reward_pool`, and the total of
+   `unclaimed_block_rewards`, and publish them with the audit.
+2. Activation requires that NIGHT amount, `M.R` and the ratified `initial_reward_reserve`
    to be equal. If they differ, activation is prohibited until a published reconciliation explains
    the difference and the initial values are ratified again with the corrected value.
 3. Check that `M.U <= C.L` holds, and set `D`, `L`, `S` and `P` to zero and `B_o` to
    `initial_reward_reserve`, with escrow empty. The existing `block_reward_pool` balance and
    unclaimed balances are unchanged; the pool balance is recorded as the activation baseline that
    `unassigned_released` excludes.
-4. Reward calculation starts with the first Midnight block at or after the required Reserve MIP's
+4. Reward calculation starts with the first Midnight block at or after the reserve MIP's
    `anchor_posix_ms`.
 
 Wallets and SDKs that do not expose the new convenience methods continue to process ordinary
@@ -956,9 +990,8 @@ Midnight transactions but cannot present the complete reward workflow. Indexer s
 additive. Historical per-block records begin at activation; the proposal does not fabricate records
 for earlier blocks.
 
-Together with Native NIGHT Block Production Rewards: Cardano Reserve Release
-(`mip-xxxx-cardano-reserve-release.md`), this proposal supersedes MIP-0024: this proposal replaces
-its Cardano payout location and delivery state machine, and the companion proposal replaces its
+Together with the reserve MIP, this proposal supersedes MIP-0024: this proposal replaces
+its Cardano payout location and delivery state machine, and the reserve MIP replaces its
 Reserve release flow. Neither proposal supersedes MIP-0024 alone, and MIP-0024 is recorded as
 Superseded only when both are accepted. Neither proposal depends on MIP-0023.
 
@@ -966,7 +999,7 @@ Superseded only when both are accepted. Neither proposal depends on MIP-0023.
 
 **Supply conservation.** Settlement uses the existing block-reward pool and MUST satisfy the
 ledger's total NIGHT invariant after every atomic chunk. It additionally pays out no more than the
-pool's unassigned balance, which only the bridge's mirroring of finalized Cardano releases fills,
+pool's unassigned balance, which only the bridge's mirroring of Cardano Reserve releases stable on Cardano fills,
 preserving `C.R <= M.R` and `M.U <= C.L`. `reserve_pool` is drained once per release, by the bridge.
 Checked arithmetic, unique event and chunk identifiers, and replay protection prevent over-issuance.
 
@@ -975,9 +1008,8 @@ commit under one state root. Prevalidation and temporary-state execution prevent
 ledger operations from overdrawing the pool, settling an entry twice, or skipping an entitlement.
 
 **Cross-chain observation.** A forged, duplicated, premature, or rolled-back Cardano release could
-unlock unbacked NIGHT on Midnight. The bridge therefore mirrors a release only from the configured
-Cardano Reserve identity and asset after the established stability window, recomputes its amount,
-commits the source event identifier, and never mirrors the same release twice. If observation is
+unlock unbacked NIGHT on Midnight. The bridge therefore mirrors a release only under the
+reserve MIP's rules (**Midnight observation** and **Release destination and classification**). If observation is
 unavailable, settlement continues only within released NIGHT already mirrored. On any condition in
 **Settlement gate and supply invariant**, settlement halts closed, and entitlement calculation
 continues only while `B_o` remains unambiguous.
@@ -990,7 +1022,9 @@ Owner authorization), so only that credential names the `reward_address` at whic
 owner's ADA share, is paid. A pool's `reward_address` changes only with an Update of its
 registration, under the pool's owner or its cold key (staking rule 10, Changes). A new address
 applies from the first snapshot that records it and moves no balance already credited. A compromised
-owner credential can therefore redirect later rewards and cannot reach a credited balance. The loss
+owner credential can therefore redirect later rewards and cannot reach a balance credited to a
+reward address; if it is also a delegator's stake credential, it can create an address lock that
+names any address and so collect all the escrow held under its `stake_address`. The loss
 or theft of the key of a reward address exposes the balance credited to that address, which no rule
 moves, and the owner limits the loss by naming a new address.
 
@@ -1002,7 +1036,7 @@ fails (staking rule 26, Determinism).
 fixed monetary parameters, and normative vectors prevent platform-dependent results. Governance
 cannot alter an already settled Cardano epoch.
 
-**Snapshot flooding.** The required staking MIP reads Cardano in bounded units (staking rule 27,
+**Snapshot flooding.** The staking MIP reads Cardano in bounded units (staking rule 27,
 Bounded units), and each lock holds a refundable ADA deposit of at least `lock_deposit_lovelace`, so
 filling a snapshot with locks costs locked ADA, not only Cardano fees.
 
@@ -1022,24 +1056,10 @@ controls that Reserve. The CLI and public APIs distinguish calculated, release-g
 claimed amounts so that a release outage cannot be mistaken for lost rewards. No timeout forfeits a
 pending entitlement.
 
-**Escrow abuse.** A missing lock never pays an arbitrary default. Escrow releases only to the
-`reward_address` of a lock whose owner is the same stake credential.
+**Escrow abuse.** A missing address lock never pays an arbitrary default. Escrow releases only to
+the `reward_address` of an address lock whose owner is the same stake credential.
 
-**Entitlement ownership.** Once an entitlement is calculated, only these actions change who owns it
-or reduce it:
-
-1. a `ClaimRewardsTransaction` signed by the key of the reward address, paying that key's own
-   address; and
-2. settlement of escrow to the `reward_address` of a lock owned by the same stake credential.
-
-Settling a calculated entitlement into its recipient's balance changes neither its owner nor its
-amount. No parameter change or other governance action under this MIP adds an action to this list;
-adding one requires a superseding MIP. Action 2 rests on the staking contract, which is a fixed
-script whose hash is a constant of the chain specification with no governance setter, so that only
-the owner credential names the address. An entitlement calculated in error, for example after a
-software defect or a corrupted snapshot, stays as calculated until a superseding MIP specifies the
-correction, the affected entitlements and the public evidence for it; nothing in this MIP corrects
-it.
+**Entitlement ownership.** The rule is in **Entitlement ownership** in the Specification.
 
 **Public linkage.** Reward records associate Cardano stake addresses, locks, pools, Midnight reward
 addresses, amounts, and withdrawals. This is public by design and MUST be documented. This MIP does
@@ -1061,9 +1081,8 @@ The following components change:
   atomic reward-chunk and treasury settlement out of `block_reward_pool` through a reward-only
   executor, without `DistributeNight`, and expose reward runtime APIs.
 * **`pallet-c2m-bridge`**: keep mirroring each Reserve release with `DistributeReserve`, extended as
-  the required Reserve MIP specifies to emit `ReserveReleaseObservationV1`.
-* **Stake snapshot**: read the pools, locks and delegators of the snapshot record that the required
-  staking MIP builds, and its `snapshot_id`; this MIP adds no Cardano data source of its own.
+  the reserve MIP specifies to record `ReserveReleaseObservationV1`.
+* **Stake snapshot**: read the pools, locks and delegators of the snapshot record that the staking MIP builds, and its `snapshot_id`; this MIP adds no Cardano data source of its own.
 * **`midnight-ledger`**: retain the reward pool, entitlement map, claim transaction, minimum claim,
   replay protection, and supply checks; add an atomic reward-chunk entry point or equivalent
   temporary-state commit boundary, accepted only from the reward-specific executor, without
@@ -1088,20 +1107,20 @@ Testing includes:
 * differential calculation against an independent implementation and sampled Cardano snapshots;
 * duplicate-block, duplicate-chunk, replay, reorganization, skipped-slot, and stalled-settlement
   tests;
-* payee tests for a stake credential with no lock for its pool, with one lock, with several locks
-  that name one address and with several that name different addresses, for a change of reward
+* payee tests for a stake credential with no address lock for its pool, with one address lock, with
+  several address locks that name one address and with several that name different addresses, for a change of reward
   address between two snapshots, and for escrow release, with and without a share in the Cardano
   epoch of the release;
-* settlement-queue tests in which a stake address without a lock sits ahead of other recipients,
+* settlement-queue tests in which a stake address without an address lock sits ahead of other recipients,
   asserting that the other entries settle whenever `unassigned_released` covers them, that
   `block_reward_pool` equals its activation baseline plus total escrow plus `unassigned_released`
-  between chunks, and that escrow reaches only the reward address of a lock owned by the same stake
-  credential;
+  between chunks, and that escrow reaches only the reward address of an address lock owned by the
+  same stake credential;
 * split tests for the pledge, in which an owner's row adds to the operator's stake and is paid no
   delegator's share, and for `cnight_weight`, in which a lock's term uses the value in the record;
 * BABE transition, committee rotation, and block-author attribution tests;
 * ledger supply-invariant, insufficient reserve, overflow, and adversarial over-withdrawal tests;
-* cross-chain invariant tests for delayed, partial, excess, duplicated, malformed, unfinalized,
+* cross-chain invariant tests for delayed, partial, excess, duplicated, malformed, not yet stable on Cardano,
   premature, and rolled-back Cardano Reserve releases and an exhausted unassigned balance,
   including released NIGHT that exceeds earned entitlements;
 * tests that each release drains `reserve_pool` exactly once, through the bridge, and that any other
@@ -1134,12 +1153,12 @@ for the Midnight network" (section H.5), and keeps "the base distribution rate i
 constant". Its section G.3 says that in the current federated phase changes are made by the
 governance authorities, the Technical Authority (6 of 9) and the Council (4 of 6), and that a future
 decentralized on-chain governance system may cover "elements that are not currently within the
-federated committee's scope, such as monetary-policy parameters". This MIP therefore adopts option
-(b) of the earlier draft: the monetary parameters (base-rate inputs and subsidy ratio) stay fixed
-until decentralized on-chain governance exists (see **Tokenomics parameters**), keeping only the
-emergency pause, which ends when the Reserve logic is frozen (required Reserve MIP, **Pause,
-upgrade, and freeze**). With the release rate a constant of the frozen Reserve logic, it needs no
-change unless `pi` changes.
+federated committee's scope, such as monetary-policy parameters". Under this MIP no governance
+action changes the monetary parameters (base-rate inputs and subsidy ratio); a change requires a
+superseding MIP (see **Tokenomics parameters**). The emergency pause remains, and so does the
+governance upgrade of the Reserve logic, which is how such a change reaches the Cardano release
+(reserve MIP, **Pause and upgrade**). With the release rate a constant of the
+Reserve logic, it needs no change unless `pi` changes.
 
 ### 2. Delegator rewards and "the successful block producer"
 
@@ -1216,11 +1235,13 @@ maintainers. Blocks: `Proposed`.
 
 ### 8. The value of `pi`
 
-`pi` is the only input to the Cardano release rate, and once the required Reserve MIP's logic is
-frozen it is permanent. The tokenomics whitepaper says "The initial (annual) inflation rate on
+`pi` is the only input to the Cardano release rate, which is a constant of the reserve MIP's
+Reserve logic. The tokenomics whitepaper says "The initial (annual) inflation rate on
 Midnight is set at π." and gives no number. This MIP recommends `pi` = 3/100, which with the
 published `B` and `T` gives `R_a` = 21/250 (8.4% per year); the release interval and factor are
-derived from that `R_a`. The value is accepted with this MIP and MUST be settled before the freeze.
+derived from that `R_a`. A value MUST be present before this MIP moves to `Proposed`; it may change after that, which takes a superseding MIP, an upgrade of the reserve MIP's Reserve logic
+and a new parameter version on Midnight, as **Tokenomics parameters** says; a change alters payouts
+from then on.
 Decides: Foundation and economics owner. Blocks: `Proposed`.
 
 ### 9. Whether a Cardano fault halts more than settlement
@@ -1232,7 +1253,7 @@ rollback. A Reserve release in that block is a halt condition. A lock event or a
 event in the same block is in a snapshot record, and committees are selected and rewards are split
 from that record. It is open whether such a fault must also stop the use of that snapshot record
 until the reconciliation. Staking Open Question 5 asks the same for a snapshot that is late.
-Decides: authors of this MIP and of the required staking and Reserve MIPs, with the node
+Decides: authors of this MIP, the staking MIP and the reserve MIP, with the node
 maintainers. Blocks: `Proposed`.
 
 ## References (Optional)
@@ -1249,9 +1270,9 @@ maintainers. Blocks: `Proposed`.
   criteria](https://github.com/midnightntwrk/midnight-improvement-proposals/discussions/273)
 * [MIP-0024: Block Production Rewards Payout on
   Cardano](./mip-0024-block-production-rewards.md)
-* [Working draft: Native NIGHT Block Production Rewards: Cardano Reserve
+* [Native NIGHT Block Production Rewards: Cardano Reserve
   Release](./mip-xxxx-cardano-reserve-release.md)
-* [Working draft: NIGHT Staking on Cardano, `mip-xxxx-night-staking-on-cardano.md`, in pull
+* [NIGHT Staking on Cardano, `mip-xxxx-night-staking-on-cardano.md`, in pull
   request 421](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/421)
 * [MIP-0001: Midnight Improvement Proposal
   Process](./mip-0001-mip-process.md)
@@ -1271,7 +1292,8 @@ selection and utilization are uncertain and that past performance does not guara
 
 ## Appendix B: Independent payout verification
 
-A verifier recomputes a payout using only finalized public data:
+A verifier recomputes a payout using only public data: Midnight data finalized on Midnight and
+Cardano data stable on Cardano:
 
 1. identify the stake snapshot record and the reward-parameter version of the Cardano epoch;
 2. derive each finalized block author from consensus data;
@@ -1279,7 +1301,7 @@ A verifier recomputes a payout using only finalized public data:
 4. read the split form's identifier and, from the identified snapshot record, the pool's terms,
    locks and delegators;
 5. recompute the policy-defined split of the Cardano epoch in canonical order;
-6. verify finalized Cardano Reserve releases and the resulting `unassigned_released`; and
+6. verify the Cardano Reserve releases that are stable on Cardano and the resulting `unassigned_released`; and
 7. compare the result with Midnight's settlement records, claimable balances, and withdrawals.
 
 A public conformance repository linked from this MIP publishes normative JSON and SCALE test
