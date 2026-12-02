@@ -240,7 +240,7 @@ intentHash = persistentHash(pad(32, "qvitrn-token-1"), fromId, toId, amountPad, 
 edPk       = the Curve25519Point stored at register
 ```
 
-`registerRev` stores `revCommit` and `edPk`. `hybridSpend` requires `revCommit` to open and requires `ed25519Verify` of `intentHash` under the stored point. The public inputs of that proof are `fromId`, `toId`, `amountPad`, and `noncePad`, so the proof is about that intent. The same `REV` can open again. Replay is the application nonce, which this module does not store.
+`registerRev` stores `revCommit` and `edPk`. `hybridSpend` requires `revCommit` to open and requires `ed25519Verify` of the fungible intent under the stored point. The same registration also has `nftSpend`, `dataSpend`, and `semiSpend`. Each uses its own domain (`qvitrn-nft-1`, `qvitrn-data-1`, `qvitrn-sft-1`), so a fungible signature does not move an NFT or a data record. The public inputs name the token or the content commitment. The same `REV` can open again. Replay is the application nonce, which this module does not store. These circuits check the preimage and Ed25519. They do not check ML-DSA-65.
 
 The stored point is not proven equal to the Ed25519 half of the application key id. That binding stays in the application. The circuit is not FIPS 204.
 
