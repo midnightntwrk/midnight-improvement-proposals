@@ -1,0 +1,2765 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Attribution designs</title>
+    <style>
+      /* Shielded brand tokens. Local Inter and Arial use sans-serif fallbacks. */
+
+      :root {
+        /* grounds */
+        --page: #efefef; /* page behind white panels, card fill */
+        --stage: #ffffff; /* panel, slide and page ground */
+
+        /* text */
+        --ink: #191919; /* primary text, solid chart marks, filled buttons */
+        --ink-2: #666666; /* secondary text */
+        --ink-3: #757575; /* lightest grey allowed for text */
+
+        /* rules */
+        --rule: #e0e0e0; /* standard hairline */
+        --rule-strong: #00000040; /* strong rule, outline buttons */
+
+        /* the one highlight: Shielded orange, the logo colour. Full strength only; no tints */
+        --accent: #ff4933;
+
+        /* meaning */
+        --pos: #191919; /* win, strength, shipped */
+        --neg: #ff4933; /* the loss or risk a view is making a point of */
+        --flag: #666666; /* announced or unverified: pair with a dashed line */
+
+        /* chart series, distinguishable for colour-blind readers; label lines directly */
+        --series-1: #191919;
+        --series-2: #555555;
+        --series-3: #8f8f8f;
+
+        /* shape */
+        --radius-sm: 4px;
+        --radius-md: 8px;
+        --radius-lg: 16px;
+        --radius-pill: 999px;
+
+        --font: Inter, Arial, sans-serif;
+        color-scheme: light;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font-family: var(--font);
+        font-variation-settings: "opsz" 24;
+        font-size: 16px;
+        line-height: 1.52;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-weight: 400;
+        text-wrap: balance;
+        margin: 0;
+      }
+      h1 {
+        font-size: 56px;
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 36px;
+        line-height: 1.36;
+      }
+      h3 {
+        font-size: 24px;
+        line-height: 1.52;
+      }
+      h4 {
+        font-size: 20px;
+        line-height: 1.2;
+      }
+
+      .num,
+      td.num {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* pill buttons: secondary by default, one primary per view */
+      button,
+      .button {
+        font-family: var(--font);
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--ink);
+        background: transparent;
+        border: 1px solid var(--rule-strong);
+        border-radius: var(--radius-pill);
+        padding: 8px 20px;
+        cursor: pointer;
+      }
+      button.primary,
+      .button.primary {
+        background: var(--ink);
+        color: #ffffff;
+        border-color: var(--ink);
+      }
+
+      /* cards: fill, no border, no shadow */
+      .card {
+        background: var(--page);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+      }
+
+      /* tables: hairlines only; highlight one row with a solid orange edge */
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th {
+        text-align: left;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-2);
+        padding: 0 16px 10px 0;
+        border-bottom: 1px solid var(--rule-strong);
+      }
+      td {
+        padding: 12px 16px 12px 0;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+      tr.hi td:first-child {
+        box-shadow: inset 3px 0 0 var(--accent);
+        font-weight: 500;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      body {
+        background: var(--stage);
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 48px 40px 80px;
+      }
+      header {
+        margin-bottom: 48px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--rule);
+      }
+      header svg {
+        width: 114px;
+        height: 28px;
+      }
+      h1 {
+        margin: 0 0 32px;
+        font-size: 48px;
+      }
+      h2 {
+        margin: 52px 0 20px;
+        padding-top: 16px;
+        border-top: 1px solid var(--rule);
+        font-size: 30px;
+      }
+      h3 {
+        margin: 24px 0 12px;
+      }
+      p {
+        margin: 0 0 18px;
+      }
+      a {
+        color: var(--ink);
+        text-decoration-color: var(--accent);
+        text-underline-offset: 3px;
+      }
+      strong {
+        font-weight: 600;
+      }
+      figure {
+        margin: 28px 0;
+        break-inside: avoid;
+      }
+      .diagram > svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .diagram-source {
+        margin-top: 12px;
+        color: var(--ink-2);
+        font-size: 13px;
+      }
+      .diagram-source pre {
+        overflow-x: auto;
+        white-space: pre;
+      }
+      code {
+        font-family: var(--font);
+      }
+      table {
+        margin: 24px 0;
+        font-size: 13px;
+        line-height: 1.45;
+        table-layout: fixed;
+      }
+      th,
+      td {
+        width: 25%;
+        overflow-wrap: break-word;
+        padding: 10px;
+      }
+      th {
+        color: var(--ink);
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      @media (max-width: 640px) {
+        main {
+          padding: 28px 20px;
+        }
+        table {
+          font-size: 11px;
+        }
+        th,
+        td {
+          padding: 6px;
+        }
+      }
+      @media print {
+        main {
+          max-width: none;
+          padding: 0;
+        }
+        body {
+          font-size: 11pt;
+        }
+        header {
+          margin-bottom: 24px;
+        }
+        h1 {
+          font-size: 32pt;
+        }
+        h2 {
+          font-size: 22pt;
+          margin-top: 28px;
+        }
+        h1,
+        h2,
+        h3 {
+          break-after: avoid;
+        }
+        p {
+          orphans: 3;
+          widows: 3;
+        }
+        .diagram-source {
+          display: none;
+        }
+        table {
+          font-size: 8.5pt;
+        }
+        #shared-requirements h3 {
+          font-size: 15pt;
+          line-height: 1.3;
+          margin: 14px 0 6px;
+        }
+        #shared-requirements p {
+          margin-bottom: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header aria-label="Shielded">
+        <svg
+          width="114"
+          height="28"
+          viewBox="0 0 114 28"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M6.33627 8.24386V18.1199L0 14.7857V4.90966L9.48735 0L15.8236 3.3342L6.33627 8.24386Z"
+            fill="#191919"
+          />
+          <path
+            d="M15.8236 13.2099V23.0904L6.33627 28L0 24.6614L9.48735 19.7562V9.87573L15.8236 13.2099Z"
+            fill="#191919"
+          />
+          <path
+            d="M36.5569 14.5593C36.1134 14.136 35.5506 13.7694 34.8683 13.4639C34.1861 13.1541 33.3717 12.8966 32.4208 12.6915L30.6385 12.2725C29.8752 12.0936 29.2569 11.8885 28.7836 11.6703C28.3103 11.4477 27.9607 11.1902 27.7432 10.8978C27.5215 10.6054 27.4106 10.2606 27.4106 9.85477C27.4106 9.37035 27.5556 8.94266 27.8456 8.57171C28.1355 8.20076 28.5278 7.91273 29.0267 7.70325C29.5256 7.49377 30.0969 7.38903 30.7365 7.38903C31.7642 7.38903 32.5914 7.65524 33.2182 8.19203C33.845 8.72446 34.1904 9.462 34.2543 10.4003H37.4225C37.3841 9.18269 37.0899 8.1353 36.5441 7.25374C35.9983 6.37219 35.2308 5.69574 34.2501 5.22442C33.2651 4.75309 32.101 4.51306 30.7493 4.51306C29.3977 4.51306 28.2506 4.74436 27.2486 5.2026C26.2466 5.66519 25.4705 6.30236 24.9119 7.12718C24.3534 7.94764 24.0762 8.91648 24.0762 10.025C24.0762 11.3255 24.5069 12.386 25.3639 13.2152C26.2253 14.04 27.5471 14.6641 29.3422 15.083L31.2482 15.5151C32.0371 15.694 32.6681 15.9035 33.1542 16.1391C33.636 16.3748 33.99 16.6454 34.2159 16.9596C34.4419 17.2738 34.5528 17.636 34.5528 18.0594C34.5528 18.5874 34.4036 19.0413 34.1008 19.421C33.7981 19.805 33.3759 20.0974 32.8344 20.3069C32.2929 20.5164 31.6533 20.6211 30.9114 20.6211C30.1097 20.6211 29.4147 20.4858 28.8263 20.2152C28.2378 19.9447 27.7901 19.5475 27.4746 19.0326C27.1633 18.5132 26.997 17.9022 26.98 17.1953H23.7266C23.7351 18.5045 24.0208 19.6261 24.5879 20.5687C25.155 21.5114 25.9737 22.2315 27.0397 22.7334C28.1099 23.2352 29.3934 23.484 30.8943 23.484C32.3952 23.484 33.5593 23.257 34.604 22.7988C35.6486 22.3406 36.4545 21.6903 37.0216 20.8437C37.5887 19.997 37.8702 18.9976 37.8702 17.8455C37.8702 17.1647 37.7636 16.5494 37.5461 16.0082C37.3286 15.4671 37.0003 14.9826 36.5569 14.5593Z"
+            fill="#191919"
+          />
+          <path
+            d="M48.4992 10.4836C47.8212 10.0908 47.0367 9.89004 46.1455 9.89004C45.0283 9.89004 44.0988 10.2043 43.3483 10.8283C42.939 11.1687 42.5808 11.5921 42.2738 12.0939V4.81018H39.0801V23.1876H42.2738V15.8602C42.2738 15.1357 42.3889 14.5466 42.6234 14.0883C42.858 13.6301 43.1778 13.2941 43.5828 13.0759C43.9879 12.8577 44.4484 12.7485 44.9644 12.7485C45.7617 12.7485 46.3757 12.9886 46.8149 13.4686C47.2541 13.9487 47.4716 14.6557 47.4716 15.5852V23.1832H50.6653V15.0441C50.6653 13.9269 50.4734 12.9842 50.0939 12.2205C49.7102 11.4568 49.1814 10.8763 48.5035 10.4836H48.4992Z"
+            fill="#191919"
+          />
+          <path
+            d="M53.6675 4.81003C53.1303 4.81003 52.6825 4.98023 52.3244 5.32063C51.9662 5.66104 51.7871 6.09745 51.7871 6.62115C51.7871 7.14484 51.9662 7.57253 52.3244 7.92166C52.6825 8.27079 53.1303 8.44536 53.6675 8.44536C54.2048 8.44536 54.6568 8.27079 55.0192 7.92166C55.3816 7.57253 55.5607 7.14048 55.5607 6.62115C55.5607 6.10181 55.3816 5.66976 55.0192 5.325C54.6568 4.98023 54.209 4.80566 53.6675 4.80566V4.81003Z"
+            fill="#191919"
+          />
+          <path d="M55.2699 10.1644H52.0762V23.187H55.2699V10.1644Z" fill="#191919" />
+          <path
+            d="M67.1008 11.7534C66.5592 11.1468 65.9111 10.6799 65.1564 10.3526C64.4017 10.0296 63.5659 9.86377 62.6492 9.86377C61.4425 9.86377 60.3807 10.1562 59.464 10.741C58.543 11.3258 57.8224 12.1288 57.3021 13.1587C56.7819 14.1886 56.5176 15.367 56.5176 16.698C56.5176 18.0291 56.7692 19.1725 57.2766 20.1937C57.784 21.2193 58.5046 22.0223 59.4469 22.6027C60.385 23.1875 61.4894 23.4799 62.76 23.4799C63.7706 23.4799 64.6916 23.2966 65.5188 22.9256C66.346 22.5547 67.0325 22.0441 67.5783 21.3982C68.1241 20.7479 68.478 19.9973 68.6401 19.1419H65.6894C65.57 19.5042 65.3824 19.8184 65.1308 20.0933C64.8792 20.3639 64.5594 20.5777 64.1714 20.7305C63.7877 20.8832 63.3442 20.9574 62.8453 20.9574C62.1716 20.9574 61.5917 20.8047 61.1099 20.4992C60.6281 20.1937 60.2614 19.7704 60.0055 19.2205C59.7753 18.7273 59.6516 18.1556 59.6303 17.5141H68.785V16.6282C68.785 15.6332 68.6401 14.7254 68.3501 13.9006C68.0602 13.0801 67.6466 12.3644 67.1008 11.7534ZM61.063 12.8532C61.5235 12.5739 62.065 12.4342 62.6833 12.4342C63.3016 12.4342 63.8772 12.5739 64.3334 12.8532C64.7897 13.1325 65.1479 13.5296 65.3994 14.0446C65.5828 14.4156 65.6979 14.8433 65.7491 15.3233H59.6516C59.7028 14.8433 59.8136 14.4199 59.997 14.0446C60.2443 13.5296 60.6025 13.1325 61.063 12.8532Z"
+            fill="#191919"
+          />
+          <path d="M73.2172 4.81018H70.0234V23.1876H73.2172V4.81018Z" fill="#191919" />
+          <path
+            d="M83.7291 12.0023C83.4476 11.5266 83.1193 11.1338 82.7398 10.824C82.3603 10.5141 81.9382 10.2828 81.4606 10.1257C80.9873 9.9686 80.4714 9.89004 79.9171 9.89004C78.834 9.89004 77.8746 10.1737 77.0474 10.7454C76.2202 11.3171 75.5763 12.1114 75.1201 13.1239C74.6638 14.1407 74.4336 15.319 74.4336 16.6588C74.4336 17.9986 74.6596 19.1944 75.1158 20.2156C75.5678 21.2412 76.2117 22.0354 77.0389 22.6028C77.8661 23.1701 78.8298 23.4538 79.9299 23.4538C80.4842 23.4538 81.0044 23.3709 81.4862 23.205C81.968 23.0392 82.403 22.7904 82.7953 22.4544C83.1833 22.1184 83.5116 21.695 83.776 21.1844H83.7888V23.1832H86.9356V4.81018H83.7291V12.0023ZM83.5201 18.8147C83.26 19.4257 82.8891 19.9014 82.4115 20.2374C81.9339 20.5735 81.3711 20.7437 80.7187 20.7437C80.1089 20.7437 79.576 20.5866 79.1154 20.268C78.6592 19.9494 78.301 19.4912 78.0409 18.8802C77.7851 18.2736 77.6572 17.5317 77.6572 16.6588C77.6572 15.786 77.7851 15.0485 78.0367 14.4462C78.2882 13.844 78.6464 13.3814 79.1112 13.0628C79.5717 12.7442 80.1089 12.5871 80.7187 12.5871C81.3626 12.5871 81.9211 12.7529 82.3987 13.0846C82.8763 13.4163 83.2472 13.892 83.5116 14.5029C83.776 15.1139 83.9082 15.834 83.9082 16.6545C83.9082 17.4749 83.776 18.195 83.5159 18.806L83.5201 18.8147Z"
+            fill="#191919"
+          />
+          <path
+            d="M98.7219 11.7534C98.1803 11.1468 97.5322 10.6799 96.7775 10.3526C96.0228 10.0296 95.187 9.86377 94.2703 9.86377C93.0636 9.86377 92.0018 10.1562 91.0851 10.741C90.1641 11.3258 89.4434 12.1288 88.9232 13.1587C88.403 14.1886 88.1387 15.367 88.1387 16.698C88.1387 18.0291 88.3902 19.1725 88.8977 20.1937C89.4051 21.2193 90.1257 22.0223 91.068 22.6027C92.0061 23.1875 93.1105 23.4799 94.3811 23.4799C95.3917 23.4799 96.3127 23.2966 97.1399 22.9256C97.9671 22.5547 98.6536 22.0441 99.1994 21.3982C99.7452 20.7479 100.099 19.9973 100.261 19.1419H97.3105C97.1911 19.5042 97.0035 19.8184 96.7519 20.0933C96.5003 20.3639 96.1805 20.5777 95.7925 20.7305C95.4088 20.8832 94.9653 20.9574 94.4664 20.9574C93.7927 20.9574 93.2128 20.8047 92.731 20.4992C92.2491 20.1937 91.8824 19.7704 91.6266 19.2205C91.3963 18.7273 91.2727 18.1556 91.2514 17.5141H100.406V16.6282C100.406 15.6332 100.261 14.7254 99.9712 13.9006C99.6813 13.0801 99.2677 12.3644 98.7219 11.7534ZM92.6841 12.8532C93.1446 12.5739 93.6861 12.4342 94.3044 12.4342C94.9227 12.4342 95.4983 12.5739 95.9545 12.8532C96.4108 13.1325 96.769 13.5296 97.0205 14.0446C97.2039 14.4156 97.319 14.8433 97.3702 15.3233H91.2727C91.3239 14.8433 91.4347 14.4199 91.6181 14.0446C91.8654 13.5296 92.2236 13.1325 92.6841 12.8532Z"
+            fill="#191919"
+          />
+          <path
+            d="M110.795 4.81018V12.0023C110.514 11.5266 110.186 11.1338 109.806 10.824C109.427 10.5141 109.005 10.2828 108.527 10.1257C108.054 9.9686 107.538 9.89004 106.983 9.89004C105.9 9.89004 104.941 10.1737 104.114 10.7454C103.287 11.3171 102.643 12.1114 102.187 13.1239C101.73 14.1407 101.5 15.319 101.5 16.6588C101.5 17.9986 101.726 19.1944 102.182 20.2156C102.634 21.2412 103.278 22.0354 104.105 22.6028C104.933 23.1701 105.896 23.4538 106.996 23.4538C107.551 23.4538 108.071 23.3709 108.553 23.205C109.034 23.0392 109.469 22.7904 109.862 22.4544C110.25 22.1184 110.578 21.695 110.842 21.1844H110.855V23.1832H114.002V4.81018H110.795ZM110.587 18.8147C110.326 19.4257 109.955 19.9014 109.478 20.2374C109 20.5735 108.437 20.7437 107.785 20.7437C107.175 20.7437 106.642 20.5866 106.182 20.268C105.726 19.9494 105.367 19.4912 105.107 18.8802C104.851 18.2736 104.724 17.5317 104.724 16.6588C104.724 15.786 104.851 15.0485 105.103 14.4462C105.355 13.844 105.713 13.3814 106.178 13.0628C106.638 12.7442 107.175 12.5871 107.785 12.5871C108.429 12.5871 108.988 12.7529 109.465 13.0846C109.943 13.4163 110.314 13.892 110.578 14.5029C110.842 15.1139 110.975 15.834 110.975 16.6545C110.975 17.4749 110.842 18.195 110.582 18.806L110.587 18.8147Z"
+            fill="#191919"
+          />
+        </svg>
+      </header>
+      <article id="attribution-designs-content">
+        <h1 id="attribution-designs">Attribution designs</h1>
+        <p>
+          Three designs answer the question
+          <a
+            href="https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mps/mps-0025-shielded-source-of-funds.md"
+            >MPS-0025</a
+          >
+          asks: how a custodian — a regulated firm deciding whether to accept an incoming shielded
+          asset — obtains source-of-funds evidence without making shielded transfers traceable.
+        </p>
+        <p>
+          Design A checks who the sender is and prevents spending when the rule rejects them. An
+          excluded party can receive and hold the token, but cannot spend it while excluded. Design
+          B seals spend records to audiences selected by the sender. Design C re-issues an asset
+          that carries no rule as one that does, so that the transfer into the custodian is gated.
+        </p>
+        <p>
+          All three use the contract-bound spend rules outlined in
+          <a href="../mip-0028-custom-spend-logic.md">the proposal</a> and assume wallet-held coins:
+          a contract-held coin has no holder to carry a credential, and attributing one falls to the
+          issuer's registry.
+        </p>
+        <h2 id="what-they-share">What they share</h2>
+        <p>
+          A spend rule is a condition on the coin moving. A sender who omits what the rule asks for
+          has not made a non-compliant transfer; they have failed to transfer. So the coin does not
+          move without a record, and a sender the rule rejects does not move it at all. Design A's
+          rule names the provider that can resolve its reference. Design B lets the sender choose
+          the disclosure audience. Design C inherits the wrapped rule's disclosure mechanism. After
+          receipt, a custodian that cannot read enough evidence, or cannot relate it convincingly to
+          its coin, can reject it for its business purposes. That decision does not prevent the coin
+          from arriving.
+        </p>
+        <p>
+          All three are sender-side mechanisms serving a receiver-side problem: MPS-0025 is about
+          incoming assets, and the circuit that authorizes a spend sees no outputs; what a gate —
+          the code a rule runs — is handed is the payee the sender names, a claim about who is being
+          paid. All three run the gate as a contract, so it holds state the issuer revises under
+          published governance: the providers it trusts, the parties it will not let spend, the
+          lists a compliance rule actually turns on. The price is named in the proposal — a holder
+          relies on the gate's governance as well as its code — and it buys evidence that the rule
+          was consulted at every hop since the mint.
+        </p>
+        <p>
+          The axis between them is where the evidence travels. Design A publishes a reference nobody
+          can read and has the identity provider resolve it. Design B publishes the evidence itself,
+          sealed to a sender-selected audience that need not have received a coin. Design C carries
+          whichever of the two the wrapped token is given, and its point is reach rather than
+          evidence: an asset whose issuer never adopted a rule can still arrive under one.
+          MPS-0025's hard case is an asset from a party the custodian has never met, and none of the
+          three has to ask that party for anything.
+        </p>
+        <h2 id="design-a--checking-who-the-sender-is">Design A — checking who the sender is</h2>
+        <p>
+          Design A is the shape regulated tokens already use elsewhere:
+          <a href="https://eips.ethereum.org/EIPS/eip-3643">ERC-3643</a>, the T-REX standard, where
+          an identity registry and a set of compliance rules together decide whether a transfer may
+          happen at all. The holder proves who they are to an identity provider once and receives a
+          credential naming their key. The gate asks for proof of that credential on every spend,
+          and for anything else the issuer's rules require — that the sender is not on a sanctions
+          list, that the credential has not been revoked or expired.
+        </p>
+        <p>
+          A sender who fails a check does not make a non-compliant transfer: the transfer does not
+          happen. That is the design's strength, and it is about the token's whole history rather
+          than the payment in front of you — the rule ran on every spend since the mint. An excluded
+          or unidentified party may receive and hold the asset, but cannot spend it while the rule
+          rejects them. Passing the sender checks does not establish that the funds were clean; the
+          checks are only as good as the provider's registry and the lists the issuer keeps.
+          ERC-3643's other half, gating who may receive, does not translate, which leaves the check
+          on the party letting go of the coin.
+        </p>
+        <p>
+          Design A, end to end. The credential comes once from the provider, and the custodian
+          resolves the sender without ever asking the sender.
+        </p>
+        <figure class="diagram" id="attribution-1">
+          <!-- diagram:attribution-1:start -->
+          <svg
+            id="attribution-1"
+            width="100%"
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            style="max-width: 846px; background-color: white"
+            viewBox="-50 -10 846 826"
+            role="graphics-document document"
+            aria-roledescription="sequence"
+          >
+            <g>
+              <line
+                id="actor4"
+                x1="681"
+                y1="65"
+                x2="681"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Custodian"
+              />
+              <g id="root-4">
+                <rect
+                  x="616"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Custodian"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="681"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="681" dy="0">Custodian</tspan>
+                </text>
+              </g>
+            </g>
+            <g>
+              <line
+                id="actor3"
+                x1="527"
+                y1="65"
+                x2="527"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Chain"
+              />
+              <g id="root-3">
+                <rect
+                  x="462"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Chain"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="527"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="527" dy="0">Chain</tspan>
+                </text>
+              </g>
+            </g>
+            <g>
+              <line
+                id="actor2"
+                x1="373"
+                y1="65"
+                x2="373"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Wallet"
+              />
+              <g id="root-2">
+                <rect
+                  x="308"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Wallet"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="373"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="373" dy="0">Sender's wallet</tspan>
+                </text>
+              </g>
+            </g>
+            <g>
+              <line
+                id="actor1"
+                x1="219"
+                y1="65"
+                x2="219"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="IdP"
+              />
+              <g id="root-1">
+                <rect
+                  x="154"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="IdP"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="219"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="219" dy="-8">Identity</tspan>
+                </text>
+                <text
+                  x="219"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="219" dy="8">provider</tspan>
+                </text>
+              </g>
+            </g>
+            <g>
+              <line
+                id="actor0"
+                x1="65"
+                y1="65"
+                x2="65"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Issuer"
+              />
+              <g id="root-0">
+                <rect
+                  x="0"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Issuer"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="65"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="65" dy="0">Issuer</tspan>
+                </text>
+              </g>
+            </g>
+            <style>
+              #attribution-1{font-family:Inter,Arial,sans-serif;font-size:15px;fill:#191919;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#attribution-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#attribution-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#attribution-1 .error-icon{fill:#FFFFFF;}#attribution-1 .error-text{fill:#000000;stroke:#000000;}#attribution-1 .edge-thickness-normal{stroke-width:1px;}#attribution-1 .edge-thickness-thick{stroke-width:3.5px;}#attribution-1 .edge-pattern-solid{stroke-dasharray:0;}#attribution-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#attribution-1 .edge-pattern-dashed{stroke-dasharray:3;}#attribution-1 .edge-pattern-dotted{stroke-dasharray:2;}#attribution-1 .marker{fill:#666666;stroke:#666666;}#attribution-1 .marker.cross{stroke:#666666;}#attribution-1 svg{font-family:Inter,Arial,sans-serif;font-size:15px;}#attribution-1 p{margin:0;}#attribution-1 .actor{stroke:#666666;fill:#FFFFFF;}#attribution-1 text.actor&gt;tspan{fill:#191919;stroke:none;}#attribution-1 .actor-line{stroke:#666666;}#attribution-1 .innerArc{stroke-width:1.5;stroke-dasharray:none;}#attribution-1 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#191919;}#attribution-1 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#191919;}#attribution-1 #arrowhead path{fill:#191919;stroke:#191919;}#attribution-1 .sequenceNumber{fill:#191919;}#attribution-1 #sequencenumber{fill:#191919;}#attribution-1 #crosshead path{fill:#191919;stroke:#191919;}#attribution-1 .messageText{fill:#191919;stroke:none;}#attribution-1 .labelBox{stroke:#E0E0E0;fill:#FFFFFF;}#attribution-1 .labelText,#attribution-1 .labelText&gt;tspan{fill:#191919;stroke:none;}#attribution-1 .loopText,#attribution-1 .loopText&gt;tspan{fill:#191919;stroke:none;}#attribution-1 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:#E0E0E0;fill:#E0E0E0;}#attribution-1 .note{stroke:#E0E0E0;fill:#EFEFEF;}#attribution-1 .noteText,#attribution-1 .noteText&gt;tspan{fill:#191919;stroke:none;}#attribution-1 .activation0{fill:#EFEFEF;stroke:#666666;}#attribution-1 .activation1{fill:#EFEFEF;stroke:#666666;}#attribution-1 .activation2{fill:#EFEFEF;stroke:#666666;}#attribution-1 .actorPopupMenu{position:absolute;}#attribution-1 .actorPopupMenuPanel{position:absolute;fill:#FFFFFF;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#attribution-1 .actor-man line{stroke:#666666;fill:#FFFFFF;}#attribution-1 .actor-man circle,#attribution-1 line{stroke:#666666;fill:#FFFFFF;stroke-width:2px;}#attribution-1 :root{--mermaid-font-family:Inter,Arial,sans-serif;}
+            </style>
+            <g />
+            <defs>
+              <symbol id="computer" width="24" height="24">
+                <path
+                  transform="scale(.5)"
+                  d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"
+                />
+              </symbol>
+            </defs>
+            <defs>
+              <symbol id="database" fill-rule="evenodd" clip-rule="evenodd">
+                <path
+                  transform="scale(.5)"
+                  d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"
+                />
+              </symbol>
+            </defs>
+            <defs>
+              <symbol id="clock" width="24" height="24">
+                <path
+                  transform="scale(.5)"
+                  d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"
+                />
+              </symbol>
+            </defs>
+            <defs>
+              <marker
+                id="arrowhead"
+                refX="7.9"
+                refY="5"
+                markerUnits="userSpaceOnUse"
+                markerWidth="12"
+                markerHeight="12"
+                orient="auto-start-reverse"
+              >
+                <path d="M -1 0 L 10 5 L 0 10 z" />
+              </marker>
+            </defs>
+            <defs>
+              <marker
+                id="crosshead"
+                markerWidth="15"
+                markerHeight="8"
+                orient="auto"
+                refX="4"
+                refY="4.5"
+              >
+                <path
+                  fill="none"
+                  stroke="#000000"
+                  stroke-width="1pt"
+                  d="M 1,2 L 6,7 M 6,2 L 1,7"
+                  style="stroke-dasharray: 0, 0"
+                />
+              </marker>
+            </defs>
+            <defs>
+              <marker
+                id="filled-head"
+                refX="15.5"
+                refY="7"
+                markerWidth="20"
+                markerHeight="28"
+                orient="auto"
+              >
+                <path d="M 18,7 L9,13 L14,7 L9,1 Z" />
+              </marker>
+            </defs>
+            <defs>
+              <marker
+                id="sequencenumber"
+                refX="15"
+                refY="15"
+                markerWidth="60"
+                markerHeight="40"
+                orient="auto"
+              >
+                <circle cx="15" cy="15" r="6" />
+              </marker>
+            </defs>
+            <g>
+              <rect
+                x="361"
+                y="522"
+                fill="#EDF2AE"
+                stroke="#666"
+                width="178"
+                height="71"
+                class="note"
+              />
+              <text
+                x="450"
+                y="527"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="450">a sender the rule</tspan>
+              </text>
+              <text
+                x="450"
+                y="544"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="450">rejects cannot transfer</tspan>
+              </text>
+              <text
+                x="450"
+                y="561"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="450">at all</tspan>
+              </text>
+            </g>
+            <g>
+              <rect
+                x="616"
+                y="735"
+                fill="#EDF2AE"
+                stroke="#666"
+                width="130"
+                height="71"
+                class="note"
+              />
+              <text
+                x="681"
+                y="740"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="681">accept, reject,</tspan>
+              </text>
+              <text
+                x="681"
+                y="757"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="681">quarantine or</tspan>
+              </text>
+              <text
+                x="681"
+                y="774"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="681">escalate</tspan>
+              </text>
+            </g>
+            <text
+              x="295"
+              y="80"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              mints the token, publishing its rule with it
+            </text>
+            <line
+              x1="66"
+              y1="109"
+              x2="523"
+              y2="109"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="298"
+              y="124"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              proves who the holder
+            </text>
+            <text
+              x="298"
+              y="141"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              is, once, not per
+            </text>
+            <text
+              x="298"
+              y="158"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              transfer
+            </text>
+            <line
+              x1="372"
+              y1="187"
+              x2="223"
+              y2="187"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="295"
+              y="202"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              a credential naming the
+            </text>
+            <text
+              x="295"
+              y="219"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              holder's key
+            </text>
+            <line
+              x1="220"
+              y1="248"
+              x2="369"
+              y2="248"
+              class="messageLine1"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="stroke-dasharray: 3, 3; fill: none"
+            />
+            <text
+              x="452"
+              y="263"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              the rule this token
+            </text>
+            <text
+              x="452"
+              y="280"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              carries
+            </text>
+            <line
+              x1="526"
+              y1="309"
+              x2="377"
+              y2="309"
+              class="messageLine1"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="stroke-dasharray: 3, 3; fill: none"
+            />
+            <text
+              x="374"
+              y="324"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              proves the
+            </text>
+            <text
+              x="374"
+              y="341"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              credential and
+            </text>
+            <text
+              x="374"
+              y="358"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              passes the rule's
+            </text>
+            <text
+              x="374"
+              y="375"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              checks
+            </text>
+            <path
+              d="M 374,404 C 434,394 434,434 374,424"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="449"
+              y="449"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              the transfer, carrying a
+            </text>
+            <text
+              x="449"
+              y="466"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              reference only the
+            </text>
+            <text
+              x="449"
+              y="483"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              provider can open
+            </text>
+            <line
+              x1="374"
+              y1="512"
+              x2="523"
+              y2="512"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="603"
+              y="608"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              the coin arrives
+            </text>
+            <line
+              x1="528"
+              y1="637"
+              x2="677"
+              y2="637"
+              class="messageLine1"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="stroke-dasharray: 3, 3; fill: none"
+            />
+            <text
+              x="452"
+              y="652"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              hands over the reference it found
+            </text>
+            <line
+              x1="680"
+              y1="681"
+              x2="223"
+              y2="681"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="449"
+              y="696"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              the subject that reference names
+            </text>
+            <line
+              x1="220"
+              y1="725"
+              x2="677"
+              y2="725"
+              class="messageLine1"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="stroke-dasharray: 3, 3; fill: none"
+            />
+          </svg>
+          <!-- diagram:attribution-1:end -->
+          <details class="diagram-source">
+            <summary>Diagram source</summary>
+            <pre class="mermaid"><code>sequenceDiagram
+    participant Issuer
+    participant IdP as Identity provider
+    participant Wallet as Sender&#39;s wallet
+    participant Chain
+    participant Custodian
+    Issuer-&gt;&gt;Chain: mints the token, publishing its rule with it
+    Wallet-&gt;&gt;IdP: proves who the holder is, once, not per transfer
+    IdP--&gt;&gt;Wallet: a credential naming the holder&#39;s key
+    Chain--&gt;&gt;Wallet: the rule this token carries
+    Wallet-&gt;&gt;Wallet: proves the credential and passes the rule&#39;s checks
+    Wallet-&gt;&gt;Chain: the transfer, carrying a reference only the provider can open
+    Note over Wallet,Chain: a sender the rule rejects cannot transfer at all
+    Chain--&gt;&gt;Custodian: the coin arrives
+    Custodian-&gt;&gt;IdP: hands over the reference it found
+    IdP--&gt;&gt;Custodian: the subject that reference names
+    Note over Custodian: accept, reject, quarantine or escalate</code></pre>
+          </details>
+        </figure>
+        <p>
+          <strong>Making a transfer.</strong> The wallet finds the rule and fetches the gate. The
+          credential comes once from the provider rather than per transfer. To spend, the wallet
+          proves it holds a valid one and that the gate's lists do not exclude it. A holder without
+          a credential cannot produce the proof and so cannot spend: there is nothing to waive.
+          Expiry and revocation are ordinary cases rather than gaps, because the gate is a contract
+          and can consult a list the issuer keeps current.
+        </p>
+        <p>
+          <strong>What reaches the chain.</strong> One short reference per spend, blinded by a fresh
+          value and tied to that spend, legible to nobody but the provider the rule names. The gate
+          proves three things: the credential belongs to the party spending, a provider the rule
+          names issued it, and the reference opens to that party and that spend. The circuit that
+          authorizes the spend ties those claims to the coin — its type is computed from this rule,
+          and the party handed to the gate is the one whose secret authorizes it. Nothing is asked
+          of the sender afterwards, which is what lets this design reach a sender the custodian has
+          never met.
+        </p>
+        <p>
+          <strong>How the custodian learns.</strong> The custodian holds the coin and computes its
+          token type from the rule it reviewed. That alone says the gate ran at every hop, before
+          any reference is opened. The custodian still assesses whether that rule provides the
+          assurances it needs.
+        </p>
+        <p>
+          The transaction that created the coin lists the nullifiers of the coins spent to fund it —
+          the one-time markers that prevent double-spending — and nothing says which funded this
+          coin. The custodian takes the references those spends published to the provider, which
+          resolves them into the subjects they name. What it keeps — the reference, the provider's
+          answer, the credential's terms, the rule's source — a third party can re-check.
+        </p>
+        <p>
+          The design can use proofs to support its answers without prescribing a particular proof
+          system. The provider remains trusted for the identity claims it issues.
+        </p>
+        <h2 id="design-b--a-sealed-record-of-every-transfer">
+          Design B — a sealed record of every transfer
+        </h2>
+        <p>
+          Design B is a gate that seals a record of every spend to an audience named by the sender.
+          A custodian can read the records sealed to the key behind its shielded address without
+          arranging disclosure with the sender. It may receive only part of the evidence for a
+          transaction.
+        </p>
+        <p>
+          Design B, end to end. No arrow returns to the sender: the custodian reads what was sealed
+          to it and assesses the evidence for its coin.
+        </p>
+        <figure class="diagram" id="attribution-2">
+          <!-- diagram:attribution-2:start -->
+          <svg
+            id="attribution-2"
+            width="100%"
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            style="max-width: 693.5px; background-color: white"
+            viewBox="-50 -10 693.5 819"
+            role="graphics-document document"
+            aria-roledescription="sequence"
+          >
+            <g>
+              <line
+                id="actor3"
+                x1="527"
+                y1="65"
+                x2="527"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Custodian"
+              />
+              <g id="root-3">
+                <rect
+                  x="462"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Custodian"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="527"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="527" dy="0">Custodian</tspan>
+                </text>
+              </g>
+            </g>
+            <g>
+              <line
+                id="actor2"
+                x1="373"
+                y1="65"
+                x2="373"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Chain"
+              />
+              <g id="root-2">
+                <rect
+                  x="308"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Chain"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="373"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="373" dy="0">Chain</tspan>
+                </text>
+              </g>
+            </g>
+            <g>
+              <line
+                id="actor1"
+                x1="219"
+                y1="65"
+                x2="219"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Wallet"
+              />
+              <g id="root-1">
+                <rect
+                  x="154"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Wallet"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="219"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="219" dy="0">Sender's wallet</tspan>
+                </text>
+              </g>
+            </g>
+            <g>
+              <line
+                id="actor0"
+                x1="65"
+                y1="65"
+                x2="65"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Issuer"
+              />
+              <g id="root-0">
+                <rect
+                  x="0"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Issuer"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="65"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="65" dy="0">Issuer</tspan>
+                </text>
+              </g>
+            </g>
+            <style>
+              #attribution-2{font-family:Inter,Arial,sans-serif;font-size:15px;fill:#191919;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#attribution-2 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#attribution-2 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#attribution-2 .error-icon{fill:#FFFFFF;}#attribution-2 .error-text{fill:#000000;stroke:#000000;}#attribution-2 .edge-thickness-normal{stroke-width:1px;}#attribution-2 .edge-thickness-thick{stroke-width:3.5px;}#attribution-2 .edge-pattern-solid{stroke-dasharray:0;}#attribution-2 .edge-thickness-invisible{stroke-width:0;fill:none;}#attribution-2 .edge-pattern-dashed{stroke-dasharray:3;}#attribution-2 .edge-pattern-dotted{stroke-dasharray:2;}#attribution-2 .marker{fill:#666666;stroke:#666666;}#attribution-2 .marker.cross{stroke:#666666;}#attribution-2 svg{font-family:Inter,Arial,sans-serif;font-size:15px;}#attribution-2 p{margin:0;}#attribution-2 .actor{stroke:#666666;fill:#FFFFFF;}#attribution-2 text.actor&gt;tspan{fill:#191919;stroke:none;}#attribution-2 .actor-line{stroke:#666666;}#attribution-2 .innerArc{stroke-width:1.5;stroke-dasharray:none;}#attribution-2 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#191919;}#attribution-2 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#191919;}#attribution-2 #arrowhead path{fill:#191919;stroke:#191919;}#attribution-2 .sequenceNumber{fill:#191919;}#attribution-2 #sequencenumber{fill:#191919;}#attribution-2 #crosshead path{fill:#191919;stroke:#191919;}#attribution-2 .messageText{fill:#191919;stroke:none;}#attribution-2 .labelBox{stroke:#E0E0E0;fill:#FFFFFF;}#attribution-2 .labelText,#attribution-2 .labelText&gt;tspan{fill:#191919;stroke:none;}#attribution-2 .loopText,#attribution-2 .loopText&gt;tspan{fill:#191919;stroke:none;}#attribution-2 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:#E0E0E0;fill:#E0E0E0;}#attribution-2 .note{stroke:#E0E0E0;fill:#EFEFEF;}#attribution-2 .noteText,#attribution-2 .noteText&gt;tspan{fill:#191919;stroke:none;}#attribution-2 .activation0{fill:#EFEFEF;stroke:#666666;}#attribution-2 .activation1{fill:#EFEFEF;stroke:#666666;}#attribution-2 .activation2{fill:#EFEFEF;stroke:#666666;}#attribution-2 .actorPopupMenu{position:absolute;}#attribution-2 .actorPopupMenuPanel{position:absolute;fill:#FFFFFF;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#attribution-2 .actor-man line{stroke:#666666;fill:#FFFFFF;}#attribution-2 .actor-man circle,#attribution-2 line{stroke:#666666;fill:#FFFFFF;stroke-width:2px;}#attribution-2 :root{--mermaid-font-family:Inter,Arial,sans-serif;}
+            </style>
+            <g />
+            <defs>
+              <symbol id="computer" width="24" height="24">
+                <path
+                  transform="scale(.5)"
+                  d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"
+                />
+              </symbol>
+            </defs>
+            <defs>
+              <symbol id="database" fill-rule="evenodd" clip-rule="evenodd">
+                <path
+                  transform="scale(.5)"
+                  d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"
+                />
+              </symbol>
+            </defs>
+            <defs>
+              <symbol id="clock" width="24" height="24">
+                <path
+                  transform="scale(.5)"
+                  d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"
+                />
+              </symbol>
+            </defs>
+            <defs>
+              <marker
+                id="arrowhead"
+                refX="7.9"
+                refY="5"
+                markerUnits="userSpaceOnUse"
+                markerWidth="12"
+                markerHeight="12"
+                orient="auto-start-reverse"
+              >
+                <path d="M -1 0 L 10 5 L 0 10 z" />
+              </marker>
+            </defs>
+            <defs>
+              <marker
+                id="crosshead"
+                markerWidth="15"
+                markerHeight="8"
+                orient="auto"
+                refX="4"
+                refY="4.5"
+              >
+                <path
+                  fill="none"
+                  stroke="#000000"
+                  stroke-width="1pt"
+                  d="M 1,2 L 6,7 M 6,2 L 1,7"
+                  style="stroke-dasharray: 0, 0"
+                />
+              </marker>
+            </defs>
+            <defs>
+              <marker
+                id="filled-head"
+                refX="15.5"
+                refY="7"
+                markerWidth="20"
+                markerHeight="28"
+                orient="auto"
+              >
+                <path d="M 18,7 L9,13 L14,7 L9,1 Z" />
+              </marker>
+            </defs>
+            <defs>
+              <marker
+                id="sequencenumber"
+                refX="15"
+                refY="15"
+                markerWidth="60"
+                markerHeight="40"
+                orient="auto"
+              >
+                <circle cx="15" cy="15" r="6" />
+              </marker>
+            </defs>
+            <g>
+              <rect
+                x="462"
+                y="488"
+                fill="#EDF2AE"
+                stroke="#666"
+                width="130"
+                height="122"
+                class="note"
+              />
+              <text
+                x="527"
+                y="493"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="527">opens them</tspan>
+              </text>
+              <text
+                x="527"
+                y="510"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="527">with the key it</tspan>
+              </text>
+              <text
+                x="527"
+                y="527"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="527">already holds</tspan>
+              </text>
+              <text
+                x="527"
+                y="544"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="527">— nobody is</tspan>
+              </text>
+              <text
+                x="527"
+                y="561"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="527">asked for</tspan>
+              </text>
+              <text
+                x="527"
+                y="578"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="527">anything</tspan>
+              </text>
+            </g>
+            <g>
+              <rect
+                x="462"
+                y="728"
+                fill="#EDF2AE"
+                stroke="#666"
+                width="130"
+                height="71"
+                class="note"
+              />
+              <text
+                x="527"
+                y="733"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="527">accept, reject,</tspan>
+              </text>
+              <text
+                x="527"
+                y="750"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="527">quarantine or</tspan>
+              </text>
+              <text
+                x="527"
+                y="767"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="527">escalate</tspan>
+              </text>
+            </g>
+            <text
+              x="218"
+              y="80"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              mints the token, publishing its rule with it
+            </text>
+            <line
+              x1="66"
+              y1="109"
+              x2="369"
+              y2="109"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="298"
+              y="124"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              the rule this token
+            </text>
+            <text
+              x="298"
+              y="141"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              carries
+            </text>
+            <line
+              x1="372"
+              y1="170"
+              x2="223"
+              y2="170"
+              class="messageLine1"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="stroke-dasharray: 3, 3; fill: none"
+            />
+            <text
+              x="220"
+              y="185"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              seals who is
+            </text>
+            <text
+              x="220"
+              y="202"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              sending and how
+            </text>
+            <text
+              x="220"
+              y="219"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              much, to the
+            </text>
+            <text
+              x="220"
+              y="236"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              address named as
+            </text>
+            <text
+              x="220"
+              y="253"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              payee
+            </text>
+            <path
+              d="M 220,282 C 280,272 280,312 220,302"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="295"
+              y="327"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              the transfer, carrying the
+            </text>
+            <text
+              x="295"
+              y="344"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              sealed record
+            </text>
+            <line
+              x1="220"
+              y1="373"
+              x2="369"
+              y2="373"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="449"
+              y="388"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              the coin arrives
+            </text>
+            <line
+              x1="374"
+              y1="417"
+              x2="523"
+              y2="417"
+              class="messageLine1"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="stroke-dasharray: 3, 3; fill: none"
+            />
+            <text
+              x="452"
+              y="432"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              reads the records it can
+            </text>
+            <text
+              x="452"
+              y="449"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              open
+            </text>
+            <line
+              x1="526"
+              y1="478"
+              x2="377"
+              y2="478"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="528"
+              y="625"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              assesses the
+            </text>
+            <text
+              x="528"
+              y="642"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              readable evidence
+            </text>
+            <text
+              x="528"
+              y="659"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              for its coin
+            </text>
+            <path
+              d="M 528,688 C 588,678 588,718 528,708"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+          </svg>
+          <!-- diagram:attribution-2:end -->
+          <details class="diagram-source">
+            <summary>Diagram source</summary>
+            <pre class="mermaid"><code>sequenceDiagram
+    participant Issuer
+    participant Wallet as Sender&#39;s wallet
+    participant Chain
+    participant Custodian
+    Issuer-&gt;&gt;Chain: mints the token, publishing its rule with it
+    Chain--&gt;&gt;Wallet: the rule this token carries
+    Wallet-&gt;&gt;Wallet: seals who is sending and how much, to the address named as payee
+    Wallet-&gt;&gt;Chain: the transfer, carrying the sealed record
+    Chain--&gt;&gt;Custodian: the coin arrives
+    Custodian-&gt;&gt;Chain: reads the records it can open
+    Note over Custodian: opens them with the key it already holds — nobody is asked for anything
+    Custodian-&gt;&gt;Custodian: assesses the readable evidence for its coin
+    Note over Custodian: accept, reject, quarantine or escalate</code></pre>
+          </details>
+        </figure>
+        <p>
+          <strong>Making a transfer.</strong> Nothing to obtain beforehand, nobody to ask. The
+          wallet finds the rule, fetches the gate, and proves as for any guarded coin. The gate
+          takes the coin, the party spending it and the payee it is handed, and seals the first two
+          under the payee's key. The holder sees one extra proving step, no ceremony.
+        </p>
+        <p>
+          <strong>What reaches the chain.</strong> The sealed record, one per spend. The gate proves
+          it a well-formed sealing, under the key it was handed, of the party spending and the
+          coin's value it was handed, so a wallet cannot seal a convenient lie in their place. The
+          circuit that authorizes the spend fixes those two as the coin's own.
+        </p>
+        <p>
+          The disclosure address is the sender's choice. In a transaction with multiple inputs and
+          outputs, the custodian may therefore see only part of the available evidence. A record can
+          be addressed to a party that was never paid; comparing its contents with a held coin does
+          not prove which input funded that coin. The proposed gates also require a sealing
+          capability.
+        </p>
+        <p>
+          <strong>How the custodian learns.</strong> The transaction identifies the spent coins by
+          nullifier, without a unique funding relation between inputs and outputs. The custodian
+          considers those spends as candidates. It reads the records sealed to its own address and
+          no others, then compares their claims with the coin it actually holds. Gaps can remain
+          because the sender chooses each disclosure audience. The custodian can reject evidence it
+          finds insufficient after receiving the token. A readable record says someone in that
+          transaction claims the payment, not that the coin came from them; a second party can add
+          one. A contract cannot be an audience at all, having no key to open anything.
+        </p>
+        <p>
+          The custodian keeps the sealed record, the contents it opened and the rule's source, again
+          re-checkable by a third party.
+        </p>
+        <p>
+          One alternative the design does not take: a standing key registered at mint — an issuer's,
+          or an analytics provider's — which can answer about any spend of that token for its whole
+          life, and so is a third party in every acceptance decision.
+        </p>
+        <h2 id="design-c--a-wrapping-contract">Design C — a wrapping contract</h2>
+        <p>
+          Design C is a contract that re-issues an asset as one carrying a spend rule. The sender
+          deposits the original coins and receives a wrapped token in their place; the custodian
+          accepts only that token. The capture is not in the wrapping — nothing in a deposit says
+          who made it — but in the transfer afterwards: the wrapped token carries a rule, and the
+          transfer that pays the custodian is the one that runs it and hands over the sender.
+        </p>
+        <p>
+          Transfers of the wrapped token use the ordinary transfer path, including inside custodial
+          infrastructure. They do not need a custodian-specific contract call for every payment. The
+          wrapper establishes no history for the asset before deposit, and the wrapped token retains
+          the disclosures its rule and minting mechanism require.
+        </p>
+        <p>Design C, end to end. The payment into the custodian runs the wrapped token's rule.</p>
+        <figure class="diagram" id="attribution-3">
+          <!-- diagram:attribution-3:start -->
+          <svg
+            id="attribution-3"
+            width="100%"
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:xlink="http://www.w3.org/1999/xlink"
+            style="max-width: 693px; background-color: white"
+            viewBox="-50 -10 693 667"
+            role="graphics-document document"
+            aria-roledescription="sequence"
+          >
+            <g>
+              <line
+                id="actor3"
+                x1="528"
+                y1="65"
+                x2="528"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Chain"
+              />
+              <g id="root-3">
+                <rect
+                  x="463"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Chain"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="528"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="528" dy="0">Chain</tspan>
+                </text>
+              </g>
+            </g>
+            <g>
+              <line
+                id="actor2"
+                x1="374"
+                y1="65"
+                x2="374"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Wrapper"
+              />
+              <g id="root-2">
+                <rect
+                  x="309"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Wrapper"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="374"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="374" dy="-8">Wrapper</tspan>
+                </text>
+                <text
+                  x="374"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="374" dy="8">contract</tspan>
+                </text>
+              </g>
+            </g>
+            <g>
+              <line
+                id="actor1"
+                x1="220"
+                y1="65"
+                x2="220"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Sender"
+              />
+              <g id="root-1">
+                <rect
+                  x="155"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Sender"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="220"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="220" dy="0">Sender</tspan>
+                </text>
+              </g>
+            </g>
+            <g>
+              <line
+                id="actor0"
+                x1="65"
+                y1="65"
+                x2="65"
+                y2="2000"
+                class="actor-line 200"
+                stroke-width="0.5px"
+                stroke="#999"
+                name="Custodian"
+              />
+              <g id="root-0">
+                <rect
+                  x="0"
+                  y="0"
+                  fill="#eaeaea"
+                  stroke="#666"
+                  width="130"
+                  height="65"
+                  name="Custodian"
+                  rx="3"
+                  ry="3"
+                  class="actor actor-top"
+                />
+                <text
+                  x="65"
+                  y="32.5"
+                  dominant-baseline="central"
+                  alignment-baseline="central"
+                  class="actor actor-box"
+                  style="
+                    text-anchor: middle;
+                    font-size: 16px;
+                    font-weight: 400;
+                    font-family: Inter, Arial, sans-serif;
+                  "
+                >
+                  <tspan x="65" dy="0">Custodian</tspan>
+                </text>
+              </g>
+            </g>
+            <style>
+              #attribution-3{font-family:Inter,Arial,sans-serif;font-size:15px;fill:#191919;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#attribution-3 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#attribution-3 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#attribution-3 .error-icon{fill:#FFFFFF;}#attribution-3 .error-text{fill:#000000;stroke:#000000;}#attribution-3 .edge-thickness-normal{stroke-width:1px;}#attribution-3 .edge-thickness-thick{stroke-width:3.5px;}#attribution-3 .edge-pattern-solid{stroke-dasharray:0;}#attribution-3 .edge-thickness-invisible{stroke-width:0;fill:none;}#attribution-3 .edge-pattern-dashed{stroke-dasharray:3;}#attribution-3 .edge-pattern-dotted{stroke-dasharray:2;}#attribution-3 .marker{fill:#666666;stroke:#666666;}#attribution-3 .marker.cross{stroke:#666666;}#attribution-3 svg{font-family:Inter,Arial,sans-serif;font-size:15px;}#attribution-3 p{margin:0;}#attribution-3 .actor{stroke:#666666;fill:#FFFFFF;}#attribution-3 text.actor&gt;tspan{fill:#191919;stroke:none;}#attribution-3 .actor-line{stroke:#666666;}#attribution-3 .innerArc{stroke-width:1.5;stroke-dasharray:none;}#attribution-3 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#191919;}#attribution-3 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#191919;}#attribution-3 #arrowhead path{fill:#191919;stroke:#191919;}#attribution-3 .sequenceNumber{fill:#191919;}#attribution-3 #sequencenumber{fill:#191919;}#attribution-3 #crosshead path{fill:#191919;stroke:#191919;}#attribution-3 .messageText{fill:#191919;stroke:none;}#attribution-3 .labelBox{stroke:#E0E0E0;fill:#FFFFFF;}#attribution-3 .labelText,#attribution-3 .labelText&gt;tspan{fill:#191919;stroke:none;}#attribution-3 .loopText,#attribution-3 .loopText&gt;tspan{fill:#191919;stroke:none;}#attribution-3 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:#E0E0E0;fill:#E0E0E0;}#attribution-3 .note{stroke:#E0E0E0;fill:#EFEFEF;}#attribution-3 .noteText,#attribution-3 .noteText&gt;tspan{fill:#191919;stroke:none;}#attribution-3 .activation0{fill:#EFEFEF;stroke:#666666;}#attribution-3 .activation1{fill:#EFEFEF;stroke:#666666;}#attribution-3 .activation2{fill:#EFEFEF;stroke:#666666;}#attribution-3 .actorPopupMenu{position:absolute;}#attribution-3 .actorPopupMenuPanel{position:absolute;fill:#FFFFFF;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#attribution-3 .actor-man line{stroke:#666666;fill:#FFFFFF;}#attribution-3 .actor-man circle,#attribution-3 line{stroke:#666666;fill:#FFFFFF;stroke-width:2px;}#attribution-3 :root{--mermaid-font-family:Inter,Arial,sans-serif;}
+            </style>
+            <g />
+            <defs>
+              <symbol id="computer" width="24" height="24">
+                <path
+                  transform="scale(.5)"
+                  d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"
+                />
+              </symbol>
+            </defs>
+            <defs>
+              <symbol id="database" fill-rule="evenodd" clip-rule="evenodd">
+                <path
+                  transform="scale(.5)"
+                  d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"
+                />
+              </symbol>
+            </defs>
+            <defs>
+              <symbol id="clock" width="24" height="24">
+                <path
+                  transform="scale(.5)"
+                  d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"
+                />
+              </symbol>
+            </defs>
+            <defs>
+              <marker
+                id="arrowhead"
+                refX="7.9"
+                refY="5"
+                markerUnits="userSpaceOnUse"
+                markerWidth="12"
+                markerHeight="12"
+                orient="auto-start-reverse"
+              >
+                <path d="M -1 0 L 10 5 L 0 10 z" />
+              </marker>
+            </defs>
+            <defs>
+              <marker
+                id="crosshead"
+                markerWidth="15"
+                markerHeight="8"
+                orient="auto"
+                refX="4"
+                refY="4.5"
+              >
+                <path
+                  fill="none"
+                  stroke="#000000"
+                  stroke-width="1pt"
+                  d="M 1,2 L 6,7 M 6,2 L 1,7"
+                  style="stroke-dasharray: 0, 0"
+                />
+              </marker>
+            </defs>
+            <defs>
+              <marker
+                id="filled-head"
+                refX="15.5"
+                refY="7"
+                markerWidth="20"
+                markerHeight="28"
+                orient="auto"
+              >
+                <path d="M 18,7 L9,13 L14,7 L9,1 Z" />
+              </marker>
+            </defs>
+            <defs>
+              <marker
+                id="sequencenumber"
+                refX="15"
+                refY="15"
+                markerWidth="60"
+                markerHeight="40"
+                orient="auto"
+              >
+                <circle cx="15" cy="15" r="6" />
+              </marker>
+            </defs>
+            <g>
+              <rect
+                x="309"
+                y="197"
+                fill="#EDF2AE"
+                stroke="#666"
+                width="130"
+                height="105"
+                class="note"
+              />
+              <text
+                x="374"
+                y="202"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="374">nothing in the</tspan>
+              </text>
+              <text
+                x="374"
+                y="219"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="374">deposit says</tspan>
+              </text>
+              <text
+                x="374"
+                y="236"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="374">who made it,</tspan>
+              </text>
+              <text
+                x="374"
+                y="253"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="374">and nothing</tspan>
+              </text>
+              <text
+                x="374"
+                y="270"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="374">needs to</tspan>
+              </text>
+            </g>
+            <g>
+              <rect
+                x="463"
+                y="434"
+                fill="#EDF2AE"
+                stroke="#666"
+                width="130"
+                height="88"
+                class="note"
+              />
+              <text
+                x="528"
+                y="439"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="528">the wrapped</tspan>
+              </text>
+              <text
+                x="528"
+                y="456"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="528">token carries a</tspan>
+              </text>
+              <text
+                x="528"
+                y="473"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="528">rule, and this</tspan>
+              </text>
+              <text
+                x="528"
+                y="490"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="528">transfer runs it</tspan>
+              </text>
+            </g>
+            <g>
+              <rect
+                x="0"
+                y="576"
+                fill="#EDF2AE"
+                stroke="#666"
+                width="130"
+                height="71"
+                class="note"
+              />
+              <text
+                x="65"
+                y="581"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="65">accept, reject,</tspan>
+              </text>
+              <text
+                x="65"
+                y="598"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="65">quarantine or</tspan>
+              </text>
+              <text
+                x="65"
+                y="615"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                alignment-baseline="middle"
+                class="noteText"
+                dy="1em"
+                style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+              >
+                <tspan x="65">escalate</tspan>
+              </text>
+            </g>
+            <text
+              x="141"
+              y="80"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              out of band, the token it
+            </text>
+            <text
+              x="141"
+              y="97"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              will accept
+            </text>
+            <line
+              x1="66"
+              y1="126"
+              x2="216"
+              y2="126"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="296"
+              y="141"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              deposits the original
+            </text>
+            <text
+              x="296"
+              y="158"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              coins
+            </text>
+            <line
+              x1="221"
+              y1="187"
+              x2="370"
+              y2="187"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="299"
+              y="317"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              mints the wrapped
+            </text>
+            <text
+              x="299"
+              y="334"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              token, holding the
+            </text>
+            <text
+              x="299"
+              y="351"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              deposit as backing
+            </text>
+            <line
+              x1="373"
+              y1="380"
+              x2="224"
+              y2="380"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="373"
+              y="395"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              transfers the wrapped token to the custodian
+            </text>
+            <line
+              x1="221"
+              y1="424"
+              x2="524"
+              y2="424"
+              class="messageLine0"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="fill: none"
+            />
+            <text
+              x="298"
+              y="537"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              alignment-baseline="middle"
+              class="messageText"
+              dy="1em"
+              style="font-family: Inter, Arial, sans-serif; font-size: 16px; font-weight: 400"
+            >
+              the coin arrives, the sender captured with it
+            </text>
+            <line
+              x1="527"
+              y1="566"
+              x2="69"
+              y2="566"
+              class="messageLine1"
+              stroke-width="2"
+              stroke="none"
+              marker-end="url(#arrowhead)"
+              style="stroke-dasharray: 3, 3; fill: none"
+            />
+          </svg>
+          <!-- diagram:attribution-3:end -->
+          <details class="diagram-source">
+            <summary>Diagram source</summary>
+            <pre class="mermaid"><code>sequenceDiagram
+    participant Custodian
+    participant Sender
+    participant Wrapper as Wrapper contract
+    participant Chain
+    Custodian-&gt;&gt;Sender: out of band, the token it will accept
+    Sender-&gt;&gt;Wrapper: deposits the original coins
+    Note over Wrapper: nothing in the deposit says who made it, and nothing needs to
+    Wrapper-&gt;&gt;Sender: mints the wrapped token, holding the deposit as backing
+    Sender-&gt;&gt;Chain: transfers the wrapped token to the custodian
+    Note over Chain: the wrapped token carries a rule, and this transfer runs it
+    Chain--&gt;&gt;Custodian: the coin arrives, the sender captured with it
+    Note over Custodian: accept, reject, quarantine or escalate</code></pre>
+          </details>
+        </figure>
+        <p>
+          <strong>Making a transfer.</strong> The custodian's shielded address is exchanged out of
+          band. A token type is derived from the contract that minted it, so it names its minter
+          unforgeably, and a custodian accepting only that type has what it needs. What this buys
+          over the other two is that the original asset never had to carry a rule: an issuer who
+          never adopted one, or an asset minted long before the mechanism existed, can still reach a
+          custodian that requires one. The price is the backing the wrapper holds, which splits
+          fungibility and brings back counterparty risk, solvency and censorship.
+        </p>
+        <p>
+          <strong>What it establishes, and at what price.</strong> The rule on the wrapped token is
+          one of the two above, so what the custodian learns is what that rule gives it, and the
+          capture happens on every hop the wrapped token makes rather than once. What the wrapper
+          cannot supply is history: the deposit proves nothing about who made it — a shielded
+          payment on its own never does — so the asset's life before it was wrapped is cut off at
+          the boundary. The wrapper must also be built so that what it holds does not give away what
+          each depositor put in. Its own records can be kept closed; the exposure is the minting,
+          which is public and carries the amount, so the size of each payment shows unless the
+          design does something about it.
+        </p>
+        <h2 id="where-they-differ">Where they differ</h2>
+        <p>Two things all three rest on, before the differences.</p>
+        <p>
+          A gate is handed a key or a contract's address; neither is a person. Turning one into a
+          subject takes a registry: someone who attests that this key belongs to that institution or
+          individual, and answers when asked — Design A's identity provider; Design B names nobody;
+          Design C inherits whichever of the two its wrapped token carries. The registry's terms are
+          where the compliance judgment lives, and are specified nowhere here.
+        </p>
+        <p>
+          The nullifier identifies the spend. The authorizing circuit fixes the spender key, and the
+          rule binds its claims to that spend. A registry supplies any real-world identity
+          assurance; the transaction does not establish which input funded a received coin.
+        </p>
+        <p>
+          Four of
+          <a
+            href="https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mps/mps-0025-shielded-source-of-funds.md"
+            >MPS-0025</a
+          >'s requirements fall out of the mechanism rather than any one design: that a custodian
+          can obtain evidence when it needs it; that shielded transfers do not all become publicly
+          traceable; that regulated workflows need no bespoke agreement per transfer; and that
+          permissionless transfers stay usable outside regulated contexts.
+          <a href="source-of-funds-by-construction.html#shared-requirements"
+            >The shared-requirements appendix</a
+          >
+          assesses them. Four discriminate.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Requirement</th>
+              <th>Design A</th>
+              <th>Design B</th>
+              <th>Design C</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>The evidence supports a decision — accept, reject, quarantine, escalate</td>
+              <td>
+                A named subject and the claims about it, resolved through the provider — and every
+                earlier spender passed the same checks, so an excluded holder cannot spend while the
+                rule rejects them.
+              </td>
+              <td>
+                Sender and coin value in records sealed to the custodian; it can open them without
+                asking, but may have incomplete evidence.
+              </td>
+              <td>
+                Whatever the wrapped token's own rule gives — but nothing about the asset's life
+                before it was wrapped.
+              </td>
+            </tr>
+            <tr>
+              <td>Sender, recipient, amount and transaction graph stay shielded by default</td>
+              <td>
+                A constant-size blinded reference per spend, legible to nobody but the provider; the
+                blinded reference does not disclose the amount.
+              </td>
+              <td>
+                Sender and the coin's value become readable to whoever holds the address the sender
+                names, and nobody else; the key named is the wallet's, so what it sees reaches past
+                this asset.
+              </td>
+              <td>
+                As the rule the wrapped token carries, except that each mint publishes its amount,
+                so payment sizes show unless the design works around it.
+              </td>
+            </tr>
+            <tr>
+              <td>Disclosure reaches only the parties and the context that require it</td>
+              <td>
+                Per asset, at the moment it is asked for; the default is nothing, and only the
+                provider can open a reference.
+              </td>
+              <td>
+                A disclosure reaches only the address the sender names, and only its holder can read
+                it; a custodian assesses whether the readable claims provide enough evidence for its
+                coin.
+              </td>
+              <td>
+                As narrow as the rule the wrapped token carries; the wrapper itself learns nothing
+                about who deposited.
+              </td>
+            </tr>
+            <tr>
+              <td>The custodian can retain audit evidence for the decision it made</td>
+              <td>
+                The reference, the provider's answer and the rule's source, each re-checkable later.
+              </td>
+              <td>
+                The readable records and the custodian's assessment; sender-selected audiences can
+                leave gaps, and readable claims do not prove a unique funding relation.
+              </td>
+              <td>What that rule leaves behind, plus the wrapper's public mint record.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h2 id="where-each-breaks">Where each breaks</h2>
+        <p>
+          <strong>A fresh start at the wrapper.</strong> Design C rules the wrapped token's hops and
+          none of the ones before it. Coins of unknown history go in; the custodian receives the
+          wrapped rule's evidence with its attribution limits. That evidence establishes no history
+          before wrapping and does not guarantee a resolved sender identity or a unique funding
+          relation.
+        </p>
+        <p>
+          <strong>What none of them reaches.</strong> None lets a recipient refuse an incoming coin.
+          A spend rule decides who may spend and never to whom — the payee a sender names is a claim
+          about who is being paid — so declining to be paid is a separate construction, sketched in
+          the proposal's <em>Guarding receipt as well as spending</em>. And all three end at a key
+          rather than a name: the registry resolving one into the other is unspecified here, and the
+          component most worth attacking.
+        </p>
+      </article>
+      <aside id="shared-requirements" aria-labelledby="shared-requirements-heading">
+        <h2 id="shared-requirements-heading">Shared requirements</h2>
+        <p>
+          Four requirements of
+          <a
+            href="https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mps/mps-0025-shielded-source-of-funds.md"
+            >MPS-0025</a
+          >
+          apply across the three designs. The evidence available to a custodian depends on the
+          token's rule and the disclosure mechanism it requires.
+        </p>
+        <h3>Sufficient provenance evidence for an incoming asset</h3>
+        <p>
+          The token's type binds its spends to its rule, so a custodian can assess the rule and the
+          evidence it requires. Design A resolves references through the rule's identity provider;
+          Design B supplies records sealed to sender-selected audiences; Design C supplies the
+          wrapped rule's evidence. A custodian may find the evidence insufficient after receipt. The
+          rule's enforcement does not establish clean funds, a unique relation between inputs and
+          outputs, or history before wrapping.
+        </p>
+        <h3>Shielded transfers do not all become publicly traceable</h3>
+        <p>
+          Rules are chosen per token type. Design A publishes blinded references that only its
+          provider can open. Design B publishes records that only their selected audiences can open.
+          Design C inherits its wrapped rule's disclosures, and its public mints expose their
+          amounts. The contract-bound mode reveals the token type, or the set of types sharing its
+          rule, as described in the proposal's
+          <a href="../mip-0028-custom-spend-logic.md#mode-2-a-contract-call-bound-to-the-spend"
+            >Mode 2: a contract call bound to the spend</a
+          >.
+        </p>
+        <h3>No bespoke manual agreement per inbound transfer</h3>
+        <p>
+          Design A obtains the holder's credential once and lets the custodian resolve references
+          through the provider. Design B lets the custodian open records addressed to its own key
+          without asking the sender. Design C lets a custodian require the wrapped token type. These
+          mechanisms supply evidence without a separate disclosure agreement with each sender; the
+          custodian still assesses its sufficiency. A governed rule also requires ongoing review of
+          its code and governance.
+        </p>
+        <h3>Permissionless shielded transfer stays usable</h3>
+        <p>
+          A rule applies to the token type whose issuer chose it. The proposal preserves unguarded
+          types and their ordinary authorization path. Regulated acceptance requirements therefore
+          do not impose these attribution rules on every shielded asset.
+        </p>
+      </aside>
+    </main>
+  </body>
+</html>
