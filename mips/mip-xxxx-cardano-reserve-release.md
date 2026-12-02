@@ -42,8 +42,8 @@ rewards, without Cardano learning anything about Midnight. The Cardano Reserve c
 NIGHT from the Cardano Reserve state (`C.R`) into the protocol-locked state (`C.L`) on a fixed
 timer: once each release interval of POSIX time has ended, it releases a fixed fraction of what
 remains, the published reward curve's maximum draw for that interval. The release factor and the
-release interval are constants of the Reserve logic, and the logic is frozen within a stated window
-after activation, so the release schedule is permanent.
+release interval are constants of the Reserve logic: no transition of the logic changes the release
+schedule, and only a governance upgrade that replaces the logic can.
 
 Midnight mirrors each stable release through its existing bridge, which moves the same amount from
 its Reserve into its block-reward pool, and records it as a `ReserveReleaseObservationV1`. That
@@ -52,8 +52,8 @@ of the pool and never beyond what has been released. Released NIGHT that no elig
 drawn stays protocol-locked on both chains.
 
 This proposal specifies the release schedule and its arithmetic, the Cardano release transition, the
-release destination and its classification, the observation record, the freeze, the bounds for a
-later handover of release timing to Midnight, operational funding, public evidence, and migration.
+release destination and its classification, the observation record, the bounds for a later
+handover of release timing to Midnight, operational funding, public evidence, and migration.
 Reward calculation, settlement, the Midnight supply invariant and the halt rules are specified by
 the rewards MIP, which consumes the observation record.
 
@@ -85,7 +85,7 @@ Cardano never releases more than the curve allows for the time elapsed.
 The NIGHT MiCA white paper commits to such a fixed rate: the reward parameters are "included in the
 code of the Reserve smart contract, which will operate autonomously once deployed", and "the base
 distribution rate is a system constant" (section H.5). This proposal implements that literally: the
-rate is a constant of the Reserve logic, and the logic is frozen.
+rate is a constant of the Reserve logic.
 
 A release based only on elapsed time runs ahead of rewards actually earned during missed slots and
 slots held by ineligible producers. This proposal accepts that timing difference, makes it public,
@@ -254,7 +254,6 @@ ReserveRewardConstants {
     release_interval_ms:             u64,
     anchor_posix_ms:                 u64,
     max_validity_window_ms:          u64,
-    midnight_network_id:             bytes,
     release_destination:             credential,
 }
 ```
@@ -283,7 +282,7 @@ Unpause`. The Reserve logic's stake credential accepts its registration and no o
 no unregistration can block that withdrawal.
 
 No transition of the Reserve logic changes a constant. The release rate changes only by replacing
-the logic through the two-stage upgrade, and not at all once the logic is frozen (**Freeze**).
+the logic through the two-stage upgrade (**Pause and upgrade**).
 `max_validity_window_ms` bounds the width of a release transaction's validity interval.
 
 Anyone MAY submit a release. The Reserve logic accepts it only if:
@@ -296,7 +295,7 @@ Anyone MAY submit a release. The Reserve logic accepts it only if:
 4. `release_delta` is calculated as in **Release schedule** with checked arithmetic;
 5. the transaction's first three outputs are, in this order, the destination output, the NIGHT
    output and the state output. The destination output is at `release_destination` with no stake
-   part, has an inline datum, and holds ADA and exactly `release_delta` of NIGHT and no other token.
+   part, and holds ADA and exactly `release_delta` of NIGHT and no other token.
    The NIGHT output is at the forever address and holds ADA and the NIGHT that remains and no other
    token. No other output is at the forever address or at `release_destination`, and the transaction
    spends no input at `release_destination`, so it reduces `C.R` by exactly `release_delta` and
@@ -314,11 +313,10 @@ Anyone MAY submit a release. The Reserve logic accepts it only if:
 The Reserve logic checks the outputs by their position, so a transaction builder and the bridge can
 rely on the order of rule 5.
 
-The rules leave three things to the submitter. Any UTXO at the forever address that holds only ADA
+The rules leave two things to the submitter. Any UTXO at the forever address that holds only ADA
 and NIGHT can be the NIGHT input of rule 7, including one that a third party sent there; the state
-datum, not the choice of input, bounds what is released. The content of the destination output's
-inline datum is not checked, and nothing in this proposal or the rewards MIP reads it. The ADA in
-the destination output is provided by the submitter, in any amount the ledger accepts.
+datum, not the choice of input, bounds what is released. The ADA in the destination output is
+provided by the submitter, in any amount the ledger accepts.
 
 Each valid release transaction releases exactly one interval, the one starting at the spent state's
 `next_interval_start_ms`. After an outage, the missed intervals are released by consecutive
@@ -348,7 +346,7 @@ asset, the continuing state datum, and the configured destination, and MUST find
 leaves the Reserve in the transaction but `release_delta` to that destination. Absence of metadata
 is never sufficient to classify a transaction as a Reserve release. Wrong-script, wrong-asset,
 ambiguous, or partially matching transactions are not releases. A spend of the Reserve that is not a
-valid `Init`, release, pause, unpause, or published upgrade or freeze transition, and is not the
+valid `Init`, release, pause, unpause, or published upgrade, and is not the
 merge that precedes `Init` (**Backwards Compatibility Assessment**), is an unexpected Reserve spend,
 which the rewards MIP treats as a halt condition.
 
@@ -437,7 +435,7 @@ This record is the whole interface to the rewards MIP. Its sequence gives the re
 available to settle; how settlement consumes it, and what Midnight does if a release is later rolled
 back, is specified there.
 
-### Pause, upgrade, and freeze
+### Pause and upgrade
 
 The emergency pause may prevent new Reserve releases but cannot spend, redirect, confiscate, or
 rewrite the Reserve and cannot invalidate already accepted releases. While paused, intervals keep
@@ -447,51 +445,26 @@ distinguish it from normal operation.
 
 A Pause and an Unpause need the withdrawal of the `auth` script that the main state of the two-stage
 upgrade names and, once `mitigation_auth` is set there, the withdrawal of that script too. Each
-changes only `paused`, and the state output is the transaction's first output. Both are possible
-only before the freeze (**Freeze**).
+changes only `paused`, and the state output is the transaction's first output.
 
-Until the freeze, the two-stage Cardano governance procedure of MIP-0024's Reserve upgrade model
-remains applicable, so defects found in production can be fixed by an ordinary upgrade. Before any
-such upgrade, implementations MUST publish the new script hashes, state migration, audit evidence,
-and rollback plan. An upgrade MUST NOT change the release schedule's constants unless `pi` has
-changed, and a change of `pi` MUST be made before the freeze (**Freeze**).
-
-### Freeze
-
-The governance action that installs the reward Reserve logic MUST be followed, within 90 days of
-`anchor_posix_ms`, by the governance action that freezes it: setting the two-stage upgrade's
-`mitigation_auth` to the `always_fails` validator, so that no later upgrade of the Reserve logic and
-no later pause of releases is possible. The freeze is a commitment of this MIP, not a later option.
-
-Before the freeze, the following MUST be settled and published, because the freeze makes them
-permanent:
-
-- the release rate: `R_a`, derived from the `pi` the rewards MIP recommends, and the release
-  factor and interval derived from it;
-- the release destination;
-- an empty `mitigation_logic` in the two-stage upgrade, because every spend of the Reserve needs its
-  withdrawal while it is set; and
-- an external audit of the logic with no unresolved critical or high findings, and legal
-  confirmation that the frozen behavior is consistent with the notified disclosures.
-
-If one of these cannot be settled within the window, releases MUST be paused until it is. Releases
-MUST be unpaused before the freeze, because no transaction changes `paused` after it.
-
-After the freeze, the Reserve logic is permanent and independent of governance. A Pause and an
-Unpause need `mitigation_auth`, which the freeze sets to always fail, so no governance session can
-pause releases after the freeze. A defect in the frozen logic is corrected only by a superseding MIP
-that migrates nothing out of the frozen Reserve.
+The two-stage Cardano governance procedure of MIP-0024's Reserve upgrade model remains applicable.
+A governance upgrade replaces the Reserve logic, and on the main track it is the only way the
+release schedule, the destination or any other constant of the logic changes. A change to the
+release schedule also requires a superseding MIP (**Versioning**). Before any such upgrade,
+implementations MUST publish the new script hashes, state migration, audit evidence, and rollback
+plan.
 
 ### Handover of release timing to Midnight
 
-This proposal does not enact or schedule a handover; it limits what a later one can be. The release
-schedule is permanent. The frozen logic has no path that transfers Reserve control to Midnight,
-releases faster than the schedule, or releases the remaining Reserve in bulk. *Handover* means that
-Midnight stops waiting to observe each release and computes the same schedule itself. The Cardano
-Reserve keeps releasing on its frozen timer, unchanged and forever, and no NIGHT moves and no
-Cardano contract changes at handover.
+This proposal does not enact or schedule a handover; it limits what a later one can be. The Reserve
+logic has no transition that changes the release schedule, transfers Reserve control to Midnight,
+releases faster than the schedule, or releases the remaining Reserve in bulk; only a governance
+upgrade of the logic can change the schedule. *Handover* means that Midnight stops waiting to
+observe each release and computes the same schedule itself. A handover changes nothing on Cardano:
+the Reserve keeps releasing on its timer, permanently, and no NIGHT moves and no Cardano contract
+changes.
 
-Let `Q(t)` be the cumulative release the frozen schedule allows by POSIX time `t`. Both chains can
+Let `Q(t)` be the cumulative release the schedule allows by POSIX time `t`. Both chains can
 evaluate it, because the schedule is defined in POSIX time. After a handover, each chain is bounded
 by the schedule rather than by the other chain:
 
@@ -523,16 +496,15 @@ of the Reserve "may" move from `C.R` to `M.R`; this proposal declines that flip 
 ### Transaction fees and release liveness
 
 Submitting a Cardano release transaction costs ADA. Anyone MAY submit a valid release with their own
-ADA, and Reserve NIGHT is never used to reimburse a submitter. A funding pool that pays the fees of
-valid release transactions MUST be operating before this MIP becomes Active (acceptance criterion
-5); Appendix B describes it. Any party MAY act as a release keeper and submit the oldest unreleased
-interval; the Reserve state's `next_interval_start_ms` makes one submission win and the others stop
-retrying.
+ADA, and Reserve NIGHT is never used to reimburse a submitter. A funding pool MAY pay the fees of
+valid release transactions; Appendix B describes one. Any party MAY act as a release keeper and
+submit the oldest unreleased interval; the Reserve state's `next_interval_start_ms` makes one
+submission win and the others stop retrying.
 
 Operations MUST define and monitor:
 
 - release lag, the number of ended intervals not yet released;
-- minimum funding-pool ADA balance and refill owner;
+- where a funding pool is used, its minimum ADA balance and refill owner;
 - Cardano stability latency;
 - the rewards MIP's settlement backlog and coverage status; and
 - alert and pause procedures.
@@ -552,7 +524,7 @@ Failure delays claimability but does not change entitlement ownership or amount.
 The Midnight runtime API and the indexer, which also projects Cardano Reserve state and
 transactions, expose batch-capable queries for:
 
-- the compiled constants, the Reserve logic's script hash, and its freeze status;
+- the compiled constants and the Reserve logic's script hash;
 - schedule state: `curve_remaining`, `Q`, the next interval to release, and release lag;
 - each Cardano release transaction, Reserve input and output, destination, and stability status;
 - each `ReserveReleaseObservationV1` and the `DistributeReserve` that mirrored it; and
@@ -567,8 +539,7 @@ The observation record carries version 1, denoted by the `V1` suffix of the type
 a leading version tag, as in the rewards MIP, and unknown versions are rejected. The
 constants and the datum of the Reserve contract carry no version, because the logic that reads them
 changes only through the two-stage upgrade. A change to the schedule's meaning, release calculation,
-destination classification, observation record, or denomination requires a superseding MIP; after
-the freeze, it can change nothing in the frozen Reserve logic.
+destination classification, observation record, or denomination requires a superseding MIP.
 
 ## Rationale
 
@@ -588,15 +559,7 @@ distribution rate "a system constant" placed in the Reserve contract's code, and
 G.3). Unless `pi` changes, the release on Cardano never needs to change: a change of Midnight's slot
 duration rescales `R` so that `R * gamma = R_a` still holds, and the Cardano release, measured in
 POSIX time and derived from `R_a`, does not move. A staged-policy mechanism would have let Cardano
-governance raise the rate at any time, including after a freeze, because staging is a transition the
-frozen validator would still accept.
-
-The freeze is committed rather than permitted. Its purpose is to keep a rogue governance session
-from locking the Reserve for good. While the logic is upgradable, the governance keys can replace it
-or pause releases without end, and they are the attack surface for a quarter of the NIGHT supply.
-The freeze removes both powers: an upgrade, a Pause and an Unpause each need `mitigation_auth`,
-which always fails after it. The window before the freeze lets the release run in production while
-defects can still be fixed by an ordinary upgrade.
+governance raise the rate at any time, because staging is a transition the validator would accept.
 
 The two Reserves are not moved in one transaction because Cardano and Midnight are separate ledgers
 with no shared commit. The protocol fixes the order instead. Cardano moves value first, from `C.R`
@@ -622,7 +585,7 @@ timed release forever instead:
 
 | | The whitepaper's flip | Timed release forever (this MIP) |
 |---|---|---|
-| Who sets the release rate after handover | Midnight governance | The frozen Cardano timer, computed identically on Midnight |
+| Who sets the release rate after handover | Midnight governance | The Cardano timer, computed identically on Midnight |
 | Cardano must observe Midnight | Yes, through a bridge that is not designed | No |
 | Invariants | Flip at handover | Each chain bounded by the schedule; no flip |
 | Undrawn residual | Must be unlocked at once to reach the flip | Stays locked |
@@ -632,7 +595,7 @@ The flip needs Cardano to verify Midnight state, which is the bridge this propos
 releases. It cannot be reached from this design without a bulk release: switching from `C.R <= M.R`
 to `M.R <= C.R` needs a moment where `M.R = C.R` with nothing undrawn, and undrawn release grows with
 every unrewarded slot. It would also move the release rate out of the Reserve contract's code,
-which the MiCA white paper says it is in. Timed release forever needs none of this, keeps the frozen
+which the MiCA white paper says it is in. Timed release forever needs none of this, keeps the
 Cardano timer protecting NIGHT on Cardano, and leaves Midnight free to stop waiting for observation.
 The whitepaper says the flip "may" happen, so declining it contradicts nothing published.
 
@@ -664,8 +627,8 @@ substantive edit to it. MIP-0024 is recorded as Superseded only when both this p
 rewards MIP are accepted (see **Backwards Compatibility Assessment**).
 
 This proposal and the rewards MIP are split at one interface, the observation record. This proposal
-holds what becomes permanent at the freeze, the rules by which Midnight's bridge mirrors a release
-and the record it stores, and the bounds for a later handover. The Cardano contract maintainers can
+holds the Reserve logic, the rules by which Midnight's bridge mirrors a release and the record it
+stores, and the bounds for a later handover. The Cardano contract maintainers can
 audit and approve the Reserve logic from this proposal; the bridge rules are Midnight runtime rules
 and need a runtime upgrade. Everything in the rewards MIP stays changeable by Midnight runtime
 upgrade, and a handover replaces only the producer of its settlement gate.
@@ -679,7 +642,7 @@ Alternatives rejected are:
 - **One release up front:** needs no schedule, but exposes the whole released amount if Midnight is
   compromised and empties the Cardano Reserve in one step, and contradicts the MiCA white paper.
 - **Governed or staged release parameters:** let Cardano governance change the release rate,
-  including after a freeze, contrary to the MiCA white paper's "system constant".
+  contrary to the MiCA white paper's "system constant".
 - **Settlement-driven Reserve movement on Midnight:** moving `M.R` only when settlement pays, with a
   separate release-credit counter, collides with the existing bridge, which already mirrors each
   release; it drains `reserve_pool` twice per release and makes the two Reserves drift apart.
@@ -709,24 +672,21 @@ This MIP may move from Accepted to Active only when:
 1. The MiCA and tokenomics editions and digests are confirmed as **Normative sources and units**
    requires; and the initial Reserve, `pi` and `R_a`, the release interval and release factor with
    their derivation, the mainnet reference values as re-checked, with Midnight's `reserve_pool`
-   confirmed equal to the initial Reserve, and normative vectors are published and approved.
+   confirmed equal to the NIGHT in the NIGHT UTXO that `Init` reads, and normative vectors are
+   published and approved.
 2. The deployed Cardano validator releases exactly `release_delta` per ended interval, in order,
    never before the interval ends, to the configured protocol-locked destination, and has no
    transition that changes a constant or releases in bulk.
 3. Midnight's bridge mirrors each release as **Midnight observation** requires.
 4. No transaction is mirrored other than as **Midnight observation** allows. A release that is
    rolled back after it was mirrored is handled by the rewards MIP (**Halt and reconciliation**).
-5. The release keeper, dedicated funding pool, fee cap, pause path, and monitoring are operational
-   and exercised.
+5. The release keeper, pause path, and monitoring are operational and exercised.
 6. The Reserve logic and the bridge's release path pass independent security audit with no
    unresolved critical or high findings.
 7. A public test network completes at least two full Cardano epochs, a Cardano rollback exercise,
    and a keeper outage followed by catch-up release, with published results.
-8. The freeze governance action is prepared, and its preconditions and the 90-day window are
-   recorded in the activation decision.
-9. Foundation/TGE, economics, governance, security, and counsel record approval that the deployed
-   state machine, including undrawn release and the freeze, conforms to the notified and published
-   disclosures.
+8. Foundation/TGE, economics, governance, security, and counsel record approval that the deployed
+   state machine, including undrawn release, conforms to the notified and published disclosures.
 
 ### Implementation Plan
 
@@ -736,19 +696,18 @@ This MIP may move from Accepted to Active only when:
    release classification.
 3. Extend the bridge's Reserve-transfer handler with release recomputation, ordering, and the
    observation record.
-4. Implement public query surfaces, indexer projections, the release keeper, funding pool, and
-   monitoring.
+4. Implement public query surfaces, indexer projections, the release keeper, and monitoring.
 5. Run golden-vector, property, adversarial, migration, rollback, and end-to-end tests.
 6. Deploy to a public test network, exercise operations and upgrade, publish results, and resolve
    audit findings.
-7. Activate through the coordinated governance procedure, monitor every release through the
-   initial production period, and freeze the Reserve logic within the window.
+7. Activate through the coordinated governance procedure, and monitor every release through the
+   initial production period.
 
 ## Backwards Compatibility Assessment
 
 This proposal changes the Cardano Reserve validator and extends the bridge's existing Reserve-transfer
-handler on Midnight. It requires a Cardano governance action to install the logic, a second one to
-freeze it, and a Midnight runtime/node upgrade. It requires no Midnight-to-Cardano bridge.
+handler on Midnight. It requires a Cardano governance action to install the logic and a Midnight
+runtime/node upgrade. It requires no Midnight-to-Cardano bridge.
 
 Together with Native NIGHT Block Production Rewards: Accrual and Claims
 (`mip-xxxx-native-night-block-rewards.md`), this proposal supersedes MIP-0024: the companion
@@ -767,7 +726,8 @@ and no other token. Before the reward Reserve logic is installed, the merge of t
 logic gathers the Reserve's NIGHT into that one UTXO. `Init` runs once for each track of the
 two-stage upgrade, main and staging: the Reserve logic's own policy mints the two init tokens,
 `main` and `staging`, in one transaction that spends a one-shot seed UTXO, and `Init` burns the
-token of its track.
+token of its track. Only governance can initialize the reward Reserve: the Reserve logic MUST
+reject an `Init` that governance has not authorized.
 
 The bridge's handling of Reserve transfers keeps its positive classification by Reserve-validator
 input. Classification based on absent metadata is not reused.
@@ -784,10 +744,9 @@ and Cardano stability bound the Reserve's movement. No transition mints NIGHT.
 **No trust in Midnight on Cardano.** The Reserve contract accepts no statement about Midnight. A
 compromise of Midnight consensus or its committee cannot release Reserve NIGHT on Cardano.
 
-**Governance keys.** No transition changes the release rate. Until the freeze, holders of enough
-Technical Authority and Council keys could install different Reserve logic through the two-stage
-upgrade; the freeze within 90 days removes that path permanently. After it, no governance action
-changes the Reserve logic, and none pauses or unpauses releases.
+**Governance keys.** No transition changes the release rate. Holders of enough Technical Authority
+and Council keys can install different Reserve logic through the two-stage upgrade, and can pause
+and unpause releases (**Pause and upgrade**).
 
 **Compromised keeper.** A submitter can delay or censor its own submissions but cannot change a
 release amount, interval, or destination. Other keepers and permissionless submission provide a
@@ -802,7 +761,7 @@ clock drift ahead of Cardano's would delay claims, not unlock unbacked NIGHT.
 **Replay and omission.** On Cardano, release rules 3 and 6 make every valid release the release of
 the next interval, so none is repeated, skipped or taken out of order. On Midnight, the bridge
 mirrors a release only under the conditions of **Midnight observation**, which cover a duplicate,
-an out-of-order release and a gap. The Reserve logic carries the Midnight network identifier.
+an out-of-order release and a gap.
 
 **Forks and stability.** The bridge acts on a release only once it is stable on Cardano
 (**Midnight observation**). Exceptional rollback after mirroring is handled by the rewards MIP's
@@ -824,7 +783,7 @@ to zero once `B_o * R` is below one STAR; about `1/R` STAR of released NIGHT the
 The expected components are:
 
 - **Cardano Reserve contracts:** scheduled release with compiled constants, exact release delta,
-  continuing state, positive destination classification, pause, migration, freeze, and the funding
+  continuing state, positive destination classification, pause, migration, and the funding
   pool (Appendix B). The reserve-contracts spike (`midnightntwrk/midnight-reserve-contracts`, branch
   `block-rewards-validators`) already keeps the release factor and interval as compile-time
   constants.
@@ -832,7 +791,7 @@ The expected components are:
   recomputation and the observation record; public APIs.
 - **Release keeper:** interval tracking, funded submission, confirmation tracking, retries, and no
   custody of Reserve NIGHT.
-- **Indexer and explorer:** release, observation, and freeze history.
+- **Indexer and explorer:** release and observation history.
 - **Operations:** dashboards, alerts, runbooks, ADA funding, incident response, and audit evidence
   retention.
 
@@ -851,7 +810,7 @@ Testing includes:
 - on Cardano, a release before its interval has ended, a release that skips an interval, and a
   release of a wrong amount, each refused by the release rules; on Midnight, a duplicate and an
   out-of-order release, each rejected, a gap, which stops later mirroring, a wrong amount, and a
-  transaction that fails classification (**Midnight observation**); and wrong-network releases;
+  transaction that fails classification (**Midnight observation**);
 - exhaustion of `curve_remaining`, overflow, and boundary rounding;
 - Cardano forks before stability;
 - wrong script, asset, datum, destination, metadata, or Reserve input;
@@ -863,8 +822,7 @@ Testing includes:
 - attempts to release more than one interval, or the whole Reserve, which Cardano must reject;
 - keeper censorship, outage, catch-up of many intervals, fee exhaustion, and competing
   permissionless submissions;
-- pause, resume, Cardano contract migration, the freeze transaction, and an upgrade, a pause and an
-  unpause attempted after it, each of which must fail;
+- pause, resume, and Cardano contract migration;
 - a pause or an unpause without the `auth` withdrawal, or without the `mitigation_auth` withdrawal
   once it is set, each of which must fail;
 - an `Init` whose NIGHT reference input holds another amount or one other token, and an `Init` run a
@@ -883,10 +841,10 @@ specification. Each names who decides and what it blocks.
 contract's parameters "may not be amended except via the applicable governance mechanics for the
 Midnight network" (section H.5), keeps "the base distribution rate is a system constant", and lists
 "monetary-policy parameters" among the elements outside the federated governance committee's current
-scope, for a future decentralized on-chain governance system (section G.3). This MIP therefore
-adopts option (b) of the earlier draft: the monetary parameters are constants, and no governance
-action changes them; only the emergency pause remains, and only until the freeze. Logic upgrades
-before the freeze fix defects only.
+scope, for a future decentralized on-chain governance system (section G.3). Under this MIP the
+monetary parameters are constants of the Reserve logic, and no transition of the logic changes
+them. The emergency pause remains. A governance upgrade can replace the logic (**Pause and
+upgrade**), and a change to the release schedule requires a superseding MIP (**Versioning**).
 
 ### 2. Which MiCA document is normative
 

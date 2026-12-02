@@ -295,13 +295,14 @@ equal that derivation. Every denominator, `expected_blocks_per_year`, and `B` MU
 `B + T` MUST be less than or equal to one.
 
 The distribution rate is derived from `pi`. A value of `pi` MUST be present before this MIP moves to
-`Proposed`. It may still change until the Reserve logic of the reserve MIP is frozen; a change pays
+`Proposed`. It may still change after that, which takes a superseding MIP, an upgrade of the
+reserve MIP's Reserve logic (reserve MIP, **Pause and upgrade**) and a new parameter version on
+Midnight; a change pays
 rewards at a different rate from then on and does not alter a calculated or settled Cardano epoch. `R_a` is the only input to
-the Cardano release, so after the Reserve logic is frozen it is permanent. The initial subsidy ratio
+the Cardano release. The initial subsidy ratio
 is 95/100. Under the current NIGHT MiCA white paper, monetary-policy parameters are outside the scope
-of today's governance authorities (Open Question 1), so `pi`, `R_a` and the subsidy ratio are not
-changed by any governance action under this MIP; a change requires a superseding MIP under the
-decentralized on-chain governance that the disclosure anticipates.
+of today's governance authorities (Open Question 1), so no governance action under this MIP changes
+`pi`, `R_a` or the subsidy ratio; a change requires a superseding MIP.
 
 Block time stays on Midnight. `gamma` is `ms_per_year / slot_duration_ms`, where `ms_per_year` is
 31,536,000,000, a year of 365 days, as in the reserve MIP, and `R` is derived from `R_a` and `gamma`. A change of slot duration MUST rescale `gamma` and `R` in the same runtime upgrade, so that
@@ -971,10 +972,10 @@ does not mirror them in blocks finalized on Midnight.
 
 The activation state is constructed as follows:
 
-1. At the audited activation block, read the Cardano Reserve balance, Midnight's `reserve_pool`
-   (`M.R`), Midnight's `block_reward_pool`, and the total of `unclaimed_block_rewards`, and publish
-   them with the audit.
-2. Activation requires the Cardano Reserve balance, `M.R` and the ratified `initial_reward_reserve`
+1. At the audited activation block, read the NIGHT in the NIGHT UTXO that the reserve MIP's `Init`
+   reads, Midnight's `reserve_pool` (`M.R`), Midnight's `block_reward_pool`, and the total of
+   `unclaimed_block_rewards`, and publish them with the audit.
+2. Activation requires that NIGHT amount, `M.R` and the ratified `initial_reward_reserve`
    to be equal. If they differ, activation is prohibited until a published reconciliation explains
    the difference and the initial values are ratified again with the corrected value.
 3. Check that `M.U <= C.L` holds, and set `D`, `L`, `S` and `P` to zero and `B_o` to
@@ -1152,12 +1153,12 @@ for the Midnight network" (section H.5), and keeps "the base distribution rate i
 constant". Its section G.3 says that in the current federated phase changes are made by the
 governance authorities, the Technical Authority (6 of 9) and the Council (4 of 6), and that a future
 decentralized on-chain governance system may cover "elements that are not currently within the
-federated committee's scope, such as monetary-policy parameters". This MIP therefore adopts option
-(b) of the earlier draft: the monetary parameters (base-rate inputs and subsidy ratio) stay fixed
-until decentralized on-chain governance exists (see **Tokenomics parameters**), keeping only the
-emergency pause, which ends when the Reserve logic is frozen (reserve MIP, **Pause,
-upgrade, and freeze**). With the release rate a constant of the frozen Reserve logic, it needs no
-change unless `pi` changes.
+federated committee's scope, such as monetary-policy parameters". Under this MIP no governance
+action changes the monetary parameters (base-rate inputs and subsidy ratio); a change requires a
+superseding MIP (see **Tokenomics parameters**). The emergency pause remains, and so does the
+governance upgrade of the Reserve logic, which is how such a change reaches the Cardano release
+(reserve MIP, **Pause and upgrade**). With the release rate a constant of the
+Reserve logic, it needs no change unless `pi` changes.
 
 ### 2. Delegator rewards and "the successful block producer"
 
@@ -1234,12 +1235,13 @@ maintainers. Blocks: `Proposed`.
 
 ### 8. The value of `pi`
 
-`pi` is the only input to the Cardano release rate, and once the reserve MIP's logic is
-frozen it is permanent. The tokenomics whitepaper says "The initial (annual) inflation rate on
+`pi` is the only input to the Cardano release rate, which is a constant of the reserve MIP's
+Reserve logic. The tokenomics whitepaper says "The initial (annual) inflation rate on
 Midnight is set at π." and gives no number. This MIP recommends `pi` = 3/100, which with the
 published `B` and `T` gives `R_a` = 21/250 (8.4% per year); the release interval and factor are
-derived from that `R_a`. A value MUST be present before this MIP moves to `Proposed`; it may change until the freeze, and a
-change alters payouts from then on.
+derived from that `R_a`. A value MUST be present before this MIP moves to `Proposed`; it may change after that, which takes a superseding MIP, an upgrade of the reserve MIP's Reserve logic
+and a new parameter version on Midnight, as **Tokenomics parameters** says; a change alters payouts
+from then on.
 Decides: Foundation and economics owner. Blocks: `Proposed`.
 
 ### 9. Whether a Cardano fault halts more than settlement
