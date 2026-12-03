@@ -52,7 +52,7 @@ A signature under one profile does not verify under another. `qvitrn-token-pretz
 
 Compact 0.36.1 on ledger 9 can verify Ed25519 and can hash with `keccak256`. It cannot verify ML-DSA-65. `persistentHash` is SHA-256, as the Compact 0.35.0 release notes state. This profile does not use it. The chain-enforced hash is `keccak256`.
 
-A one-shot Preview contract has checked one Ed25519 signature over a registry binding and stored a 32-byte commitment of an ML-DSA public key. It did not check that signature. This draft does not claim otherwise.
+A one-shot Preview contract once stored a commitment of an ML-DSA public key and checked only Ed25519. That is not this profile. This profile checks a Keccak-256 preimage and Ed25519. It does not check ML-DSA-65.
 
 This is not a registry. It does not specify the unshielded or shielded UTxO profiles. It is not mainnet. It moves no tNIGHT.
 
@@ -104,17 +104,25 @@ previous, recipient, data, op, wordOf(amount), nonce, nextKey
 
 `spend` asserts the public contract id equals `kernel.self().bytes` before it hashes the intent.
 
-hybrid-1's stored intent `ed0fc63a492ada8f21643531a8e921d735e2b4c1cd79ad8ff437a7fb0445e8d4` is `keccak256` of twelve concatenated 32-byte blocks, in this order: `pad(32, "qvitrn-hybrid-1")`, the chain word, the contract id, the asset word, the token id, the previous state, the recipient, the data word, `pad(32, "issue")`, `wordOf(25)`, the nonce word, and the next key. It is not a hash of the raw ASCII labels.
+Worked `keyOf` for hybrid-1 account `a` (secret all-zero for the vector; the live secret is not published):
+
+```text
+pad(32, "qvitrn-hybrid-key3") || kernel.self().bytes || account || secret
+```
+
+A second implementer rebuilds the intent the same way. hybrid-1's stored intent `ed0fc63a492ada8f21643531a8e921d735e2b4c1cd79ad8ff437a7fb0445e8d4` is `keccak256` of twelve concatenated 32-byte blocks, in this order: `pad(32, "qvitrn-hybrid-1")`, the chain word, the contract id, the asset word, the token id, the previous state, the recipient, the data word, `pad(32, "issue")`, `wordOf(25)`, the nonce word, and the next key. It is not a hash of the raw ASCII labels.
 
 ### Register and issue
 
 An account name is 32 bytes. The first `register` of that name wins. A second register fails `already registered`. Register opens `keyOf(kernel.self().bytes, account, secret)` and checks Ed25519 over the register message. Both must pass.
 
-The constructor argument `minter` is the only account that may `issue`, `nft-mint`, or `sft-mint`. It must register before it can do those. Any other registered account can receive, transfer what it holds, move an NFT or an SFT lot it owns, and `data-set` or `data-move` a record it owns. It cannot mint.
+The constructor takes the minter account name and the minter's Ed25519 public key. Only that name may `issue`, `nft-mint`, or `sft-mint`, and only if the Ed25519 key registered for it equals the key pinned in the constructor. A first-come registration of the minter name with any other key fails `minter key`. The minter must register before it can mint. Any other registered account can receive, transfer what it holds, move an NFT or an SFT lot it owns, and `data-set` or `data-move` a record it owns. It cannot mint.
 
 ### Maintenance authority
 
-Midnight sets a one-key maintenance authority at deploy. That key is classical Schnorr, and it can replace the spend verifier. The hash lock does not constrain it. A deploy of this profile must rotate that authority to a key whose secret is destroyed, before any `issue`. Until that rotation, the hash lock is only as strong as the maintenance key. The Preview addresses below did not do this rotation.
+Midnight sets a one-key classical Schnorr maintenance authority at deploy. That key can replace the spend verifier. The hash lock does not constrain it.
+
+This profile chooses destruction. Before any `issue`, a conforming deploy MUST rotate that authority to a key whose secret is destroyed. After that, no one can install a new verifier key. A future prover change (Nightstream or otherwise) therefore requires a new deployment and fresh registers. A locked authority that could still install keys is not this profile, because it leaves a classical key that can replace the spend rule. The Preview addresses below did not rotate the authority.
 
 ### What is post-quantum here
 
@@ -127,7 +135,7 @@ The Keccak-256 preimage is the post-quantum half. The Ed25519 point is public le
 | Profile | Address | What landed |
 |---|---|---|
 | hybrid-1 | `7ee02b4c8dc1cd5df5f29e54e876df88c5be576254bcd865ff49f66ad6c23320` | register at block 377172, one `issue` of 25 at block 377189. Commitment rotated. Secret not in state. The next preimage was not kept, so it cannot spend again. NFT, SFT, and data maps are empty. Its commitment does not bind the contract. |
-| hybrid-2 | `926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a` | deploy, two live registers, and every spend in [claim-audit.md](./mip-xxxx-post-quantum-hybrid-token/claim-audit.md), including `data-set`, `data-move`, and the second key's spends. Decoded after the last call: issuer 19 and SFT 4, user 6 and SFT 3, NFT `nft-1` with the issuer, data `payload-1` with the user. |
+| hybrid-2 | `926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a` | deploy, three registers (account a, account b at block 380671, and the user), and every spend in [claim-audit.md](./mip-xxxx-post-quantum-hybrid-token/claim-audit.md), including `data-set`, `data-move`, and the second key's spends. Decoded after the last call: issuer 19 and SFT 4, user 6 and SFT 3, NFT `nft-1` with the issuer, data `payload-1` with the user. |
 
 hybrid-2 account `a` reused hybrid-1's commitment `03d1cc84…` because `keyOf` hashed only the domain and the secret. That is the gap `qvitrn-hybrid-3` closes. It is still true of the live hybrid-2 address.
 
@@ -144,9 +152,23 @@ Existing native gadgets are already large. The same Ed25519 gadget, with a Kecca
 
 A word phrase of 12 or more words is not an owner and not an asset id. The Midnight account that submits a transaction stays classical. That account is not the token holder.
 
+## Security Considerations (canonical profile)
+
+The post-quantum check is the Keccak-256 preimage. Shor's algorithm does not invert it. The Ed25519 point is public, so that half is classical. A quantum attacker recovers the signing key from the point and still cannot open the commitment.
+
+The maintenance authority is classical Schnorr. This profile requires it to be rotated to a destroyed key before any `issue`. After that, a prover change requires a new deployment and fresh registers. An unrotated authority can replace the spend verifier and undercuts the hash lock.
+
+The minter name is first-come, but the constructor pins the minter's Ed25519 key. Registration of the minter name with any other key fails. Issue, NFT mint, and SFT mint also re-check that key.
+
+The Compact proof is still an elliptic-curve zk-SNARK. End-to-end soundness inherits that assumption until Midnight replaces the prover. The commitment formula does not change when that happens.
+
+## Testing (canonical profile)
+
+Recompute `wordOf(25)` and confirm `545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea`. Rebuild hybrid-1's intent `ed0fc63a…` from the twelve-block layout and hybrid-2's first issue from the thirteen-block layout. Confirm a commitment registered on one contract does not open another. Confirm an empty next key and a reused next key are refused. Confirm a non-minter account cannot issue, and that registering the minter name with a key other than the constructor pin fails.
+
 ## Withdrawn application draft
 
-The rest of this file is the earlier ML-DSA-65 application draft. It is not the chain-enforced profile. Do not merge it as the spend rule.
+The rest of this file is the earlier ML-DSA-65 application draft. It is not the chain-enforced profile. Do not merge it as the spend rule. The Path to Active, Security Considerations, and Testing sections that follow below describe that withdrawn draft. They are not the rules for `qvitrn-hybrid-3`.
 
 ## Specification
 

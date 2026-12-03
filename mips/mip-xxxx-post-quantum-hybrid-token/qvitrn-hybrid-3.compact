@@ -24,11 +24,13 @@ export ledger lots: Map<Bytes<32>, Uint<64>>;
 export ledger records: Map<Bytes<32>, Bytes<32>>;
 export ledger recordOwners: Map<Bytes<32>, Bytes<32>>;
 export ledger minter: Bytes<32>;
+export ledger minterPk: Curve25519Point;
 
-constructor(minterAccount: Bytes<32>) {
+constructor(minterAccount: Bytes<32>, minterKey: Curve25519Point) {
   const named = disclose(minterAccount);
   assert(named != pad(32, ""), "empty minter");
   minter = named;
+  minterPk = disclose(minterKey);
 }
 
 export pure circuit keyOf(contractId: Bytes<32>, account: Bytes<32>, secret: Bytes<32>): Bytes<32> {
@@ -87,6 +89,9 @@ export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>, sig: Ed25519Si
   assert(keyPublic != pad(32, ""), "empty key");
   assert(keyOf(here, accountPublic, pqSecret()) == keyPublic, "pq rejected");
   assert(ed25519Verify<32>(registerMessage(here, accountPublic, keyPublic), sig, pk), "Ed25519 rejected");
+  if (accountPublic == minter) {
+    assert(pk == minterPk, "minter key");
+  }
   keyHash.insert(accountPublic, keyPublic);
   edPk.insert(accountPublic, disclose(pk));
   nonceOf.insert(accountPublic, disclose(pad(32, "nonce-0")));
@@ -158,6 +163,7 @@ export circuit spend(
   );
   if (opPublic == issue) {
     assert(accountPublic == minter, "not minter");
+    assert(edPk.lookup(accountPublic) == minterPk, "minter key");
     assert(amountPublic > 0, "amount");
     const held = balances.member(accountPublic) ? balances.lookup(accountPublic) : 0;
     balances.insert(accountPublic, disclose((held + amountPublic) as Uint<64>));
@@ -175,6 +181,7 @@ export circuit spend(
   }
   if (opPublic == nftMint) {
     assert(accountPublic == minter, "not minter");
+    assert(edPk.lookup(accountPublic) == minterPk, "minter key");
     assert(tokenPublic != pad(32, ""), "token");
     assert(!nfts.member(tokenPublic), "minted");
     nfts.insert(tokenPublic, accountPublic);
@@ -190,6 +197,7 @@ export circuit spend(
   }
   if (opPublic == sftMint) {
     assert(accountPublic == minter, "not minter");
+    assert(edPk.lookup(accountPublic) == minterPk, "minter key");
     assert(tokenPublic != pad(32, ""), "token");
     assert(amountPublic > 0, "amount");
     const id = lotOf(accountPublic, tokenPublic);
