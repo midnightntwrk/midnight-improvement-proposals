@@ -142,10 +142,11 @@ The Keccak-256 preimage is the post-quantum half. The Ed25519 point is public le
 
 ### What Preview has already indexed
 
-`qvitrn-hybrid-3` is not the deployed bytecode. These addresses are the earlier profiles.
+`qvitrn-hybrid-3` is the deployed bytecode. hybrid-1 and hybrid-2 are earlier profiles that do not bind the contract or pin the minter key.
 
 | Profile | Address | What landed |
 |---|---|---|
+| hybrid-3 | `19c218c88a833da92abcb62987ec75cd2bef7773908806855a68846aa2bf209b` | deploy, register `004a7cff34c8ce1c0a57f75b4d5b6f6b00b46d3ad607e670e1d84ca7c09f62583e`, issue 25 `00e148f31e9088073241b7b5c43648af403f3f6fee8dd54f057688930951ad19c9`. keyHash `61c760fe3cb18108001d39459e084f376362856c6cdd07410ecda3a8ba58ac0f`. Job [47211050829](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47211050829). |
 | hybrid-1 | `7ee02b4c8dc1cd5df5f29e54e876df88c5be576254bcd865ff49f66ad6c23320` | register at block 377172, one `issue` of 25 at block 377189. Commitment rotated. Secret not in state. The next preimage was not kept, so it cannot spend again. NFT, SFT, and data maps are empty. Its commitment does not bind the contract. |
 | hybrid-2 | `926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a` | deploy, three registers (account a, account b at block 380671, and the user), and every spend in [claim-audit.md](./mip-xxxx-post-quantum-hybrid-token/claim-audit.md), including `data-set`, `data-move`, and the second key's spends. Decoded after the last call: issuer 19 and SFT 4, user 6 and SFT 3, NFT `nft-1` with the issuer, data `payload-1` with the user. |
 
