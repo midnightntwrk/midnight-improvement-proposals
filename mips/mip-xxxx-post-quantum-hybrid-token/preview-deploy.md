@@ -1,6 +1,6 @@
 # Preview deploy of the mandatory-rotation circuit
 
-This is the Keccak-256 preimage plus Ed25519 circuit with mandatory next-key rotation. It is not ML-DSA-65. It is not Pretzel. It is not a chain-enforced spend.
+This is the Keccak-256 preimage plus Ed25519 circuit with mandatory next-key rotation. It is not ML-DSA-65. It is not Pretzel. Preview has indexed a `register` and a `spend` of this bytecode.
 
 ## Rule
 
@@ -35,12 +35,24 @@ The 10,588-byte proof is the previous circuit. It still allowed an empty next ke
 |---|---|
 | Network | Midnight Preview |
 | Address | `7ee02b4c8dc1cd5df5f29e54e876df88c5be576254bcd865ff49f66ad6c23320` |
-| Deploy transaction | `004230590333afd62907fda28a8e0890f0cc3a81e0e77ead9bebf81696c7f42654` |
-| Indexed | yes |
-| Register | not accepted |
-| Spend | not submitted |
-| Why register failed | proof server killed at about 3.86 GiB RSS on a 4 GiB machine with no swap |
+| Indexer | `https://indexer.preview.midnight.network/api/v4/graphql` |
+| Deploy identifier | `004230590333afd62907fda28a8e0890f0cc3a81e0e77ead9bebf81696c7f42654` |
+| Deploy indexer hash | `49b39441f3e0ea91156a591d76d2101ca3ef93f99ba073bf63d67791b7cdd837` |
+| Deploy block | 367858 at 2026-12-02T16:02:00Z, `ContractDeploy` |
+| Register identifier | `00af7ea7e39f2ca79d677fbedec90c65353df8941cb62fe94c368b57f651ae089d` |
+| Register indexer hash | `b9dd2db33705fed1c01de01c668026ddc858a254ea4cf356815fe35e51e0b22b` |
+| Register block | 377172 at 2026-12-03T07:33:36Z, `ContractCall` entry point `register` |
+| Spend identifier | `000497a685d74f61e04aa40e0ae7753ca0041c633804b004dd48c57032360089a5` |
+| Spend indexer hash | `9ae08a74affa2d94ab2283a06ff27cea96ee83d005999d0174027e92b1d50abb` |
+| Spend block | 377189 at 2026-12-03T07:35:18Z, `ContractCall` entry point `spend` |
+| Latest indexed action | `spend` on this address |
+| Prover | private GitHub-hosted runner, MemTotal 8,121,080 kB plus existing swap 3,145,724 kB |
+| Client log | dust `49978270597690201253`, amount 25, operation `issue` |
 
-The deploy proves the constructor. It does not prove the hybrid checks. Dust on the funding wallet read `49973803606910201253` before the register attempt.
+The wallet identifiers are 33 bytes. The indexer transaction hash is 32 bytes. Both are listed. The lookup was `transactions(offset: { identifier })`.
+
+An earlier register attempt was killed at about 3.86 GiB RSS on a 4 GiB machine. That attempt was not this indexed `register`.
+
+The indexed `register` and `spend` mean a Preview node accepted those two entry points of this bytecode. Midnight still checks the Compact proof with an elliptic-curve zk-SNARK, so end-to-end soundness stays bounded by that assumption. This evidence is one fungible `issue`. It is not an NFT, SFT, or data transition, and it is not mainnet.
 
 The earlier address `25fef0599242b650adff4d56f52c02c71a23aad7b3e1128f1d4deba5f01966bc` is the optional-rotation circuit. It is not this bytecode.
