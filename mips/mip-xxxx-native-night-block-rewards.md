@@ -675,6 +675,11 @@ and execution limits. It then applies two ledger operations to a temporary state
 2. The treasury portion is moved through the ledger's existing treasury path,
    `PayBlockRewardsToTreasury`.
 
+Step 1 is where a reward crosses from the runtime into the Midnight ledger. Before it, an
+entitlement exists only in the runtime's reward accounting and cannot be spent. After it, the
+entitlement is an `unclaimed_block_rewards` balance that the payee can withdraw with a
+`ClaimRewardsTransaction` (**Withdrawal into spendable NIGHT**).
+
 The new ledger state root, `S`, escrow balances, settlement cursor, and used chunk identifier are
 committed together only if both steps succeed. Any failure commits none of them. Retrying the same
 valid chunk after a transient failure is safe; retrying a committed chunk is rejected. The
