@@ -69,6 +69,12 @@ In priority order.
 5. **Close the remaining baseline gaps:** verified-counterparty transfer, updatable rules without holder migration, and lost-key recovery.
 6. **Reduce per-issuer compliance audit surface** by providing these controls at a shared level, so no issuer needs bespoke per-asset cryptographic engineering.
 
+7.The solution must also support:
+* Rule persistence: when a controlled UTXO is spent, every output carries the same spend condition as the input. Any transaction that drops, weakens or swaps the condition is rejected.
+* The spend logic can validate a spend by checking the other UTXOs in the same transaction, like an observe script. This works for shielded and unshielded UTXOs and does not reveal asset type, holders or amounts.
+
+
+
 ## Expected Outcomes
 
 1. Regulated asset classes, including stablecoins and tokenized funds, become launchable on Midnight with permissionless secondary circulation.
