@@ -276,10 +276,10 @@ ReserveRewardState {
 
 The Reserve is the state UTXO and the NIGHT UTXOs at the forever address. The *state UTXO* holds ADA
 and the forever NFT, with `ReserveRewardState` as its inline datum. A *NIGHT UTXO* holds ADA and
-NIGHT. Neither holds any other token. The Reserve logic runs once for a transaction, in its
-withdrawal, and the redeemer names the transition: `ReserveAction = Init | Release | Pause |
-Unpause`. The Reserve logic's stake credential accepts its registration and no other certificate, so
-no unregistration can block that withdrawal.
+NIGHT. Neither holds any other token or carries a reference script. The Reserve logic runs once for
+a transaction, in its withdrawal, and the redeemer names the transition:
+`ReserveAction = Init | Release | Pause | Unpause`. The Reserve logic's stake credential accepts its
+registration and no other certificate, so no unregistration can block that withdrawal.
 
 No transition of the Reserve logic changes a constant. The release rate changes only by replacing
 the logic through the two-stage upgrade (**Pause and upgrade**).
@@ -818,6 +818,8 @@ Testing includes:
   destination or at the forever address;
 - one other token in the NIGHT input, the NIGHT output, the state output or the destination output
   of a release;
+- a reference script on the state output of an `Init`, a release, a pause or an unpause, or on the
+  NIGHT output or the destination output of a release;
 - validity intervals that are too wide or start before the interval ends, which Cardano must reject;
 - attempts to release more than one interval, or the whole Reserve, which Cardano must reject;
 - keeper censorship, outage, catch-up of many intervals, fee exhaustion, and competing
