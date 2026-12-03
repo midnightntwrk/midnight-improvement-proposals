@@ -406,9 +406,7 @@ moves nothing. The bridge MUST mirror a release only if all of the following hol
 For the first release, the previously observed `curve_remaining_star` is `initial_reward_reserve`,
 and the interval starts at `anchor_posix_ms`. No other transaction is mirrored. A release whose
 interval starts earlier than condition 3 requires is a duplicate or out of order, and is rejected
-with no effect. A release whose interval starts later shows a gap, and a gap stops later mirroring
-until the missing release is supplied. The bridge does not check the time of a release: release rule
-3 does, on Cardano.
+with no effect. The bridge does not check the time of a release: release rule 3 does, on Cardano.
 
 For every mirrored release the bridge stores in chain state, in the same block as its
 `DistributeReserve`:
@@ -763,8 +761,8 @@ clock drift ahead of Cardano's would delay claims, not unlock unbacked NIGHT.
 
 **Replay and omission.** On Cardano, release rules 3 and 6 make every valid release the release of
 the next interval, so none is repeated, skipped or taken out of order. On Midnight, the bridge
-mirrors a release only under the conditions of **Midnight observation**, which cover a duplicate,
-an out-of-order release and a gap.
+mirrors a release only under the conditions of **Midnight observation**, which cover a duplicate and
+an out-of-order release.
 
 **Forks and stability.** The bridge acts on a release only once it is stable on Cardano
 (**Midnight observation**). Exceptional rollback after mirroring is handled by the rewards MIP's
@@ -812,8 +810,8 @@ Testing includes:
 - differential release reconstruction by an implementation outside the runtime;
 - on Cardano, a release before its interval has ended, a release that skips an interval, and a
   release of a wrong amount, each refused by the release rules; on Midnight, a duplicate and an
-  out-of-order release, each rejected, a gap, which stops later mirroring, a wrong amount, and a
-  transaction that fails classification (**Midnight observation**);
+  out-of-order release, each rejected, a wrong amount, and a transaction that fails classification
+  (**Midnight observation**);
 - exhaustion of `curve_remaining`, overflow, and boundary rounding;
 - Cardano forks before stability;
 - wrong script, asset, datum, destination, metadata, or Reserve input;
