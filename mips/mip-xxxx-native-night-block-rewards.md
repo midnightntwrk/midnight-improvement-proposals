@@ -295,14 +295,12 @@ equal that derivation. Every denominator, `expected_blocks_per_year`, and `B` MU
 `B + T` MUST be less than or equal to one.
 
 The distribution rate is derived from `pi`. A value of `pi` MUST be present before this MIP moves to
-`Proposed`. It may still change after that, which takes a superseding MIP, an upgrade of the
-reserve MIP's Reserve logic (reserve MIP, **Pause and upgrade**) and a new parameter version on
-Midnight; a change pays
-rewards at a different rate from then on and does not alter a calculated or settled Cardano epoch. `R_a` is the only input to
-the Cardano release. The initial subsidy ratio
-is 95/100. Under the current NIGHT MiCA white paper, monetary-policy parameters are outside the scope
-of today's governance authorities (Open Question 1), so no governance action under this MIP changes
-`pi`, `R_a` or the subsidy ratio; a change requires a superseding MIP.
+`Proposed`. It may still change after that, which takes an upgrade of the reserve MIP's Reserve
+logic and a new parameter version on Midnight; a change pays rewards at a different rate from then
+on and does not alter a calculated or settled Cardano epoch. `R_a` is the only input to the Cardano
+release. The initial subsidy ratio is 95/100. Under the current NIGHT MiCA white paper,
+monetary-policy parameters are outside the scope of today's governance authorities (Open Question
+1), so no governance action under this MIP changes `pi`, `R_a` or the subsidy ratio.
 
 Block time stays on Midnight. `gamma` is `ms_per_year / slot_duration_ms`, where `ms_per_year` is
 31,536,000,000, a year of 365 days, as in the reserve MIP, and `R` is derived from `R_a` and `gamma`. A change of slot duration MUST rescale `gamma` and `R` in the same runtime upgrade, so that
@@ -1159,10 +1157,9 @@ constant". Its section G.3 says that in the current federated phase changes are 
 governance authorities, the Technical Authority (6 of 9) and the Council (4 of 6), and that a future
 decentralized on-chain governance system may cover "elements that are not currently within the
 federated committee's scope, such as monetary-policy parameters". Under this MIP no governance
-action changes the monetary parameters (base-rate inputs and subsidy ratio); a change requires a
-superseding MIP (see **Tokenomics parameters**). The emergency pause remains, and so does the
-governance upgrade of the Reserve logic, which is how such a change reaches the Cardano release
-(reserve MIP, **Pause and upgrade**). With the release rate a constant of the
+action changes the monetary parameters (base-rate inputs and subsidy ratio) (see **Tokenomics
+parameters**). The emergency pause remains, and so does the governance upgrade of the Reserve logic,
+which is how such a change reaches the Cardano release. With the release rate a constant of the
 Reserve logic, it needs no change unless `pi` changes.
 
 ### 2. Delegator rewards and "the successful block producer"
@@ -1244,7 +1241,7 @@ maintainers. Blocks: `Proposed`.
 Reserve logic. The tokenomics whitepaper says "The initial (annual) inflation rate on
 Midnight is set at π." and gives no number. This MIP recommends `pi` = 3/100, which with the
 published `B` and `T` gives `R_a` = 21/250 (8.4% per year); the release interval and factor are
-derived from that `R_a`. A value MUST be present before this MIP moves to `Proposed`; it may change after that, which takes a superseding MIP, an upgrade of the reserve MIP's Reserve logic
+derived from that `R_a`. A value MUST be present before this MIP moves to `Proposed`; it may change after that, which takes an upgrade of the reserve MIP's Reserve logic
 and a new parameter version on Midnight, as **Tokenomics parameters** says; a change alters payouts
 from then on.
 Decides: Foundation and economics owner. Blocks: `Proposed`.
