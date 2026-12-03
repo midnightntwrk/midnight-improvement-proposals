@@ -43,7 +43,7 @@ NIGHT from the Cardano Reserve state (`C.R`) into the protocol-locked state (`C.
 timer: once each release interval of POSIX time has ended, it releases a fixed fraction of what
 remains, the published reward curve's maximum draw for that interval. The release factor and the
 release interval are constants of the Reserve logic: no transition of the logic changes the release
-schedule, and only a governance upgrade that replaces the logic can.
+schedule.
 
 Midnight mirrors each stable release through its existing bridge, which moves the same amount from
 its Reserve into its block-reward pool, and records it as a `ReserveReleaseObservationV1`. That
@@ -281,9 +281,8 @@ a transaction, in its withdrawal, and the redeemer names the transition:
 `ReserveAction = Init | Release | Pause | Unpause`. The Reserve logic's stake credential accepts its
 registration and no other certificate, so no unregistration can block that withdrawal.
 
-No transition of the Reserve logic changes a constant. The release rate changes only by replacing
-the logic through the two-stage upgrade (**Pause and upgrade**).
-`max_validity_window_ms` bounds the width of a release transaction's validity interval.
+No transition of the Reserve logic changes a constant. `max_validity_window_ms` bounds the width of
+a release transaction's validity interval.
 
 Anyone MAY submit a release. The Reserve logic accepts it only if:
 
@@ -434,7 +433,7 @@ This record is the whole interface to the rewards MIP. Its sequence gives the re
 available to settle; how settlement consumes it, and what Midnight does if a release is later rolled
 back, is specified there.
 
-### Pause and upgrade
+### Pause
 
 The emergency pause may prevent new Reserve releases but cannot spend, redirect, confiscate, or
 rewrite the Reserve and cannot invalidate already accepted releases. While paused, intervals keep
@@ -446,22 +445,14 @@ A Pause and an Unpause need the withdrawal of the `auth` script that the main st
 upgrade names and, once `mitigation_auth` is set there, the withdrawal of that script too. Each
 changes only `paused`, and the state output is the transaction's first output.
 
-The two-stage Cardano governance procedure of MIP-0024's Reserve upgrade model remains applicable.
-A governance upgrade replaces the Reserve logic, and on the main track it is the only way the
-release schedule, the destination or any other constant of the logic changes. A change to the
-release schedule also requires a superseding MIP (**Versioning**). Before any such upgrade,
-implementations MUST publish the new script hashes, state migration, audit evidence, and rollback
-plan.
-
 ### Handover of release timing to Midnight
 
 This proposal does not enact or schedule a handover; it limits what a later one can be. The Reserve
 logic has no transition that changes the release schedule, transfers Reserve control to Midnight,
-releases faster than the schedule, or releases the remaining Reserve in bulk; only a governance
-upgrade of the logic can change the schedule. *Handover* means that Midnight stops waiting to
-observe each release and computes the same schedule itself. A handover changes nothing on Cardano:
-the Reserve keeps releasing on its timer, permanently, and no NIGHT moves and no Cardano contract
-changes.
+releases faster than the schedule, or releases the remaining Reserve in bulk. *Handover* means that
+Midnight stops waiting to observe each release and computes the same schedule itself. A handover
+changes nothing on Cardano: the Reserve keeps releasing on its timer, permanently, and no NIGHT
+moves and no Cardano contract changes.
 
 Let `Q(t)` be the cumulative release the schedule allows by POSIX time `t`. Both chains can
 evaluate it, because the schedule is defined in POSIX time. After a handover, each chain is bounded
@@ -537,8 +528,7 @@ nodes MUST be able to reconstruct every release and observation from finalized p
 The observation record carries version 1, denoted by the `V1` suffix of the type name and encoded as
 a leading version tag, as in the rewards MIP, and unknown versions are rejected. The
 constants and the datum of the Reserve contract carry no version, because the logic that reads them
-changes only through the two-stage upgrade. A change to the schedule's meaning, release calculation,
-destination classification, observation record, or denomination requires a superseding MIP.
+changes only through the two-stage upgrade.
 
 ## Rationale
 
@@ -745,7 +735,7 @@ compromise of Midnight consensus or its committee cannot release Reserve NIGHT o
 
 **Governance keys.** No transition changes the release rate. Holders of enough Technical Authority
 and Council keys can install different Reserve logic through the two-stage upgrade, and can pause
-and unpause releases (**Pause and upgrade**).
+and unpause releases (**Pause**).
 
 **Compromised keeper.** A submitter can delay or censor its own submissions but cannot change a
 release amount, interval, or destination. Other keepers and permissionless submission provide a
@@ -844,8 +834,7 @@ Midnight network" (section H.5), keeps "the base distribution rate is a system c
 "monetary-policy parameters" among the elements outside the federated governance committee's current
 scope, for a future decentralized on-chain governance system (section G.3). Under this MIP the
 monetary parameters are constants of the Reserve logic, and no transition of the logic changes
-them. The emergency pause remains. A governance upgrade can replace the logic (**Pause and
-upgrade**), and a change to the release schedule requires a superseding MIP (**Versioning**).
+them. The emergency pause remains.
 
 ### 2. Which MiCA document is normative
 
