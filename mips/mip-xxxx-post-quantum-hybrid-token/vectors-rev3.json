@@ -1,0 +1,36 @@
+{
+  "profile": "qvitrn-rev-3",
+  "hash": "persistentHash (SHA-256)",
+  "status": "circuit written, not yet compiled or deployed",
+  "encoding": {
+    "Bytes<32>": "32 raw bytes",
+    "Uint<64>": "8 bytes little-endian",
+    "Vector": "concatenation, no length prefix"
+  },
+  "domains": [
+    "qvitrn-rev-key3",
+    "qvitrn-rev-reg3",
+    "qvitrn-rev-3"
+  ],
+  "rules": [
+    "keyOf binds contract and account",
+    "every spend requires a fresh next commitment",
+    "empty or reused next key is refused",
+    "constructor pins the minter Ed25519 key",
+    "no approve or draw"
+  ],
+  "worked_example": {
+    "note": "Dummy inputs. Live secrets are not published.",
+    "contract": "3333333333333333333333333333333333333333333333333333333333333333",
+    "account": "6163636f756e742d610000000000000000000000000000000000000000000000",
+    "secret": "0909090909090909090909090909090909090909090909090909090909090909",
+    "keyOf": "078e30163a77a65ca89683a7394723987636ec93cc2021a4768d9f8a988e825e"
+  },
+  "evidence_needed": [
+    "compile on Compact 0.36.1",
+    "Preview deploy",
+    "register",
+    "one spend",
+    "record address and hashes"
+  ]
+}
