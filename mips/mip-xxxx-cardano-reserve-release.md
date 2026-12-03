@@ -715,8 +715,7 @@ and no other token. Before the reward Reserve logic is installed, the merge of t
 logic gathers the Reserve's NIGHT into that one UTXO. `Init` runs once for each track of the
 two-stage upgrade, main and staging: the Reserve logic's own policy mints the two init tokens,
 `main` and `staging`, in one transaction that spends a one-shot seed UTXO, and `Init` burns the
-token of its track. Only governance can initialize the reward Reserve: the Reserve logic MUST
-reject an `Init` that governance has not authorized.
+token of its track. So only the holder of a track's init token can run the `Init` of that track.
 
 The bridge's handling of Reserve transfers keeps its positive classification by Reserve-validator
 input. Classification based on absent metadata is not reused.
