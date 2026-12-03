@@ -38,3 +38,16 @@ The asset branches exist in the source. They were not executed. An empty map is 
 ## What would make the asset claim true
 
 Profile `qvitrn-hybrid-2` gives each account its own Keccak commitment and its own Ed25519 point. The spender can debit only that account. `issue`, `transfer`, `nft-mint`, `nft-move`, `sft-mint`, `sft-move`, `data-set`, and `data-move` are separate intents. The next commitment must be opened by a second witness in the same transition. A local Compact execution of that profile passed 17 of 17, including bad preimage, reused key, overdraw, second mint, and a move by the wrong account. That local run is not a Preview transaction. It is not this address.
+
+## Hybrid-2 on Preview
+
+Profile `qvitrn-hybrid-2` is deployed. Account A is registered. The second register was rejected by the node as `Custom error: 138` (`BalanceCheckOverspend`): the wallet balanced it against DUST the first register had already spent. That is a wallet sequencing issue, not a circuit failure. A resume that resyncs DUST between calls is running.
+
+| Call | Wallet identifier | Indexer hash | Block |
+|---|---|---|---|
+| deploy | `00bab8c3480cc04fcc9c7386b0afbb8fde7c2a673c33d218ab9cf5b8bae9bc4453` | `235bda7c28b97449011ccae57af47869809b53f1d31660e9e3748eba0e8365a1` | 378227 |
+| register account A | `0024d9f5376aeb99dbbea7032e5f1a8ed3ee5d8a8487705a0ce3f9531ef8198892` | `3889ec10a88fce246d8ef0ad61eb9e06a1f7c4c59ea80b71c8471a02fdb9ff57` | 378251 |
+
+Address: `926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a`.
+
+The authorization inside the circuit is a Keccak-256 preimage of the account's commitment plus an Ed25519 signature over the same intent. Midnight verifies that Compact proof with its current elliptic-curve zk-SNARK. When Midnight switches that prover to a post-quantum system, this contract does not need a rewrite: the ownership check is already a hash lock.
