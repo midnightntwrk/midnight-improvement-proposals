@@ -1,6 +1,6 @@
 ---
 MIP: xxxx
-Title: Post-quantum Hybrid Asset Standard
+Title: Chain-enforced Keccak-256 and Ed25519 asset standard
 Authors:
   - Bikram Biswas (BikramBiswas786)
 Status: Draft
@@ -31,9 +31,14 @@ License: Apache-2.0
 
 ## Abstract
 
-This draft specifies a hybrid asset family. The reference profile is the fungible standard `qvitrn-token-1`, and that profile is unchanged.
+This draft's chain-enforced profile is `qvitrn-hybrid-3`. A fungible balance, an NFT owner, a semi-fungible quantity, or a data commitment changes only when one Compact transition accepts both of these over the same intent:
 
-A balance, a unique token, a semi-fungible quantity, or a data commitment changes only when two signatures verify the same intent: ML-DSA-65 (FIPS 204) and Ed25519 (RFC 8032, pure). Either signature alone is refused. The reason is `hybrid_signature`. The state does not change.
+1. a Keccak-256 preimage of that account's key commitment
+2. an Ed25519 signature of that account
+
+Either check alone is refused. The secret is a witness and is not written. The commitment rotates on every spend.
+
+ML-DSA-65 and Pretzel do not fit Compact 0.36.1. They are not this profile. The sections below the canonical profile that still name them are the withdrawn application draft. They are not what Preview enforces.
 
 `qvitrn-token-1` uses the 14-byte context `qvitrn-token-1`. A treasury desk spends when `threshold` distinct officers each produce that pair. A bearer spends with one hybrid key. A draw spends an allowance and the spender's nonce.
 
@@ -45,13 +50,89 @@ The same rule, under a different profile id, context, and key-id domain, covers:
 
 A signature under one profile does not verify under another. `qvitrn-token-pretzel-1` has a Compact contract that checks Ed25519 and stores a commitment of the Pretzel public key. That contract does not verify Pretzel-(4,4). `qvitrn-token-proof-1` is reserved and not implemented. Pretzel is not claimed equal to ML-DSA-65.
 
-Compact 0.36.1 on ledger 9 can verify Ed25519. It cannot verify ML-DSA-65. Every profile above is application-enforced. The on-chain check that Compact can run today is Ed25519 plus a preimage opening of a root secret under `persistentHash`. That opening is not FIPS 204.
+Compact 0.36.1 on ledger 9 can verify Ed25519 and can hash with `keccak256`. It cannot verify ML-DSA-65. `persistentHash` is SHA-256, as the Compact 0.35.0 release notes state. This profile does not use it. The chain-enforced hash is `keccak256`.
 
 A one-shot Preview contract has checked one Ed25519 signature over a registry binding and stored a 32-byte commitment of an ML-DSA public key. It did not check that signature. This draft does not claim otherwise.
 
 This is not a registry. It does not specify the unshielded or shielded UTxO profiles. It is not mainnet. It moves no tNIGHT.
 
 The file name uses `xxxx` because an editor assigns the number.
+
+## Canonical profile `qvitrn-hybrid-3`
+
+Source: [qvitrn-hybrid-3.compact](./mip-xxxx-post-quantum-hybrid-token/qvitrn-hybrid-3.compact). Compact 0.36.1, language 0.28.0. It compiles with `--skip-zk`. Proving keys are not in this pull request.
+
+### Encoding
+
+`keccak256<T>` hashes the Compact field encoding of `T`. There is no extra length prefix.
+
+| Type | Encoding |
+|---|---|
+| `Bytes<32>` | 32 raw bytes |
+| `pad(32, s)` | UTF-8 of `s`, left-aligned, zero-filled to 32 bytes |
+| `Uint<64>` | 8 bytes, little-endian |
+| `Vector<N, Bytes<32>>` | the N blocks concatenated, 32N bytes |
+| `wordOf(n)` | `keccak256` of the 8-byte encoding of `n` |
+
+`wordOf(25)` is `545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea`. That is Keccak-256 of the eight bytes `19 00 00 00 00 00 00 00`.
+
+### Domain strings
+
+`qvitrn-hybrid-key3`, `qvitrn-hybrid-reg3`, `qvitrn-hybrid-3`, `nonce-0`, `state-0`, `issue`, `transfer`, `nft-mint`, `nft-move`, `sft-mint`, `sft-move`, `data-set`, `data-move`.
+
+### Commitment
+
+```text
+keyOf(contract, account, secret) =
+  keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-hybrid-key3"), contract, account, secret])
+```
+
+`contract` is `kernel.self().bytes`, not a caller-supplied id. A commitment registered on another contract, including hybrid-1's `03d1cc84…`, does not open here even if the secret is the same. The same secret under two account names is two commitments.
+
+Register message:
+
+```text
+keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-hybrid-reg3"), kernel.self().bytes, account, keyHash])
+```
+
+Intent, thirteen 32-byte blocks:
+
+```text
+pad(32, "qvitrn-hybrid-3"), chain, kernel.self().bytes, account, asset, tokenId,
+previous, recipient, data, op, wordOf(amount), nonce, nextKey
+```
+
+`spend` asserts the public contract id equals `kernel.self().bytes` before it hashes the intent.
+
+hybrid-1's stored intent `ed0fc63a492ada8f21643531a8e921d735e2b4c1cd79ad8ff437a7fb0445e8d4` is `keccak256` of twelve concatenated 32-byte blocks, in this order: `pad(32, "qvitrn-hybrid-1")`, the chain word, the contract id, the asset word, the token id, the previous state, the recipient, the data word, `pad(32, "issue")`, `wordOf(25)`, the nonce word, and the next key. It is not a hash of the raw ASCII labels.
+
+### Register and issue
+
+An account name is 32 bytes. The first `register` of that name wins. A second register fails `already registered`. Register opens `keyOf(kernel.self().bytes, account, secret)` and checks Ed25519 over the register message. Both must pass.
+
+The constructor argument `minter` is the only account that may `issue`, `nft-mint`, or `sft-mint`. It must register before it can do those. Any other registered account can receive, transfer what it holds, move an NFT or an SFT lot it owns, and `data-set` or `data-move` a record it owns. It cannot mint.
+
+### Maintenance authority
+
+Midnight sets a one-key maintenance authority at deploy. That key is classical Schnorr, and it can replace the spend verifier. The hash lock does not constrain it. A deploy of this profile must rotate that authority to a key whose secret is destroyed, before any `issue`. Until that rotation, the hash lock is only as strong as the maintenance key. The Preview addresses below did not do this rotation.
+
+### What is post-quantum here
+
+The Keccak-256 preimage is the post-quantum half. The Ed25519 point is public ledger state. A quantum attacker recovers that signing key from the point, so the signature adds nothing against that attacker. It still stops a classical attacker who has not broken Ed25519 and does not have the preimage. "No rewrite" applies only to the hash check when Midnight replaces its elliptic-curve zk-SNARK. It does not make the stored Ed25519 point post-quantum, and it does not apply to a change of this commitment formula.
+
+### What Preview has already indexed
+
+`qvitrn-hybrid-3` is not the deployed bytecode. These addresses are the earlier profiles.
+
+| Profile | Address | What landed |
+|---|---|---|
+| hybrid-1 | `7ee02b4c8dc1cd5df5f29e54e876df88c5be576254bcd865ff49f66ad6c23320` | register at block 377172, one `issue` of 25 at block 377189. Commitment rotated. Secret not in state. The next preimage was not kept, so it cannot spend again. NFT, SFT, and data maps are empty. Its commitment does not bind the contract. |
+| hybrid-2 | `926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a` | deploy, two live registers, and every spend in [claim-audit.md](./mip-xxxx-post-quantum-hybrid-token/claim-audit.md), including `data-set`, `data-move`, and the second key's spends. Decoded after the last call: issuer 19 and SFT 4, user 6 and SFT 3, NFT `nft-1` with the issuer, data `payload-1` with the user. |
+
+hybrid-2 account `a` reused hybrid-1's commitment `03d1cc84…` because `keyOf` hashed only the domain and the secret. That is the gap `qvitrn-hybrid-3` closes. It is still true of the live hybrid-2 address.
+
+These are contract numbers. The fee was DUST. No tNIGHT moved. Midnight still checks the Compact proof with an elliptic-curve zk-SNARK.
+
 
 ## Motivation
 
@@ -62,6 +143,10 @@ I measured the Compact limit. An 8-bit constrained XOR compiles with `proof: tru
 Existing native gadgets are already large. The same Ed25519 gadget, with a Keccak-256 preimage opening in one `spend` transition, compiles to k=17 and a 276,844,244-byte prover key. Proof server 9.0.2 on a 4,121,083,904-byte machine with no swap produced a `midnight:proof-versioned` proof: 10,588 bytes in 107.546 seconds. Peak prover RSS was 3,828,314,112 bytes. The client streamed the payload and stayed at 5,824,512 bytes RSS. An earlier run that kept the payload in the client was killed. SHA-256 of the proof is `d3e55109ab00bcf242d2032f0d0dc26527aca340a49c40e264095d96c6485074`. Available memory fell to 32,768 KB while that prove ran. That proof uses the local dummy contract address. It was not submitted, so it is not a Preview state change. Native `secp256k1EcdsaVerify` circuits are reported at 90–570 MB. A native builtin is the path to an on-chain ML-DSA check. It is not shipped.
 
 A word phrase of 12 or more words is not an owner and not an asset id. The Midnight account that submits a transaction stays classical. That account is not the token holder.
+
+## Withdrawn application draft
+
+The rest of this file is the earlier ML-DSA-65 application draft. It is not the chain-enforced profile. Do not merge it as the spend rule.
 
 ## Specification
 
@@ -205,7 +290,7 @@ The Preview profile is one circuit, `register`.
 - It stores `nameCommit`, `tickerCommit`, `decimalsPad`, `pqCommit`, and `binding`, each 32 bytes, and sets `checked`.
 - `pqCommit` is SHA-256 of the ML-DSA-65 public key. The circuit does not verify an ML-DSA-65 signature.
 
-`persistentHash` is not SHA-256. The binding in the indexed state is the ledger hash.
+`persistentHash` is SHA-256. The Compact 0.35.0 notes say `persistentHash<T>` is SHA-256, with the same shape as `keccak256<T>`. This sentence used to deny that. The binding below is whatever that register circuit stored. The canonical profile above does not use `persistentHash`.
 
 Network: Midnight Preview. Not mainnet. No tNIGHT was moved.
 
