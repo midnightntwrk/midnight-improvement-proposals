@@ -2,6 +2,7 @@
   "profile": "qvitrn-hybrid-3",
   "encoding": {
     "Bytes<32>": "32 raw bytes",
+    "pad(32, s)": "UTF-8 left-aligned, zero-filled",
     "Uint<64>": "8 bytes little-endian",
     "Vector": "concatenation, no length prefix",
     "wordOf(25)": "545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea"
@@ -21,64 +22,77 @@
     "data-set",
     "data-move"
   ],
+  "worked_example": {
+    "note": "Dummy inputs so a second implementer can recompute. Live secrets are not published.",
+    "contract": "1111111111111111111111111111111111111111111111111111111111111111",
+    "account": "6163636f756e742d610000000000000000000000000000000000000000000000",
+    "secret": "0707070707070707070707070707070707070707070707070707070707070707",
+    "keyOf": "c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1",
+    "registerMessage": "fab13fc9acbe6fd7541977e62d2a087b5d3734bde60225d711e92ed42f486c86",
+    "intent_issue_25": "9f89be7b2ded2fa22c6a7d2891141a77315828f4b1d10e30c72fe40df445b72a",
+    "intent_layout": [
+      "pad(qvitrn-hybrid-3)",
+      "pad(midnight-preview)",
+      "kernel.self()",
+      "account",
+      "pad(qvitrn)",
+      "pad(fungible)",
+      "pad(state-0)",
+      "recipient",
+      "data",
+      "pad(issue)",
+      "wordOf(25)",
+      "pad(nonce-0)",
+      "nextKey"
+    ]
+  },
   "positive": [
-    {
-      "name": "keyOf binds contract and account",
-      "note": "keccak256 of domain, kernel.self().bytes, account, secret. A commitment from another contract does not open."
-    },
-    {
-      "name": "register opens keyOf and checks Ed25519",
-      "note": "Both must pass. Minter name requires the pinned Ed25519 key."
-    },
-    {
-      "name": "issue 25 rotates commitment",
-      "note": "intent is 13 blocks. nextKey becomes the stored commitment. secret is not written."
-    },
-    {
-      "name": "transfer nft-mint nft-move sft-mint sft-move data-set data-move",
-      "note": "Each is a spend with a different op. Each rotates the commitment."
-    }
+    "keyOf binds contract and account",
+    "register opens keyOf and checks Ed25519",
+    "minter name requires pinned Ed25519 key",
+    "issue rotates commitment",
+    "transfer, nft-mint, nft-move, sft-mint, sft-move, data-set, data-move each rotate"
   ],
   "negative": [
     {
-      "name": "empty next key",
-      "expect": "refused"
+      "case": "empty next key",
+      "expect": "next key"
     },
     {
-      "name": "next key equal to current",
-      "expect": "refused"
+      "case": "next key equals current",
+      "expect": "reused key"
     },
     {
-      "name": "bad preimage",
-      "expect": "refused"
+      "case": "bad preimage",
+      "expect": "pq rejected"
     },
     {
-      "name": "flipped Ed25519 bit",
-      "expect": "refused"
+      "case": "flipped Ed25519 bit",
+      "expect": "Ed25519 rejected"
     },
     {
-      "name": "wrong chain id",
-      "expect": "refused"
+      "case": "wrong chain id",
+      "expect": "Ed25519 rejected"
     },
     {
-      "name": "wrong contract id",
-      "expect": "refused"
+      "case": "wrong contract id",
+      "expect": "contract"
     },
     {
-      "name": "nonce replay",
-      "expect": "refused"
+      "case": "nonce replay",
+      "expect": "Ed25519 rejected"
     },
     {
-      "name": "non-minter issue",
-      "expect": "refused"
+      "case": "non-minter issue",
+      "expect": "not minter"
     },
     {
-      "name": "minter name registered with wrong Ed25519 key",
-      "expect": "refused"
+      "case": "minter name with wrong Ed25519 key",
+      "expect": "minter key"
     },
     {
-      "name": "commitment from another contract",
-      "expect": "refused"
+      "case": "commitment from another contract",
+      "expect": "pq rejected"
     }
   ],
   "out_of_scope": [
@@ -86,5 +100,5 @@
     "draw",
     "allowance"
   ],
-  "note": "Delegated spend is not in this profile. A later profile must hash-lock the spender as well. The Compact proof is still an elliptic-curve zk-SNARK until Midnight replaces the prover."
+  "boundary": "The Compact proof is still an elliptic-curve zk-SNARK until Midnight replaces the prover. The hash preimage is the post-quantum check."
 }

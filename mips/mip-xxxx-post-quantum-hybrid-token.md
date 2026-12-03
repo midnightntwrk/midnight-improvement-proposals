@@ -136,6 +136,10 @@ The Keccak-256 + Ed25519 spend compiles to a prover key of about 529 MB. The ind
 
 The Keccak-256 preimage is the post-quantum half. The Ed25519 point is public ledger state. A quantum attacker recovers that signing key from the point, so the signature adds nothing against that attacker. It still stops a classical attacker who has not broken Ed25519 and does not have the preimage. "No rewrite" applies only to the hash check when Midnight replaces its elliptic-curve zk-SNARK. It does not make the stored Ed25519 point post-quantum, and it does not apply to a change of this commitment formula.
 
+### Optional profile: REV (not canonical)
+
+`persistentHash` is SHA-256. It is the Midnight-native hash and the lower-RAM candidate measured at k=17 inside a 4 GB envelope. It is not this profile. Against a quantum attacker it is the same hardness as Keccak-256: a 256-bit preimage. It becomes an optional mode only when it has its own vectors, its own Preview deploy, and its own register and spend hashes. Until then a wallet that implements only `qvitrn-hybrid-3` is conforming.
+
 ### What Preview has already indexed
 
 `qvitrn-hybrid-3` is not the deployed bytecode. These addresses are the earlier profiles.
