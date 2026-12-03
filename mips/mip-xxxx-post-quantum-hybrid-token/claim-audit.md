@@ -51,3 +51,29 @@ Profile `qvitrn-hybrid-2` is deployed. Account A is registered. The second regis
 Address: `926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a`.
 
 The authorization inside the circuit is a Keccak-256 preimage of the account's commitment plus an Ed25519 signature over the same intent. Midnight verifies that Compact proof with its current elliptic-curve zk-SNARK. When Midnight switches that prover to a post-quantum system, this contract does not need a rewrite: the ownership check is already a hash lock.
+
+## Hybrid-2 full asset run, Preview, 2026-12-03
+
+Job [47115974375](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47115974375) completed. Every call below is indexed. The decoded ledger after the last call is the check that the circuit, not only the wallet, applied the transitions.
+
+Contract `926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a`.
+
+| Call | Wallet identifier | Indexer hash | Block |
+|---|---|---|---|
+| deploy | `00bab8c3480cc04fcc9c7386b0afbb8fde7c2a673c33d218ab9cf5b8bae9bc4453` | `235bda7c28b97449011ccae57af47869809b53f1d31660e9e3748eba0e8365a1` | 378227 |
+| register issuer | `0024d9f5376aeb99dbbea7032e5f1a8ed3ee5d8a8487705a0ce3f9531ef8198892` | `3889ec10a88fce246d8ef0ad61eb9e06a1f7c4c59ea80b71c8471a02fdb9ff57` | 378251 |
+| register user | `006cc2f63f2303edbebb8d89bf711d13cd68b7d4a7b9a0a9bc2bd59855c0509d91` | `2524513c50f069270a69a1d6c47757b52eece6ea29ca7c5f2fc35ff519bf39c0` | 380915 |
+| issue 25 | `0067cc55ec5bbe880ff67ca879cbb69affc83da1dda4e2173c540c3ee7a2d3e5c0` | `8f536c2358b97493cf1b66fde66d368f983799b3af4b3561dc63b44b020a66f8` | 380964 |
+| transfer 10 to user | `00e3e1180d3fcc7c90124e39b0ab9a3b3104d2eac968aea75a1678c9f9d871c093` | `c54799aab3021e162e5bc04be5ae0e78dd8f7801e3dbaad439e9e8c914f37ba1` | 381020 |
+| nft-mint | `008f920202cfc0c7b9195cd4373a4bbd3407fb7f9cc27a1c52d4f37a7347fbd751` | `5d08be0196d939569980540aae9828b87341936013e008e536a33ee156e54c77` | 381075 |
+| nft-move to user | `0008d2d2ec7adad64ad08e06e0557ba34f758a3a6006f166954b646f3c362f0da0` | `cce003846a20f13b541b03ae6bcaa9da0adc81c6e06d163b92b78447529d9d41` | 381128 |
+| sft-mint 7 | `0000f5f7eb2a8004d9fda2c5a1955d8710ac4b252bbf0630c6157132316d9ca7cf` | `bfda2334e3f151e76a86b918965630b0c622b0cd95e4a8b4429b856e75f9fe0c` | 381176 |
+| sft-move 3 | `005170dc53c3590f70180a489fea2da5bc94f9a32b6f2850dffc9cd39565409ae5` | `f556cbf7a645668881fb187447d772b26a6d31da7888446a1a4b64f703bb1c5b` | 381230 |
+| data-set | `006c36194f3a9b48a2ff574a409e7be9161e7e19dda1ea385445af962e3c8bb713` | `95087869e576147d4ff42cddb590d618935fc5f72b23d5aaaa0cc3437f173248` | 381278 |
+| data-move | `00645ad8237758edea15d52aafc1cd4c6607048638576d0cf0733edd5e55849647` | `ef8b390aece42f29ac60f8c31a3a4403b872d4512b7d098e597ae072558322bc` | 381334 |
+| user transfer 4 back | `004b73e619b8272c5c692312f3a9882b9a8b882cc89f711ffdabe27634543b9391` | `e90dfdef20fa1e2e993b99f719c5648b789515f543e17910124298462cf51580` | 381384 |
+| user nft-move back | `00525cc66c9c3a8c4c23556cdf18d9802f7aee4ad8d1b7453866e828654261d3da` | `02defe618ecd4439cc620660525347a3a5641a2676f28fcb60cf6677f70d90f8` | 381437 |
+
+Decoded state: issuer balance 19, user balance 6, NFT `nft-1` owned by the issuer again, SFT lot 4 with the issuer and 3 with the user, data record `payload-1` owned by the user. Three key commitments are stored. The user account is a different secret and a different Ed25519 key from the issuer. Its two spends opened its own commitment.
+
+Ownership inside the circuit is `keccak256(domain || secret)` plus an Ed25519 signature over the same intent. The secret is a witness and is not written. Midnight still checks that Compact proof with an elliptic-curve zk-SNARK. That check is the network's. This contract does not need a rewrite when that check becomes post-quantum.
