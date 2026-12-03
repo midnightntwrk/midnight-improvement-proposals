@@ -124,6 +124,14 @@ Midnight sets a one-key classical Schnorr maintenance authority at deploy. That 
 
 This profile chooses destruction. Before any `issue`, a conforming deploy MUST rotate that authority to a key whose secret is destroyed. After that, no one can install a new verifier key. A future prover change (Nightstream or otherwise) therefore requires a new deployment and fresh registers. A locked authority that could still install keys is not this profile, because it leaves a classical key that can replace the spend rule. The Preview addresses below did not rotate the authority.
 
+### Allowance and delegated spend
+
+This profile has no `approve` or `draw`. A third party cannot move an asset on the owner's behalf. Every state change is signed by the account that holds the asset, and that account opens its own hash commitment in the same transition. Delegated spend is out of scope. A later profile that adds it must require the spender to open a hash commitment as well. Until that profile exists, there is no allowance path that a quantum attacker can hijack.
+
+### Low-RAM proving
+
+The Keccak-256 + Ed25519 spend compiles to a prover key of about 529 MB. The indexed hybrid-1 and hybrid-2 proofs were generated on an 8 GB runner with swap. A 4 GB phone or browser wallet cannot generate that proof today. `persistentHash` (SHA-256) is the lower-RAM hash; a REV profile measured at k=17 inside a 4 GB envelope is the candidate for consumer wallets. It is not this canonical profile. It becomes an optional mode only when it has its own vectors and its own Preview address. Until then, this standard is chain-enforced for operators who can prove, not for every mobile wallet.
+
 ### What is post-quantum here
 
 The Keccak-256 preimage is the post-quantum half. The Ed25519 point is public ledger state. A quantum attacker recovers that signing key from the point, so the signature adds nothing against that attacker. It still stops a classical attacker who has not broken Ed25519 and does not have the preimage. "No rewrite" applies only to the hash check when Midnight replaces its elliptic-curve zk-SNARK. It does not make the stored Ed25519 point post-quantum, and it does not apply to a change of this commitment formula.

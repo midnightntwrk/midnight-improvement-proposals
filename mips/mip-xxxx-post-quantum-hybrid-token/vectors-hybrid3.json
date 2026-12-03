@@ -1,0 +1,90 @@
+{
+  "profile": "qvitrn-hybrid-3",
+  "encoding": {
+    "Bytes<32>": "32 raw bytes",
+    "Uint<64>": "8 bytes little-endian",
+    "Vector": "concatenation, no length prefix",
+    "wordOf(25)": "545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea"
+  },
+  "domains": [
+    "qvitrn-hybrid-key3",
+    "qvitrn-hybrid-reg3",
+    "qvitrn-hybrid-3",
+    "nonce-0",
+    "state-0",
+    "issue",
+    "transfer",
+    "nft-mint",
+    "nft-move",
+    "sft-mint",
+    "sft-move",
+    "data-set",
+    "data-move"
+  ],
+  "positive": [
+    {
+      "name": "keyOf binds contract and account",
+      "note": "keccak256 of domain, kernel.self().bytes, account, secret. A commitment from another contract does not open."
+    },
+    {
+      "name": "register opens keyOf and checks Ed25519",
+      "note": "Both must pass. Minter name requires the pinned Ed25519 key."
+    },
+    {
+      "name": "issue 25 rotates commitment",
+      "note": "intent is 13 blocks. nextKey becomes the stored commitment. secret is not written."
+    },
+    {
+      "name": "transfer nft-mint nft-move sft-mint sft-move data-set data-move",
+      "note": "Each is a spend with a different op. Each rotates the commitment."
+    }
+  ],
+  "negative": [
+    {
+      "name": "empty next key",
+      "expect": "refused"
+    },
+    {
+      "name": "next key equal to current",
+      "expect": "refused"
+    },
+    {
+      "name": "bad preimage",
+      "expect": "refused"
+    },
+    {
+      "name": "flipped Ed25519 bit",
+      "expect": "refused"
+    },
+    {
+      "name": "wrong chain id",
+      "expect": "refused"
+    },
+    {
+      "name": "wrong contract id",
+      "expect": "refused"
+    },
+    {
+      "name": "nonce replay",
+      "expect": "refused"
+    },
+    {
+      "name": "non-minter issue",
+      "expect": "refused"
+    },
+    {
+      "name": "minter name registered with wrong Ed25519 key",
+      "expect": "refused"
+    },
+    {
+      "name": "commitment from another contract",
+      "expect": "refused"
+    }
+  ],
+  "out_of_scope": [
+    "approve",
+    "draw",
+    "allowance"
+  ],
+  "note": "Delegated spend is not in this profile. A later profile must hash-lock the spender as well. The Compact proof is still an elliptic-curve zk-SNARK until Midnight replaces the prover."
+}
