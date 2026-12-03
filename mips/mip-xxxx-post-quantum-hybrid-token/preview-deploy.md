@@ -53,6 +53,8 @@ The wallet identifiers are 33 bytes. The indexer transaction hash is 32 bytes. B
 
 An earlier register attempt was killed at about 3.86 GiB RSS on a 4 GiB machine. That attempt was not this indexed `register`.
 
+Decoded ledger after that spend: `ready = true`, `balance = 25`, `keyHash = fd260fbc9626023ceef7e94348cc9ae471f7763c9c37b0ccf4e1ce825bcd029a`. The registered commitment `03d1cc847900949842b46614c7baca807921d77223fe1fafe69a5aad9ce50a00` is gone. `stateHash` equals the recomputed issue intent `ed0fc63a492ada8f21643531a8e921d735e2b4c1cd79ad8ff437a7fb0445e8d4`. `nfts`, `lots`, and `records` are empty. The next preimage was not stored, so this address cannot spend again. The opposite-side audit is [claim-audit.md](./claim-audit.md).
+
 The indexed `register` and `spend` mean a Preview node accepted those two entry points of this bytecode. Midnight still checks the Compact proof with an elliptic-curve zk-SNARK, so end-to-end soundness stays bounded by that assumption. This evidence is one fungible `issue`. It is not an NFT, SFT, or data transition, and it is not mainnet.
 
 The earlier address `25fef0599242b650adff4d56f52c02c71a23aad7b3e1128f1d4deba5f01966bc` is the optional-rotation circuit. It is not this bytecode.
