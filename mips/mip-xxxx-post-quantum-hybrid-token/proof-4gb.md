@@ -23,4 +23,6 @@ Proof server 9.0.2, one worker, no swap. This is the Keccak-256 preimage plus Ed
 
 An earlier `/prove` on this machine was killed with signal 137 when a second worker and the parameter download ran together. One worker finishes. It is tight.
 
-The mandatory-rotation circuit is 491 instructions and a 276,844,480-byte prover key. Its Preview deploy is in [preview-deploy.md](./preview-deploy.md). That deploy does not include a register or a spend.
+The 10,588-byte proof above was not submitted. It is not a Preview state change.
+
+Later deploys did land. hybrid-1 register is block 377172 and its spend is block 377189, both SUCCESS. hybrid-2, including `data-set`, `data-move`, and a second key's spends, is indexed. The hashes are in [claim-audit.md](./claim-audit.md). Those runs are not this 10,588-byte proof. `persistentHash` is SHA-256, per the Compact 0.35.0 notes. This measurement used `keccak256`, not `persistentHash`.

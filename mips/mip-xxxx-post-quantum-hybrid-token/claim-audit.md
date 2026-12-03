@@ -50,7 +50,7 @@ Profile `qvitrn-hybrid-2` is deployed. Account A is registered. The second regis
 
 Address: `926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a`.
 
-The authorization inside the circuit is a Keccak-256 preimage of the account's commitment plus an Ed25519 signature over the same intent. Midnight verifies that Compact proof with its current elliptic-curve zk-SNARK. When Midnight switches that prover to a post-quantum system, this contract does not need a rewrite: the ownership check is already a hash lock.
+The authorization inside the circuit is a Keccak-256 preimage of the account's commitment plus an Ed25519 signature over the same intent. Midnight verifies that Compact proof with its current elliptic-curve zk-SNARK. When Midnight switches that prover, the Keccak half does not need a rewrite. The Ed25519 point is public, so that half is not post-quantum. hybrid-2 also does not bind the contract into the commitment. That binding is `qvitrn-hybrid-3`, which is not this address.
 
 ## Hybrid-2 full asset run, Preview, 2026-12-03
 
@@ -76,4 +76,9 @@ Contract `926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a`.
 
 Decoded state: issuer balance 19, user balance 6, NFT `nft-1` owned by the issuer again, SFT lot 4 with the issuer and 3 with the user, data record `payload-1` owned by the user. Three key commitments are stored. The user account is a different secret and a different Ed25519 key from the issuer. Its two spends opened its own commitment.
 
-Ownership inside the circuit is `keccak256(domain || secret)` plus an Ed25519 signature over the same intent. The secret is a witness and is not written. Midnight still checks that Compact proof with an elliptic-curve zk-SNARK. That check is the network's. This contract does not need a rewrite when that check becomes post-quantum.
+Ownership inside this bytecode is `keccak256` of `pad(32, "qvitrn-hybrid-key")` concatenated with the 32-byte secret, plus Ed25519 over the intent. Compact's `keccak256` hashes that encoding, 64 bytes, with no length prefix. The secret is not written. The Ed25519 point is public. A quantum attacker gets that key from the point. The hash preimage is the half that remains. This address does not hash the contract or the account into the commitment. `qvitrn-hybrid-3` does, and it is not deployed here.
+
+
+## Review corrections, 2026-12-04
+
+The independent check matched the chain. Four of its "not yet" lines were stale by the time the job finished: `data-set` (block 381278), `data-move` (381334), the user's transfer (381384), and the user's NFT move (381437) are indexed. The six gaps are answered in the canonical profile of the MIP: the commitment now binds `kernel.self()` and the account, the maintenance-authority rule is written, Ed25519 is described as classical, the Compact encoding is written down, the story is Keccak-256 plus Ed25519 with one domain list, and the "did not land" lines in this file's parents are corrected. hybrid-2 on Preview still has the unbound commitment. That is not retroactive.
