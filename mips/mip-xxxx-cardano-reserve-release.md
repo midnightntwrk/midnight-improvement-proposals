@@ -414,7 +414,6 @@ For every mirrored release the bridge stores in chain state, in the same block a
 ```
 ReserveReleaseObservationV1 {
     cardano_transaction_id:       bytes32,
-    reserve_input_reference:      ([u8; 32], u16),
     interval_start_ms:            u64,
     release_delta_star:           u128,
     cumulative_released_star:     u128,
@@ -427,10 +426,9 @@ ReserveReleaseObservationV1 {
 
 `curve_remaining_star` and `cumulative_released_star` are the values of the state datum after the
 release. `interval_start_ms` is the start of the interval released, the `next_interval_start_ms` of
-the state datum before the release. `reserve_input_reference` is a Cardano transaction id and output
-index. The record is encoded with SCALE, with a leading version tag (**Versioning**). An
-implementation may give the type another name; its fields, their order and its encoding are what
-must match.
+the state datum before the release. The record is encoded with SCALE, with a leading version tag
+(**Versioning**). An implementation may give the type another name; its fields, their order and its
+encoding are what must match.
 
 This record is the whole interface to the rewards MIP. Its sequence gives the released NIGHT
 available to settle; how settlement consumes it, and what Midnight does if a release is later rolled
