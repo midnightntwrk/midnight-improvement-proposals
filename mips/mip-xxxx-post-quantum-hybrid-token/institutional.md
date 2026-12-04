@@ -49,13 +49,13 @@ Grade 2, on a Midnight network that the issuer's counsel has accepted in writing
 | Audience | Use Grade 1 for | Do not use it for |
 |---|---|---|
 | Research lab | Recompute `keyOf`, rebuild the thirteen-block intent, read the twelve indexer rows on `f125cd8d…`. The worked `keyOf` in the vector file is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`. | A claim that the lab verified ML-DSA-65 or a post-quantum proof. |
-| Community developer | Implement Mode 1 only. Refuse the ten negative cases. Ship one profile. | Mode 2, until it has a Preview address. A second spend rule with no rows splits wallets. |
+| Community developer | Implement Mode 1 only. Refuse the ten negative cases. Ship one profile. | Mode 2 as the canonical rule. It is indexed at `7e676d25…` and is optional. A wallet may implement it, but a wallet that implements only Mode 1 is conforming. |
 | Bank or public issuer | Diligence on the ownership lock: harvest of a signing key does not open the commitment; a forged Ed25519 signature does not either; the verifier key cannot be swapped on `f125cd8d…`. | Client assets, RWA cap tables, or a government register. Those need Grade 2. |
 | Proving desk | One 8 GB machine, one worker, the measured job above. Publish seconds, peak RSS, and proof bytes for each new circuit. | A phone, a 4 GB box, or a promise of market-wide throughput. |
 
 ## Load
 
-High load is a measured proving desk, not a slogan. One proof server with one worker produced the Grade 1 evidence in 1 hour 40 minutes, twelve actions, including dust waits. Plan on several minutes and hundreds of megabytes of prover key per state change. Parallelism is more proof servers, each with its own job, not a smaller claim about the circuit. Mode 2 is the candidate for a smaller hash. It is not measured, and it is not indexed.
+High load is a measured proving desk, not a slogan. One proof server with one worker produced the Grade 1 evidence in 1 hour 40 minutes, twelve actions, including dust waits. Plan on several minutes and hundreds of megabytes of prover key per state change. Parallelism is more proof servers, each with its own job, not a smaller claim about the circuit. Mode 2 was measured. Its spend key is 553 MB, larger than Mode 1. It is not the lighter path.
 
 ## Words that fail diligence
 
@@ -65,7 +65,7 @@ Do not write these:
 - "Bank-grade", "institutional", or "public-sector ready" about `f125cd8d…`.
 - "High throughput" or "phone wallet."
 - "The #461 desk is enforced."
-- "Mode 2 is live" before its deploy, register, and spend are indexer rows.
+- "Mode 2 is canonical, lighter, or a phone path." It is indexed at `7e676d25…`. The spend key is 553 MB.
 - "A lost key can be recovered by the issuer."
 
 The sentence that survives is: ownership is a one-time Keccak-256 preimage, checked in the same Compact transition as Ed25519, and the verifier cannot be replaced after the authority is destroyed.
