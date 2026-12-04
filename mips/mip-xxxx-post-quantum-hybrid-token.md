@@ -228,6 +228,14 @@ Mode 1 is already a Compact assertion on Preview. That does not make it a mainne
 
 A mainnet deploy that skips the authority destruction is not this standard, even if the bytecode matches.
 
+## Institutional use
+
+Grade 1 is this Preview profile. Grade 2 and Grade 3 are not built. The definitions, the audience table, and the sentences that fail diligence are in [institutional.md](./mip-xxxx-post-quantum-hybrid-token/institutional.md).
+
+`f125cd8d…` locks ownership. It does not run a treasury, a supply cap, an allowlist, or a threshold. Those four are one later circuit, not an application policy stacked on Mode 1. A bank, a lab, or a public issuer that needs them cannot cite this address. A developer implements Mode 1, or waits.
+
+The #461 desk remains application software. It is not Grade 2. Grade 2 counts hash openings inside `spend`. A classical admin key that can freeze accounts or replace the verifier is a failure of this standard, not a feature of it.
+
 ## Motivation
 
 A classical signature alone is not a post-quantum spend rule. A post-quantum signature alone is not enough while Ed25519 is the algorithm Compact can check. Both have to accept the same bytes.
