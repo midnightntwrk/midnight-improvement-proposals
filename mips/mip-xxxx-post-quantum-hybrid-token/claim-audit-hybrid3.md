@@ -12,6 +12,7 @@ Job [47211050829](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/ru
 | Issue 25 | `caef14d98ac81564cc1ca931c02f64e5238ea960491a315370937e6889797035` (block 386061). Script identifier `00e148f3…`. |
 | keyHash after register | `61c760fe3cb18108001d39459e084f376362856c6cdd07410ecda3a8ba58ac0f` |
 | Commitment after issue | `c50f4aa3017ed262806bc92d4a84764fb4042c88c22e0949ff7c875151d62df4` |
+| Second register (`user`) | `c283b074c32d8e4616ee0ef69f9d86b5cb42a5f9f553208b92b7f41ab003f462` (block 389610) |
 
 The issue rotated the commitment. The secret is a witness and is not in state. The fee was DUST. No tNIGHT moved.
 
