@@ -40,15 +40,11 @@ Either check alone is refused. The secret is a witness and is not written. The c
 
 ML-DSA-65 and Pretzel do not fit Compact 0.36.1. They are not this profile. The sections below the canonical profile that still name them are the withdrawn application draft. They are not what Preview enforces.
 
-`qvitrn-token-1` uses the 14-byte context `qvitrn-token-1`. A treasury desk spends when `threshold` distinct officers each produce that pair. A bearer spends with one hybrid key. A draw spends an allowance and the spender's nonce.
+Mode 1 is this profile. Mode 2 is `qvitrn-rev-3`, the same spend shape under `persistentHash`. Mode 2 is written and not deployed. A wallet that implements only Mode 1 is conforming.
 
-The same rule, under a different profile id, context, and key-id domain, covers:
+The four asset classes are operations of this one circuit: `issue` and `transfer`, `nft-mint` and `nft-move`, `sft-mint` and `sft-move`, `data-set` and `data-move`. A fungible intent does not move an NFT. The file behind an NFT or a data commitment is not stored. A data anchor does not prove the file is true or legally owned.
 
-- `qvitrn-nft-1` — one owner per token id. The file stays off the ledger.
-- `qvitrn-sft-1` — a quantity per `(asset id, token id)`. A transfer names the token id.
-- `qvitrn-data-1` — a commitment to a package: content hash, byte length, encryption profile, locator commitment, and access, recovery, and rights policies. The file is not stored. The anchor does not prove the file is true or legally owned.
-
-A signature under one profile does not verify under another. `qvitrn-token-pretzel-1` has a Compact contract that checks Ed25519 and stores a commitment of the Pretzel public key. That contract does not verify Pretzel-(4,4). `qvitrn-token-proof-1` is reserved and not implemented. Pretzel is not claimed equal to ML-DSA-65.
+The treasury desk, the officer threshold, and the allowance draw from closed [#461](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/461) are application governance. This circuit does not check them. ML-DSA-65, Pretzel, and `qvitrn-token-proof-1` stay in the withdrawn draft. They are not a mode.
 
 Compact 0.36.1 on ledger 9 can verify Ed25519 and can hash with `keccak256`. It cannot verify ML-DSA-65. `persistentHash` is SHA-256, as the Compact 0.35.0 release notes state. This profile does not use it. The chain-enforced hash is `keccak256`.
 
@@ -122,7 +118,7 @@ The constructor takes the minter account name and the minter's Ed25519 public ke
 
 Midnight sets a one-key classical Schnorr maintenance authority at deploy. That key can replace the spend verifier. The hash lock does not constrain it.
 
-This profile chooses destruction. Before any `issue`, a conforming deploy MUST rotate that authority to a key whose secret is destroyed. After that, no one can install a new verifier key. A future prover change (Nightstream or otherwise) therefore requires a new deployment and fresh registers. A locked authority that could still install keys is not this profile, because it leaves a classical key that can replace the spend rule. The Preview addresses below did not rotate the authority.
+This profile chooses destruction. Before any `issue`, a conforming deploy MUST rotate that authority to a key whose secret is destroyed. After that, no one can install a new verifier key. A future prover change (Nightstream or otherwise) therefore requires a new deployment and fresh registers. A locked authority that could still install keys is not this profile, because it leaves a classical key that can replace the spend rule. A conforming Preview address did this before any `issue`. `f125cd8d…` and `b458df18…` did. `19c218c8…` did not, so that address is not a conforming deploy.
 
 ### Allowance and delegated spend
 
@@ -136,9 +132,9 @@ The Keccak-256 + Ed25519 spend compiles to a prover key of about 529 MB. The ind
 
 The Keccak-256 preimage is the post-quantum half. The Ed25519 point is public ledger state. A quantum attacker recovers that signing key from the point, so the signature adds nothing against that attacker. It still stops a classical attacker who has not broken Ed25519 and does not have the preimage. "No rewrite" applies only to the hash check when Midnight replaces its elliptic-curve zk-SNARK. It does not make the stored Ed25519 point post-quantum, and it does not apply to a change of this commitment formula.
 
-### Optional profile: REV (not canonical)
+### Where the modes are
 
-`persistentHash` is SHA-256. It is the Midnight-native hash and the lower-RAM candidate measured at k=17 inside a 4 GB envelope. It is not this profile. Against a quantum attacker it is the same hardness as Keccak-256: a 256-bit preimage. It becomes an optional mode only when it has its own vectors, its own Preview deploy, and its own register and spend hashes. Until then a wallet that implements only `qvitrn-hybrid-3` is conforming.
+Mode 1, Mode 2, governance, and the mainnet bar are the three sections after the evidence table. Those sections are the rules for this profile. The withdrawn draft further down is not.
 
 ### What Preview has already indexed
 
@@ -146,7 +142,8 @@ The Keccak-256 preimage is the post-quantum half. The Ed25519 point is public le
 
 | Profile | Address | What landed |
 |---|---|---|
-| hybrid-3 conforming fungible | `b458df1847f5b5f07a070f1a01a5e309a50c7c5ce6e0f68aefda01c680880cbc` | Indexed from block 393435, indexer hash `951cd36964a2de59d4886079564c666d4741eb5f1909e146a52949293c579863`. Latest action block 393647, indexer hash `95aec6ca087496d9c13ae3fe3a7b1b5a17ac91570fa38b12dc1719af4e133e7d` (account `user`). Runner ids from job [47315331125](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47315331125): deploy `0047d841…`, authority replacement `00c14646…` before any issue, register `00374913…`, issue 25 `00628d68…`. Commitment is `91f28aa5…`. The next preimage was not saved, so this minter cannot spend again. NFT, SFT, and data were not called. Job [47347481270](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47347481270) is a new deploy that keeps the preimage and runs those calls. |
+| Mode 1, full asset evidence | `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c` | Job [47347481270](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47347481270), green. Deploy identifier `0054dd0e…`, indexer hash `3e5dfe4d…`, block 395534, `ContractDeploy`. Authority replacement `00df811d…` at block 395537, before any issue. Then register, issue 25, second account `user`, `nft-mint`, `sft-mint`, `data-set`, `transfer`, `nft-move`, `sft-move`, `data-move`. Last call block 396123, indexer hash `40d96c8b…`. Identifiers are in [claim-audit-hybrid3.md](./mip-xxxx-post-quantum-hybrid-token/claim-audit-hybrid3.md). The second account registered. These spends are the minter key. This file does not claim the second account spent. |
+| Mode 1, conforming fungible | `b458df1847f5b5f07a070f1a01a5e309a50c7c5ce6e0f68aefda01c680880cbc` | Indexed from block 393435, indexer hash `951cd36964a2de59d4886079564c666d4741eb5f1909e146a52949293c579863`. Latest action block 393647, indexer hash `95aec6ca087496d9c13ae3fe3a7b1b5a17ac91570fa38b12dc1719af4e133e7d` (account `user` registered). Runner ids from job [47315331125](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47315331125): deploy `0047d841…`, authority replacement `00c14646…` before any issue, register `00374913…`, issue 25 `00628d68…`. The next preimage was not saved, so this minter cannot spend again. NFT, SFT, and data were not called. |
 | hybrid-3 | `19c218c88a833da92abcb62987ec75cd2bef7773908806855a68846aa2bf209b` | deploy `713ab3b2…` (block 385967), register `6cf312c6…` (block 385995), spend `caef14d9…` (block 386061), second register `c283b074…` (block 389610, account `user`). Commitment rotated from `61c760fe…` to `c50f4aa3…`. Job [47211050829](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47211050829) printed DONE then was cancelled: the process did not exit. The chain calls stand. The midnight-js deploy installed a single-signature maintenance authority. That authority was not destroyed. This address is not a conforming deploy. |
 | hybrid-1 | `7ee02b4c8dc1cd5df5f29e54e876df88c5be576254bcd865ff49f66ad6c23320` | register at block 377172, one `issue` of 25 at block 377189. Commitment rotated. Secret not in state. The next preimage was not kept, so it cannot spend again. NFT, SFT, and data maps are empty. Its commitment does not bind the contract. |
 | hybrid-2 | `926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a` | deploy, three registers (account a, account b at block 380671, and the user), and every spend in [claim-audit.md](./mip-xxxx-post-quantum-hybrid-token/claim-audit.md), including `data-set`, `data-move`, and the second key's spends. Decoded after the last call: issuer 19 and SFT 4, user 6 and SFT 3, NFT `nft-1` with the issuer, data `payload-1` with the user. |
@@ -155,6 +152,81 @@ hybrid-2 account `a` reused hybrid-1's commitment `03d1cc84…` because `keyOf` 
 
 These are contract numbers. The fee was DUST. No tNIGHT moved. Midnight still checks the Compact proof with an elliptic-curve zk-SNARK.
 
+
+## Modes
+
+Two profiles. One spend shape. A different hash. A wallet implements one profile. It does not mix the domain strings.
+
+#461 specified one application rule, ML-DSA-65 and Ed25519, and then named asset profiles under that rule: `qvitrn-token-1`, `qvitrn-nft-1`, `qvitrn-sft-1`, `qvitrn-data-1`. Those profile ids are the withdrawn draft. They are not what this circuit checks. The asset split survives as operations inside one Mode 1 contract, not as four signature domains.
+
+### Mode 1 — `qvitrn-hybrid-3` (canonical)
+
+The hash is Keccak-256. Another chain can recompute it. The domain strings are `qvitrn-hybrid-key3`, `qvitrn-hybrid-reg3`, and `qvitrn-hybrid-3`.
+
+A deploy is conforming only when all of these hold:
+
+1. The constructor stores the minter account and that account's Ed25519 point.
+2. The maintenance authority is replaced, before any `issue`, by a key whose secret is destroyed.
+3. `keyOf` binds `kernel.self().bytes` and the account.
+4. Every state change opens the current secret and a fresh next commitment. An empty next key, or a next key equal to the current commitment, is refused.
+5. There is no `approve` and no `draw`.
+
+`f125cd8d…` meets that list and has one spend of each asset operation. `b458df18…` meets that list for a fungible issue only, and its next preimage was not kept. `19c218c8…`, hybrid-1, and hybrid-2 do not meet it.
+
+### Mode 2 — `qvitrn-rev-3` (optional, not evidenced)
+
+The hash is `persistentHash`, which Compact 0.35.0 documents as SHA-256. The domain strings are `qvitrn-rev-key3`, `qvitrn-rev-reg3`, and `qvitrn-rev-3`. Rotation, the contract binding, the minter pin, and the refusal of an empty or reused next key are the same assertions as Mode 1. The source is [qvitrn-rev-3.compact](./mip-xxxx-post-quantum-hybrid-token/qvitrn-rev-3.compact). [vectors-rev3.json](./mip-xxxx-post-quantum-hybrid-token/vectors-rev3.json) says the circuit is written, not compiled, and not deployed.
+
+#461's REV is not Mode 2. That opening did not rotate, did not bind the contract or the account, and the Preview contract checked only Ed25519. No hash-opening spend of that REV was indexed.
+
+Mode 2 is not a live spend rule. It is not stronger than Mode 1. Against a quantum attacker both are a 256-bit preimage. Mode 2 is the lower-RAM candidate, and this circuit has no 4 GB proof measurement. A wallet that implements only Mode 1 is conforming. Mode 2 becomes optional in the conformance sense only after its own Preview deploy, register, and spend are indexed. Details: [rev-status.md](./mip-xxxx-post-quantum-hybrid-token/rev-status.md).
+
+## Governance
+
+Two layers. They are not the same check.
+
+### What the chain enforces
+
+Mode 1 enforces five governance facts, and Mode 2 would enforce the same five if it were deployed:
+
+1. **Verifier freeze.** Midnight installs a one-key classical Schnorr maintenance authority at deploy. That key can replace the spend verifier, which would remove the hash lock. A conforming deploy destroys it before `issue`. After that, nobody can install a new verifier. A prover change is a new deployment and fresh registers, not an in-place upgrade.
+2. **One minter.** The constructor names the only account that may `issue`, `nft-mint`, or `sft-mint`, and it pins that account's Ed25519 point. Another key that registers the minter name fails `minter key`.
+3. **First register wins.** The first `register` of an account name is the holder. A second register fails `already registered`.
+4. **The holder spends.** A transfer, an NFT move, an SFT move, or a data move is signed by the account that holds the asset, and that account opens its own commitment in the same transition.
+5. **No delegate.** There is no allowance. A later profile that adds a spender must hash-lock that spender too.
+
+There is no officer set in the ledger state. There is no threshold. A 2-of-3 board is not a Mode 1 fact.
+
+### What #461 specified, and what it still is
+
+#461's fungible profile `qvitrn-token-1` spends a treasury when `threshold` distinct officers each produce an ML-DSA-65 signature and an Ed25519 signature over the same intent. One officer cannot move a 2-of-2 desk. A bearer spends with one hybrid key. A draw spends an allowance and the spender's nonce. The desk id is `qvitrn:desk:` plus the lowercase hex SHA-256 of the canonical JSON of `{standard, threshold, officers}`, with officer key ids sorted. The published desk id in that draft is `qvitrn:desk:05a91723d552a8fcbe4135277b8b1e70e192e0633a0221e20f45c7e10f04eab3`.
+
+Rejection, one approval at a time: missing key bytes or a key id that is not the hash of those two public keys is `signer`; a key id that is not on the desk is `officer`; a repeated key id is `duplicate`; a failed pair of signatures is `hybrid_signature`; fewer than `threshold` distinct officers, after every listed approval verified, is `threshold`. Effect checks then follow: issue is `owner`; transfer is `balance` then `recipient`; burn is `balance`; draw is `spender`, then `allowance`, then `balance`. A spent allowance is omitted. It is not stored as `"0"`.
+
+That desk is application software. Compact 0.36.1 cannot verify ML-DSA-65, and Mode 1 has no officer ledger. An application may refuse to submit a Mode 1 transaction until its own desk check passes. Preview will not. A receipt that mentions the desk must say `application` for the desk and `chain` for the Keccak-256 and Ed25519 spend. Skipping the desk is visible only by re-running the #461 vector. It is not visible in Mode 1 state.
+
+The vectors, the 2-of-2 case, and the rejection order stay in the withdrawn draft below so a second implementer can rebuild them. They are not the Mode 1 spend rule.
+
+### What a chain desk would take
+
+A board, a threshold, or a delegated spender, enforced by the ledger, is a new profile. It is not a silent upgrade of `qvitrn-hybrid-3`. Each officer would open a hash commitment, not only publish an Ed25519 point. `spend` would count the threshold. A spender would open its own commitment. That profile needs its own domain strings, its own vectors, and its own Preview address before anyone calls it chain-enforced. Until then, institutional governance sits in the application, beside Mode 1, and the chain still only checks the five facts above.
+
+## Mainnet
+
+This draft is Midnight Preview. It is not mainnet. No tNIGHT moved. The fee was DUST. Preview state does not migrate.
+
+#461's Path to Active, in the withdrawn draft below, has two meanings, and both still apply to that draft only. Active as an application standard meant two independent implementations passing the conformance vector, with the text still saying the ledger does not verify ML-DSA-65. Active as a consensus rule meant a released `mlDsa65Verify` builtin. Mode 1 does not use that builtin, so that second meaning is not the Mode 1 bar.
+
+Mode 1 is already a Compact assertion on Preview. That does not make it a mainnet standard. Mainnet, when a Midnight mainnet exists, is a new address. It is reached only when all of these are true:
+
+1. This text names Mode 1 as the only canonical spend rule. Mode 2 is either indexed on its own Preview address or still marked not evidenced. It is not described as shipped.
+2. One conforming Preview address has a deploy, an authority destruction before `issue`, a register, and one spend of each operation the standard claims. `f125cd8d…` is that Preview address. It is not a mainnet address.
+3. A second implementation, not this repository, recomputes `keyOf` and the thirteen-block intent, refuses the negative vectors, and reads the same indexer rows.
+4. The deploy checklist in Maintenance authority was followed on the address being cited, and the secret of the replacement key is not stored.
+5. No sentence says Preview or mainnet verifies ML-DSA-65, Pretzel, or a post-quantum proof.
+6. End-to-end soundness still inherits Midnight's elliptic-curve zk-SNARK until Midnight replaces that prover. Replacing the prover is not this MIP. Deploying this bytecode to mainnet before that replacement does not make the proof post-quantum. The Keccak-256 preimage does not need a rewrite when the prover changes. The stored Ed25519 point does not become post-quantum. A change of `keyOf` is a new profile.
+
+A mainnet deploy that skips the authority destruction is not this standard, even if the bytecode matches.
 
 ## Motivation
 
@@ -170,7 +242,7 @@ A word phrase of 12 or more words is not an owner and not an asset id. The Midni
 
 The post-quantum check is the Keccak-256 preimage. Shor's algorithm does not invert it. The Ed25519 point is public, so that half is classical. A quantum attacker recovers the signing key from the point and still cannot open the commitment.
 
-The maintenance authority is classical Schnorr. This profile requires it to be rotated to a destroyed key before any `issue`. After that, a prover change requires a new deployment and fresh registers. An unrotated authority can replace the spend verifier and undercuts the hash lock.
+The maintenance authority is classical Schnorr. This profile requires it to be rotated to a destroyed key before any `issue`. After that, a prover change requires a new deployment and fresh registers. An unrotated authority can replace the spend verifier and undercuts the hash lock. A desk, a threshold, or an allowance that exists only in an application is not this lock. Preview state does not show it.
 
 The minter name is first-come, but the constructor pins the minter's Ed25519 key. Registration of the minter name with any other key fails. Issue, NFT mint, and SFT mint also re-check that key.
 
@@ -178,7 +250,7 @@ The Compact proof is still an elliptic-curve zk-SNARK. End-to-end soundness inhe
 
 ## Testing (canonical profile)
 
-Recompute `wordOf(25)` and confirm `545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea`. Rebuild hybrid-1's intent `ed0fc63a…` from the twelve-block layout and hybrid-2's first issue from the thirteen-block layout. Confirm a commitment registered on one contract does not open another. Confirm an empty next key and a reused next key are refused. Confirm a non-minter account cannot issue, and that registering the minter name with a key other than the constructor pin fails.
+Recompute `wordOf(25)` and confirm `545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea`. Rebuild hybrid-1's intent `ed0fc63a…` from the twelve-block layout and hybrid-2's first issue from the thirteen-block layout. Confirm a commitment registered on one contract does not open another. Confirm an empty next key and a reused next key are refused. Confirm a non-minter account cannot issue, and that registering the minter name with a key other than the constructor pin fails. On the indexer, `f125cd8d…` has a `ContractDeploy` at block 395534, a `ContractUpdate` at 395537, and a `spend` at 396123. `19c218c8…` has no authority replacement before its issue, so it is not the cited deploy.
 
 ## Withdrawn application draft
 
