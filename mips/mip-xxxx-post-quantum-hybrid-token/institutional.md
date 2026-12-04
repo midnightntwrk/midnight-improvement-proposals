@@ -24,7 +24,9 @@ Who Grade 1 is for: a lab reproducing the indexer rows, and a wallet implementin
 
 ### Grade 2 — institutional circuit
 
-Not written as bytecode. Not deployed. Not a mode in this pull request.
+Source is [qvitrn-grade2.compact](./qvitrn-grade2.compact). Compact 0.36.1 accepts it (`compactc 0.36.1 --skip-zk`, language 0.28.0). Proving keys are not built. There is no Preview address. It is not indexed. It is not a mode of Mode 1, and Mode 1 state does not migrate. Calling this institutional before the rows below are indexed is still false.
+
+The worked `keyOf` for the dummy inputs in [vectors-grade2.json](./vectors-grade2.json) is `56474fba91eefcde37679de10cdc0213ea9f56627739412504792b3569f0a590`. It uses domain `qvitrn-g2-key`. The Mode 1 value `c734ab74…` does not open it.
 
 A profile may be called institutional only after Preview has indexed all of the following, in one contract, with the same hash lock as Mode 1:
 
