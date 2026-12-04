@@ -7,10 +7,11 @@ Job [47211050829](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/ru
 
 | Step | Hash |
 |---|---|
-| Deploy | (constructor; address above) |
-| Register | `004a7cff34c8ce1c0a57f75b4d5b6f6b00b46d3ad607e670e1d84ca7c09f62583e` |
-| Issue 25 | `00e148f31e9088073241b7b5c43648af403f3f6fee8dd54f057688930951ad19c9` |
+| Deploy | `713ab3b2ca5a4b9a26d31791380a2b2ff410f4cd4d560ba7cc5300da6ae66c7a` (block 385967) |
+| Register | `6cf312c6a823144d233d40ac108a47babed642516efafb780a18ebefeaa1f471` (block 385995). Script identifier `004a7cff…`. |
+| Issue 25 | `caef14d98ac81564cc1ca931c02f64e5238ea960491a315370937e6889797035` (block 386061). Script identifier `00e148f3…`. |
 | keyHash after register | `61c760fe3cb18108001d39459e084f376362856c6cdd07410ecda3a8ba58ac0f` |
+| Commitment after issue | `c50f4aa3017ed262806bc92d4a84764fb4042c88c22e0949ff7c875151d62df4` |
 
 The issue rotated the commitment. The secret is a witness and is not in state. The fee was DUST. No tNIGHT moved.
 
