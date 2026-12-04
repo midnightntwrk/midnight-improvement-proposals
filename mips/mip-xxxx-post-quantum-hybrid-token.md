@@ -40,7 +40,7 @@ Either check alone is refused. The secret is a witness and is not written. The c
 
 ML-DSA-65 and Pretzel do not fit Compact 0.36.1. They are not this profile. The sections below the canonical profile that still name them are the withdrawn application draft. They are not what Preview enforces.
 
-Mode 1 is this profile. Mode 2 is `qvitrn-rev-3`, the same spend shape under `persistentHash`. Mode 2 is written and not deployed. A wallet that implements only Mode 1 is conforming.
+Mode 1 is this profile. Mode 2 is `qvitrn-rev-3`, the same spend shape under `persistentHash`. Mode 2 is indexed on Preview and is optional. It is not canonical, and it is not a lighter proof. A wallet that implements only Mode 1 is conforming.
 
 The four asset classes are operations of this one circuit: `issue` and `transfer`, `nft-mint` and `nft-move`, `sft-mint` and `sft-move`, `data-set` and `data-move`. A fungible intent does not move an NFT. The file behind an NFT or a data commitment is not stored. A data anchor does not prove the file is true or legally owned.
 
@@ -126,7 +126,7 @@ This profile has no `approve` or `draw`. A third party cannot move an asset on t
 
 ### Low-RAM proving
 
-The Keccak-256 + Ed25519 spend compiles to a prover key of about 529 MB. The indexed hybrid-1 and hybrid-2 proofs were generated on an 8 GB runner with swap. A 4 GB phone or browser wallet cannot generate that proof today. `persistentHash` (SHA-256) is the lower-RAM hash; a REV profile measured at k=17 inside a 4 GB envelope is the candidate for consumer wallets. It is not this canonical profile. It becomes an optional mode only when it has its own vectors and its own Preview address. Until then, this standard is chain-enforced for operators who can prove, not for every mobile wallet.
+The Keccak-256 + Ed25519 spend compiles to a prover key of about 529 MB. Mode 2's `persistentHash` spend compiled to 553 MB, and its register key to 277 MB, on the same class of runner (job [47417212317](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47417212317)). Mode 2 is not the lower-RAM profile. A 4 GB phone or browser wallet cannot generate either proof. This standard is chain-enforced for a desktop or a proof server that can hold the key, not for a phone.
 
 ### What is post-quantum here
 
@@ -142,6 +142,7 @@ Mode 1, Mode 2, governance, and the mainnet bar are the three sections after the
 
 | Profile | Address | What landed |
 |---|---|---|
+| Mode 2, optional, not canonical | `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2` | Job [47417212317](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47417212317), green. `persistentHash` (SHA-256), not Keccak-256. Deploy `0035968e97eddc4b89f34acfc7d7c30fff1e1421d7f30478b18a9ae733ce2c2040`. Authority replaced `00ada2026f9d25bf564df694cadc43c2d0892e36764b534e880a397bd35b6a4216`, and that key store was removed, before issue. Register `001885c8cf7360fc9a7b648b5aae422f7cf5ae54978fa4fd40dc0e2fbfb24c81a4`. Issue `00dee83acf1f83ffd037fe79664c6705b483ff2b6c5791785e55459940b76890db`. Then `nft-mint` `006fc755…`, `sft-mint` `00302f84…`, `data-set` `00aa5312…`, `transfer` `00c2bb83…`, `nft-move` `000c4ae3…`, `sft-move` `00a6096d…`, `data-move` `005fb7a5…`. Second account registered `0070206b95599583d9a51d54cee0f518400828d2188e2a95e05ca8f5df84cd2146` and did not spend. Spend prover key 553 MB. Not lighter than Mode 1. Not stronger. A wallet that implements only Mode 1 is conforming. |
 | Mode 1, full asset evidence | `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c` | Job [47347481270](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47347481270), green. Deploy identifier `0054dd0e…`, indexer hash `3e5dfe4d…`, block 395534, `ContractDeploy`. Authority replacement `00df811d…` at block 395537, before any issue. Then register, issue 25, second account `user`, `nft-mint`, `sft-mint`, `data-set`, `transfer`, `nft-move`, `sft-move`, `data-move`. Last call block 396123, indexer hash `40d96c8b…`. Identifiers are in [claim-audit-hybrid3.md](./mip-xxxx-post-quantum-hybrid-token/claim-audit-hybrid3.md). The second account registered. These spends are the minter key. This file does not claim the second account spent. |
 | Mode 1, conforming fungible | `b458df1847f5b5f07a070f1a01a5e309a50c7c5ce6e0f68aefda01c680880cbc` | Indexed from block 393435, indexer hash `951cd36964a2de59d4886079564c666d4741eb5f1909e146a52949293c579863`. Latest action block 393647, indexer hash `95aec6ca087496d9c13ae3fe3a7b1b5a17ac91570fa38b12dc1719af4e133e7d` (account `user` registered). Runner ids from job [47315331125](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47315331125): deploy `0047d841…`, authority replacement `00c14646…` before any issue, register `00374913…`, issue 25 `00628d68…`. The next preimage was not saved, so this minter cannot spend again. NFT, SFT, and data were not called. |
 | hybrid-3 | `19c218c88a833da92abcb62987ec75cd2bef7773908806855a68846aa2bf209b` | deploy `713ab3b2…` (block 385967), register `6cf312c6…` (block 385995), spend `caef14d9…` (block 386061), second register `c283b074…` (block 389610, account `user`). Commitment rotated from `61c760fe…` to `c50f4aa3…`. Job [47211050829](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47211050829) printed DONE then was cancelled: the process did not exit. The chain calls stand. The midnight-js deploy installed a single-signature maintenance authority. That authority was not destroyed. This address is not a conforming deploy. |
@@ -173,13 +174,15 @@ A deploy is conforming only when all of these hold:
 
 `f125cd8d…` meets that list and has one spend of each asset operation. `b458df18…` meets that list for a fungible issue only, and its next preimage was not kept. `19c218c8…`, hybrid-1, and hybrid-2 do not meet it.
 
-### Mode 2 — `qvitrn-rev-3` (optional, not evidenced)
+### Mode 2 — `qvitrn-rev-3` (optional, indexed, not canonical)
 
-The hash is `persistentHash`, which Compact 0.35.0 documents as SHA-256. The domain strings are `qvitrn-rev-key3`, `qvitrn-rev-reg3`, and `qvitrn-rev-3`. Rotation, the contract binding, the minter pin, and the refusal of an empty or reused next key are the same assertions as Mode 1. The source is [qvitrn-rev-3.compact](./mip-xxxx-post-quantum-hybrid-token/qvitrn-rev-3.compact). [vectors-rev3.json](./mip-xxxx-post-quantum-hybrid-token/vectors-rev3.json) says the circuit is written, not compiled, and not deployed.
+The hash is `persistentHash`, which Compact 0.35.0 documents as SHA-256. The domain strings are `qvitrn-rev-key3`, `qvitrn-rev-reg3`, and `qvitrn-rev-3`. Rotation, the contract binding, the minter pin, and the refusal of an empty or reused next key are the same assertions as Mode 1. The source is [qvitrn-rev-3.compact](./mip-xxxx-post-quantum-hybrid-token/qvitrn-rev-3.compact).
 
-#461's REV is not Mode 2. That opening did not rotate, did not bind the contract or the account, and the Preview contract checked only Ed25519. No hash-opening spend of that REV was indexed.
+Preview address `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2`. Job [47417212317](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47417212317). Deploy, authority replacement before issue, register, and one spend of each asset operation are in the evidence table. The second account registered and did not spend. The spend prover key is 553 MB. That is larger than Mode 1's 529 MB. Mode 2 is not a phone path and not a 4 GB path.
 
-Mode 2 is not a live spend rule. It is not stronger than Mode 1. Against a quantum attacker both are a 256-bit preimage. Mode 2 is the lower-RAM candidate, and this circuit has no 4 GB proof measurement. A wallet that implements only Mode 1 is conforming. Mode 2 becomes optional in the conformance sense only after its own Preview deploy, register, and spend are indexed. Details: [rev-status.md](./mip-xxxx-post-quantum-hybrid-token/rev-status.md).
+#461's REV is not Mode 2. That opening did not rotate, did not bind the contract or the account, and the Preview contract checked only Ed25519.
+
+Mode 2 is not stronger than Mode 1. Against a quantum attacker both are a 256-bit preimage. It is not the lower-RAM profile. A wallet that implements only Mode 1 is conforming. A wallet that implements Mode 2 must use these domain strings and this hash, and must not accept a Mode 1 commitment. Details: [rev-status.md](./mip-xxxx-post-quantum-hybrid-token/rev-status.md).
 
 ## Governance
 
@@ -187,7 +190,7 @@ Two layers. They are not the same check.
 
 ### What the chain enforces
 
-Mode 1 enforces five governance facts, and Mode 2 would enforce the same five if it were deployed:
+Mode 1 enforces five governance facts. Mode 2 enforces the same five. The Mode 2 address did replace the maintenance authority before issue.
 
 1. **Verifier freeze.** Midnight installs a one-key classical Schnorr maintenance authority at deploy. That key can replace the spend verifier, which would remove the hash lock. A conforming deploy destroys it before `issue`. After that, nobody can install a new verifier. A prover change is a new deployment and fresh registers, not an in-place upgrade.
 2. **One minter.** The constructor names the only account that may `issue`, `nft-mint`, or `sft-mint`, and it pins that account's Ed25519 point. Another key that registers the minter name fails `minter key`.
@@ -219,7 +222,7 @@ This draft is Midnight Preview. It is not mainnet. No tNIGHT moved. The fee was 
 
 Mode 1 is already a Compact assertion on Preview. That does not make it a mainnet standard. Mainnet, when a Midnight mainnet exists, is a new address. It is reached only when all of these are true:
 
-1. This text names Mode 1 as the only canonical spend rule. Mode 2 is either indexed on its own Preview address or still marked not evidenced. It is not described as shipped.
+1. This text names Mode 1 as the only canonical spend rule. Mode 2 is indexed at `7e676d25…` and is optional. It is not canonical and not lighter.
 2. One conforming Preview address has a deploy, an authority destruction before `issue`, a register, and one spend of each operation the standard claims. `f125cd8d…` is that Preview address. It is not a mainnet address.
 3. A second implementation, not this repository, recomputes `keyOf` and the thirteen-block intent, refuses the negative vectors, and reads the same indexer rows.
 4. The deploy checklist in Maintenance authority was followed on the address being cited, and the secret of the replacement key is not stored.

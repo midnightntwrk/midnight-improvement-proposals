@@ -69,9 +69,10 @@ The script's `deployTx` field was null on that job because `idOf` did not read `
 ## What is not evidenced
 
 - A spend signed by the second account.
-- Mode 2 (`qvitrn-rev-3`) on Preview.
-- A 4 GB phone or browser proving the Keccak spend. The prover key is about 529 MB.
+- A 4 GB phone or browser proving either spend. Mode 1's prover key is about 529 MB. Mode 2's is 553 MB.
 - Mainnet. A post-quantum zk proof. ML-DSA-65 inside the circuit.
+
+Mode 2 (`qvitrn-rev-3`) is indexed at `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2`, job [47417212317](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47417212317). It is optional, not canonical, and not lighter. The second account there registered and did not spend. Hashes are in [rev-status.md](./rev-status.md).
 
 ## Boundary
 

@@ -1,7 +1,7 @@
 {
   "profile": "qvitrn-rev-3",
   "hash": "persistentHash (SHA-256)",
-  "status": "circuit written, not yet compiled or deployed",
+  "status": "compiled and deployed on Preview. Optional, not canonical. Spend prover key 553 MB, not lighter than Mode 1. Worked keyOf below is a dummy, not the live commitment.",
   "encoding": {
     "Bytes<32>": "32 raw bytes",
     "Uint<64>": "8 bytes little-endian",
@@ -26,11 +26,15 @@
     "secret": "0909090909090909090909090909090909090909090909090909090909090909",
     "keyOf": "078e30163a77a65ca89683a7394723987636ec93cc2021a4768d9f8a988e825e"
   },
-  "evidence_needed": [
-    "compile on Compact 0.36.1",
-    "Preview deploy",
-    "register",
-    "one spend",
-    "record address and hashes"
-  ]
+  "evidence": {
+    "job": "47417212317",
+    "address": "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2",
+    "deploy": "0035968e97eddc4b89f34acfc7d7c30fff1e1421d7f30478b18a9ae733ce2c2040",
+    "register": "001885c8cf7360fc9a7b648b5aae422f7cf5ae54978fa4fd40dc0e2fbfb24c81a4",
+    "issue": "00dee83acf1f83ffd037fe79664c6705b483ff2b6c5791785e55459940b76890db",
+    "second_register_only": "0070206b95599583d9a51d54cee0f518400828d2188e2a95e05ca8f5df84cd2146",
+    "spend_prover_key": "553M",
+    "register_prover_key": "277M",
+    "note": "Second account did not spend. Not canonical. Not lighter than the Keccak spend."
+  }
 }
