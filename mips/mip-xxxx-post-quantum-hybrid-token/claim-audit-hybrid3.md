@@ -14,7 +14,7 @@ Job [47347481270](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/ru
 | Authority replaced | 395537 | `00df811decb28e5e54f65b3630631b86781179ef273e80985a47578f56e48d0e6b` | `09851a1bbc754c569c8e6df7d0165136115659f1bf004b171e6248ee0e1540e0` |
 | Register | 395563 | `00ea7261c7744bc76fda386ca1bdc09c9f0960f3bd8a95d437e28ebc2fad80c9da` | `3a295c3d8a398e432a706bcb6aa805253c9280bb211734dfcaa88f1f9f15b5fb` |
 | Issue 25 | 395627 | `0064fea128f190aa0a90b61a323eed3f1b8538604cf7a63eb881916bae0c2c1e3c` | `f956fff2225abdb2949af7e7b17abb0ada9818aa93a0e29dd7e01a0005cf8012` |
-| Register `user` | 395660 | `00afdd612d39a229fed083b90daf213d45f3e7f440aed6f84520efe41420ba8d80` | `80d1a7350b84434f1b9bd4ba07aa9c5f7e2d73f0149c9e24745b44ed4312a1d2` |
+| Register `account-user` | 395660 | `00afdd612d39a229fed083b90daf213d45f3e7f440aed6f84520efe41420ba8d80` | `80d1a7350b84434f1b9bd4ba07aa9c5f7e2d73f0149c9e24745b44ed4312a1d2` |
 | `nft-mint` | 395728 | `0015e4b4da8e16f8ffb532463cfda0242c0b59586d194de4e19286c7fc61bab667` | `a6c350d33e0da8bb658318834c06e1349e2ad7fe5a23c64ebe34eaf36cf1767c` |
 | `sft-mint` | 395795 | `007c5717d7101e58dc4adfa468f1c4af03b47815ba277c1406509badd3f15eb44d` | `0c6382674fa6d57088e28fafb9628268664417066a1c8d833ec3e13bcd17836f` |
 | `data-set` | 395865 | `00529d9a1f3963d43f31f6e3b431383de41237a2901def746e085f46fe9882a789` | `e13db77f652c240c4d2a2e4db0e3743e087dbb2329873f8608e9f0ad6b379a8c` |
@@ -23,7 +23,17 @@ Job [47347481270](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/ru
 | `sft-move` | 396057 | `00291cc02c8e4db813cc0efa03e1703d320f768de51f978f6a02b01de80d41669d` | `37f11bc21fcfb3b5537052b1e8bde1e3ab973fab1dd686bb32aba7bd225f78b5` |
 | `data-move` | 396123 | `0085ae37ed7df5d2c6f9252c2648968cc539b55827f12bfb3fcf62502720bd2851` | `40d96c8b504d578513062cf1e7a0a53c0290ea70e16a9b4191ee4979cb39269a` |
 
-The authority update is a `ContractUpdate` at block 395537, before the issue at 395627. The replacement secret is not stored. These spends are the minter key. Account `user` registered and did not spend in this job. The fee was DUST. No tNIGHT moved. This is not mainnet.
+The authority update is a `ContractUpdate` at block 395537, before the issue at 395627. The replacement secret is not stored. The spends in that job are the minter key, `account-a`. `account-user` was registered there and received the transfer, the NFT, the SFT lot, and the data record. It did not spend in that job. A later register created a different account named `user` (`000dac97…`). That account holds nothing. The fee was DUST. No tNIGHT moved. This is not mainnet.
+
+## Holder spend
+
+`account-user` opened its own commitment and transferred 1 fungible back to `account-a`. Job [47433490084](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47433490084), green. This is the missing holder proof. It is not a minter spend.
+
+| Step | Block | Identifier | Indexer hash |
+|---|---|---|---|
+| `account-user` transfer 1 | 400443 | `009c71e8d6724303a42e15569f4359e5e4b9f1e5382b5bb195e6bcd70cfb03248c` | `a2a15a32c304932bd293d10495562c3f2e8c706830ff43d9da6e3f4f2f72b5e6` |
+
+The contract state after that call stores `account-user` with commitment `b7f7e9ec2add66249dcf68f57af222d7ef0f5c5610c0552e217d92239fec0d06`. That is the next key the spend opened. The account named `user` is still registered at `79ca3dd5…` and still has not spent. `account-user` can spend again only if the next preimage from this job is kept. The artifact `secrets-live.json` holds it. It is not in this file.
 
 `deployTx` on this job is the identifier above. It is not null.
 
@@ -68,7 +78,7 @@ The script's `deployTx` field was null on that job because `idOf` did not read `
 
 ## What is not evidenced
 
-- A spend signed by the second account.
+- A spend by the account named `user`. It registered and holds nothing. The holder proof is `account-user`, above.
 - A 4 GB phone or browser proving either spend. Mode 1's prover key is about 529 MB. Mode 2's is 553 MB.
 - Mainnet. A post-quantum zk proof. ML-DSA-65 inside the circuit.
 
