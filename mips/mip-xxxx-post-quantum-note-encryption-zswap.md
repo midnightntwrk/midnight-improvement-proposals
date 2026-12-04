@@ -137,6 +137,13 @@ category 5 (comparable to AES-256) against category 3 (comparable to AES-192)
 for ML-KEM-768. The shared secret is 32 bytes at either level. ML-KEM-768 is
 proposed.
 
+ML-KEM-1024 may be the right conservative choice. Notes must stay confidential
+for decades, and the asymptotic quantum attacks on module lattices published in
+November 2026, while not practical at standard parameters, grow costlier with
+the module rank. The cost is 480 bytes more per ciphertext and 384 bytes more
+per address: about 1798 bytes instead of 1318 per ciphertext, and 1632 instead
+of 1248 per address.
+
 **Proof binding.** The output proof must keep binding the published ciphertext
 so it cannot be swapped after proving. Today this is a single public-input field
 element, the ciphertext hash, computed natively by both the prover and the
@@ -274,7 +281,7 @@ field elements. Adding a 1088-byte ML-KEM-768 encapsulation brings it to about
 1318 bytes, so a shielded output grows by roughly one kilobyte. An address grows
 from 64 bytes to 1248 with the 1184-byte ML-KEM-768 public key. Pure ML-KEM
 would save 32 bytes on each: about 1286 bytes per ciphertext and 1216 per
-address.
+address. ML-KEM-1024 would add 480 bytes per ciphertext and 384 per address.
 
 That size growth is where the network feels the change.
 
@@ -406,6 +413,10 @@ is never reused across primitives.
   adding a scheme with its own key derivation and domain separation; and
   [MIP-0021](/mips/mip-0021-domain-separation.md) (domain-separation
   convention).
+- K. Ryan. *Answering your questions about Anthropic's lattice cryptography
+  results*, Trail of Bits, December 2026. An assessment of the November 2026
+  asymptotic quantum attacks on module lattices.
+  <https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/>
 - Size and timing measurements: midnight-ledger issue 797.
   <https://github.com/midnightntwrk/midnight-ledger/issues/797>
 - Ledger implementation (`midnightntwrk/midnight-ledger`, branch `ledger-9`),
