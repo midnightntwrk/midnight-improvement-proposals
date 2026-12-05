@@ -1,6 +1,6 @@
 {
   "profile": "qvitrn-grade2",
-  "status": "source compiles, proving keys not built, no Preview address",
+  "status": "indexed on Preview at 8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a",
   "not": "a mode of qvitrn-hybrid-3",
   "encoding": {
     "Bytes<32>": "32 raw bytes",

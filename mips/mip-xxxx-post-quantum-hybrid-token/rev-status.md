@@ -2,7 +2,7 @@
 
 Mode 2 is optional. It is not canonical. It is indexed. It is not lighter than Mode 1.
 
-Mode 1 is `qvitrn-hybrid-3`. The hash is Keccak-256. Preview address `f125cd8d…`. Spend prover key about 529 MB.
+Mode 1 is `qvitrn-hybrid-3`. The hash is Keccak-256. Preview address `f125cd8d…`. The measured spend key is 553,678,623 bytes. `ls -h` prints that file as 529M.
 
 Mode 2 is `qvitrn-rev-3`. The hash is `persistentHash`, which is SHA-256. Rotation, the contract and account binding, the pinned minter key, and the refusal of an empty or reused next key match Mode 1. The domain strings are `qvitrn-rev-key3`, `qvitrn-rev-reg3`, and `qvitrn-rev-3`. There is no `approve` and no `draw`.
 
@@ -23,7 +23,7 @@ Preview address `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d
 | data-move | `005fb7a5938772d3a5e326ba0704702c364c263a027814859ffdb65d3b3862e152` |
 | Second account register only | `0070206b95599583d9a51d54cee0f518400828d2188e2a95e05ca8f5df84cd2146` |
 
-Register prover key 277 MB. Spend prover key 553 MB. Mode 1's spend key is about 529 MB. Mode 2 is not a 4 GB path.
+Register prover key printed 277M. Spend prover key printed 553M. Mode 1's measured spend key is 553,678,623 bytes, which prints as 529M. The 553M print is the larger file. Mode 2 is not a 4 GB path.
 
 The REV in closed #461 is not Mode 2. That opening did not rotate. It did not bind the contract or the account. The Preview contract checked only Ed25519.
 

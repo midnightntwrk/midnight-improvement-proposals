@@ -16,7 +16,7 @@ A state change is accepted only when the same transition opens the Keccak-256 pr
 
 The negative list in [vectors-hybrid3.json](./vectors-hybrid3.json) is the developer contract: empty next key, reused key, bad preimage, flipped Ed25519 bit, wrong chain, wrong contract, nonce replay, non-minter issue, wrong minter key, commitment from another contract.
 
-Who Grade 1 is for: a lab reproducing the indexer rows, and a wallet implementing one spend rule. Who it is not for: a treasury, a bond, a public register of record, or a retail wallet on a phone. The Keccak spend prover key is about 529 MB. The full Grade 1 job took 1 hour 40 minutes for twelve contract actions on one proof server. That is not a loaded market.
+Who Grade 1 is for: a lab reproducing the indexer rows, and a wallet implementing one spend rule. Who it is not for: a treasury, a bond, a public register of record, or a retail wallet on a phone. The measured Keccak spend key is 553,678,623 bytes, which `ls -h` prints as 529M. The full Grade 1 job took 1 hour 40 minutes for twelve contract actions on one proof server. That is not a loaded market.
 
 `b458df18…` is also Grade 1 for a single fungible issue, and then the next preimage was not kept, so the minter is frozen. That freeze is permanent. It is the custody failure mode, not a recovery feature.
 
@@ -43,7 +43,7 @@ It is not a mode of Mode 1. Mode 1 state does not migrate. Domain `qvitrn-g2-key
 
 What Preview has indexed:
 
-1. **Threshold mint.** Two officers each open a hash commitment in the same mint. One officer does not mint.
+1. **Threshold mint.** Two officers each open a hash commitment in the same mint. Both preimages and both next secrets are witnesses of that one proof. The machine that builds it holds both. One officer does not mint.
 2. **Supply cap.** The constructor stores the cap. Issued is 1 of 100.
 3. **Allowlist.** Compliance changes the list. Compliance is not an officer. A transfer to an account that is not allowed is refused.
 4. **No delegate.** There is no allowance that is only an address.
@@ -70,7 +70,7 @@ Grade 2, on a Midnight network that the issuer's counsel has accepted in writing
 
 ## Load
 
-High load is a measured proving desk, not a slogan. One proof server with one worker produced the Grade 1 evidence in 1 hour 40 minutes, twelve actions, including dust waits. Plan on several minutes and hundreds of megabytes of prover key per state change. Parallelism is more proof servers, each with its own job, not a smaller claim about the circuit. Mode 2 was measured. Its spend key is 553 MB, larger than Mode 1. It is not the lighter path.
+High load is a measured proving desk, not a slogan. One proof server with one worker produced the Grade 1 evidence in 1 hour 40 minutes, twelve actions, including dust waits. Plan on several minutes and hundreds of megabytes of prover key per state change. Parallelism is more proof servers, each with its own job, not a smaller claim about the circuit. Mode 2's job printed 553M for the spend key. Mode 1's measured file is 553,678,623 bytes and prints as 529M. Mode 2 is the larger print. It is not the lighter path.
 
 ## Words that fail diligence
 

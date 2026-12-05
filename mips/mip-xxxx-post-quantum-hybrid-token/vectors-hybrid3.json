@@ -30,6 +30,10 @@
     "keyOf": "c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1",
     "registerMessage": "fab13fc9acbe6fd7541977e62d2a087b5d3734bde60225d711e92ed42f486c86",
     "intent_issue_25": "9f89be7b2ded2fa22c6a7d2891141a77315828f4b1d10e30c72fe40df445b72a",
+    "recipient": "0000000000000000000000000000000000000000000000000000000000000000",
+    "data": "0000000000000000000000000000000000000000000000000000000000000000",
+    "nextKey": "2222222222222222222222222222222222222222222222222222222222222222",
+    "ed25519_message": "The 32-byte Keccak-256 digest. ed25519Verify checks that digest, not the thirteen blocks in the clear.",
     "intent_layout": [
       "pad(qvitrn-hybrid-3)",
       "pad(midnight-preview)",
@@ -56,14 +60,17 @@
   "negative": [
     {
       "case": "empty next key",
+      "nextKey": "0000000000000000000000000000000000000000000000000000000000000000",
       "expect": "next key"
     },
     {
       "case": "next key equals current",
+      "nextKey": "c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1",
       "expect": "reused key"
     },
     {
       "case": "bad preimage",
+      "secret": "0808080808080808080808080808080808080808080808080808080808080808",
       "expect": "pq rejected"
     },
     {
