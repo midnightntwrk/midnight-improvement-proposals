@@ -16,11 +16,11 @@ A wallet that implements Mode 1 is conforming. Mode 2 is optional and is not lig
 
 1. Read the four registers from the indexer. Do not trust a local cache for a balance the user is about to spend.
 2. Generate the next secret before the proof starts.
-3. Write that secret to the OS keychain. If the write fails, Send stays disabled.
-4. Build the intent, prove it on a machine that can hold the prover key, and submit.
-5. Say, once, at setup: loss of this machine without the backup freezes the account. There is no issuer recovery.
+3. Write that secret to the OS keychain, or to a file of mode `0600` when the machine has no keychain. Seal an AES-256-GCM backup of that secret and of the ML-DSA-65 exit key. Read both back. Sync the directory. If any step fails, Send stays disabled and no proof starts.
+4. Build the intent, prove it on a machine that can hold the prover key, and submit only after step 3 succeeded.
+5. Say, once, at setup: a crash before the chain accepts the transaction does not freeze the account. Loss of the next secret after the chain has rotated does. There is no issuer recovery.
 
-Hold reads. It does not prove. A click that does not produce a proof is not a send. The Mode 1 spend key is about 529 MB and was proved on an 8 GB runner. A 4 GB browser tab is not that desk.
+Hold reads. It does not prove. A click that does not produce a proof is not a send. The 5 December Mode 1 spend key was 553,678,623 bytes. A phone does not hold that key, and this wallet does not send the witness to a remote prover.
 
 ## What the wallet refuses before broadcast
 
@@ -36,4 +36,4 @@ The chain refuses them too. The wallet refuses them so the user does not pay for
 
 ## Custody
 
-The next secret is stored before the spend is broadcast. `b458df18…` is the account that skipped that step. It is frozen. The rule is in [custody-note.md](./custody-note.md).
+The next secret is stored before the spend is broadcast. A crash before the chain accepts that broadcast does not freeze the account. `b458df18…` skipped the store. It is frozen. Run [47535183818](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47535183818) did not skip it: the runner wrote mode `0600` and sealed the backup before the prover was asked. The rule is in [custody-note.md](./custody-note.md).
