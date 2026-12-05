@@ -249,7 +249,7 @@ A mainnet deploy is this circuit at a new address. Preview history does not move
 
 When Compact ships `mlDsa65Verify`, Profile L is a new contract. It is not a rewrite of `f125cd8d…` or `8d15ef41…`. The wallet cuts an ML-DSA-65 key when it stores the next secret and seals that key in the same backup. Restoring the backup keeps the same key. The holder then opens the hash lock and spends to that public key. The contract address changes once. The key does not. Compact 0.37.0 cannot check that signature. Run 47535183818 did not use it. The chain lock today is the Keccak-256 preimage.
 
-This is not a bank moving client assets. The Compact proof is still Midnight's elliptic-curve zk-SNARK. A developer integrates it from [wallet.md](./mip-xxxx-post-quantum-hybrid-token/wallet.md). The public checker is [check-keyof.py](./mip-xxxx-post-quantum-hybrid-token/check-keyof.py). It does not use the prove runner.
+Grade 2 is the institutional grade, and it is indexed. A developer integrates it from [wallet.md](./mip-xxxx-post-quantum-hybrid-token/wallet.md). The public checker is [check-keyof.py](./mip-xxxx-post-quantum-hybrid-token/check-keyof.py). It does not use the prove runner. The Compact proof is still Midnight's elliptic-curve zk-SNARK. The wallet's ML-DSA-65 key is not that proof. It is the exit key the holder already holds.
 
 The #461 desk remains application software. It is not Grade 2. A classical admin key that can freeze accounts or replace the verifier is a failure of this standard, not a feature of it.
 

@@ -22,4 +22,4 @@ The indexer maintenance authority is `{ "threshold": 1, "counter": 1, "committee
 
 An empty committee cannot sign a verifier-key replacement. A later Compact compiler that changes the key cannot update this address. That is the point of the lock. A new compiler means a new deploy.
 
-The Compact proof is still an elliptic-curve zk-SNARK. This address is the institutional profile. It is not a bank moving client assets.
+The Compact proof is still an elliptic-curve zk-SNARK. This address is the institutional grade. The wallet implements ML-DSA-65 as the exit key. Compact does not check that signature.
