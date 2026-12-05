@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Independent keyOf checker for qvitrn-hybrid-3.
 
+Grade 2 at 8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a uses domain qvitrn-g2-key. That digest must not equal the Mode 1 digest.
+
 Does not use the prove runner, Compact, or a Midnight client.
 Encoding matches vectors-hybrid3.json:
   Bytes<32> is 32 raw bytes

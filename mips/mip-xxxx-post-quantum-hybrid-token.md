@@ -233,11 +233,21 @@ A mainnet deploy that skips the authority destruction is not this standard, even
 
 ## Institutional use
 
-Grade 1 is this Preview profile. Grade 2 and Grade 3 are not built. The definitions, the audience table, and the sentences that fail diligence are in [institutional.md](./mip-xxxx-post-quantum-hybrid-token/institutional.md).
+Grade 1 is Mode 1 at `f125cd8d…`. Grade 2 is a different circuit. Mode 1 state does not migrate.
 
-`f125cd8d…` locks ownership. It does not run a treasury, a supply cap, an allowlist, or a threshold. Those four are one later circuit, not an application policy stacked on Mode 1. A bank, a lab, or a public issuer that needs them cannot cite this address. A developer implements Mode 1, or waits.
+The Compact 0.37.0 Grade 2 address is `8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a`. Job [47509190751](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47509190751). The Preview indexer shows:
 
-The #461 desk remains application software. It is not Grade 2. Grade 2 counts hash openings inside `spend`. A classical admin key that can freeze accounts or replace the verifier is a failure of this standard, not a feature of it.
+- two officers, `account-a` and `account-b`, each opening a Keccak-256 preimage in the same mint
+- a supply cap stored by the constructor
+- an allowlist change by `compliance`, which is not an officer
+- a holder spend by `account-user`
+- maintenance threshold 1, counter 1, committee length 0
+
+No key can replace the verifier on that address. The lock transaction id was not returned by the wallet. The state change is what the indexer shows. `17e5377d…` is the earlier separated deploy and still has a 1-of-1 key. Do not cite it as this profile. The rows are in [grade2-037.md](./mip-xxxx-post-quantum-hybrid-token/grade2-037.md).
+
+This is not a bank moving client assets. The Compact proof is still Midnight's elliptic-curve zk-SNARK. A developer integrates it from [wallet.md](./mip-xxxx-post-quantum-hybrid-token/wallet.md). The public checker is [check-keyof.py](./mip-xxxx-post-quantum-hybrid-token/check-keyof.py). It does not use the prove runner.
+
+The #461 desk remains application software. It is not Grade 2. A classical admin key that can freeze accounts or replace the verifier is a failure of this standard, not a feature of it.
 
 ## Motivation
 
