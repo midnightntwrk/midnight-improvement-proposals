@@ -1,18 +1,18 @@
 # Institutional grade
 
-This file says what a bank, a research lab, a public issuer, or another developer may rely on. It does not say the Preview contract is that system.
+This file says what a bank, a research lab, a public issuer, or another developer may rely on. It does not say the Preview contract is a production system.
 
 Mode 1 on `f125cd8d…` is a chain-enforced ownership lock for four asset classes. It is not a core banking system, not a settlement rail, not a private-payments product, and not a high-throughput network. Balances, owners, and data commitments are contract state. The indexer can read them. An auditor can recompute them. A user who wanted a shielded balance does not get one from this profile.
 
 ## Three grades
 
-Grade 1 is what Preview has indexed. Grade 2 is the next circuit. Grade 3 is a production deploy. Calling Grade 1 by a higher name is how this standard gets rejected in diligence.
+Grade 1 and Grade 2 are indexed on Midnight Preview. Grade 3 is a production deploy. Calling either Preview address a public launch is how this standard gets rejected in diligence.
 
 ### Grade 1 — chain-enforced ownership
 
 Already true of `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c`. Job [47347481270](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47347481270). Rows are in [claim-audit-hybrid3.md](./claim-audit-hybrid3.md).
 
-A state change is accepted only when the same transition opens the Keccak-256 preimage and verifies Ed25519 over the thirteen-block intent. The secret is not written. The commitment rotates. An empty next key and a reused next key are refused. `keyOf` binds this contract and this account. The constructor pins the only minter. The maintenance authority was replaced before `issue`, and that secret is not stored, so nobody can swap the spend verifier. There is no `approve` and no `draw`.
+A state change is accepted only when the same transition opens the Keccak-256 preimage and verifies Ed25519 over the thirteen-block intent. The secret is not written. The commitment rotates. An empty next key and a reused next key are refused. `keyOf` binds this contract and this account. The constructor pins the only minter. The maintenance authority was replaced before `issue`. There is no `approve` and no `draw`.
 
 The negative list in [vectors-hybrid3.json](./vectors-hybrid3.json) is the developer contract: empty next key, reused key, bad preimage, flipped Ed25519 bit, wrong chain, wrong contract, nonce replay, non-minter issue, wrong minter key, commitment from another contract.
 
@@ -20,40 +20,53 @@ Who Grade 1 is for: a lab reproducing the indexer rows, and a wallet implementin
 
 `b458df18…` is also Grade 1 for a single fungible issue, and then the next preimage was not kept, so the minter is frozen. That freeze is permanent. It is the custody failure mode, not a recovery feature.
 
-`19c218c8…`, hybrid-1, and hybrid-2 are not Grade 1. Do not cite them in a diligence pack.
+`19c218c8…`, hybrid-1, and hybrid-2 are not Grade 1. Do not cite them in a diligence pack. `17e5377d…` still has a 1-of-1 maintenance key. Do not cite it as the locked profile.
 
-### Grade 2 — institutional circuit
+### Grade 2 — institutional circuit, indexed on Preview
 
-Source is [qvitrn-grade2.compact](./qvitrn-grade2.compact). Compact 0.36.1 accepts it (`compactc 0.36.1 --skip-zk`, language 0.28.0). Proving keys are not built. There is no Preview address. It is not indexed. It is not a mode of Mode 1, and Mode 1 state does not migrate. Calling this institutional before the rows below are indexed is still false.
+Address `8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a`. Compact 0.37.0. Job [47509190751](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47509190751). Source is [qvitrn-grade2.compact](./qvitrn-grade2.compact). Evidence is [grade2-037.md](./grade2-037.md).
 
-The worked `keyOf` for the dummy inputs in [vectors-grade2.json](./vectors-grade2.json) is `56474fba91eefcde37679de10cdc0213ea9f56627739412504792b3569f0a590`. It uses domain `qvitrn-g2-key`. The Mode 1 value `c734ab74…` does not open it.
+The indexer shows threshold 1, counter 1, and a committee of length 0. No key can replace the verifier. That is a chain fact, not a claim that a secret was thrown away. Names in state: `account-a`, `account-b`, `compliance`, `account-user`. Compliance is not an officer. Cap 100. Issued 1. The holder transferred 1.
 
-A profile may be called institutional only after Preview has indexed all of the following, in one contract, with the same hash lock as Mode 1:
+| Step | Transaction |
+|---|---|
+| Deploy | `0099d25d516d07e1222dc8235296470075c759173f5a2df91c1c537ee3f26a3f9c` |
+| Register officer A | `0011bb51d47f52b0ac818c80802fb479f239311eed9cb6d35b938a470876b4e4b9` |
+| Register officer B | `001a9b633da7b4a318d1b1a6fe43155094e7c98b78a08729d8e47f10d6028c48b9` |
+| Register compliance | `00d77224bbbb4e80c3e781063683594f45a5fcf5835d1ab7e51cfe3fd3710aa1b4` |
+| Register account-user | `001b3210f9c2836bdc4fda7f374d53ca196144fb75646368033396662640e614bd` |
+| Allow account-user | `00c037dee175d0c6c87cc991d6c700e32334d4b432d737851d8d3b97d497c7ce0a` |
+| Two-officer mint of 1 | `00921edf0f81709ee6620aa88c446f46508760840641f131ed053618f1855a8e90` |
+| Holder transfer of 1 | `00525e4572d62979f9b17710063d8f64a272d2aad7b264cc6edfb07e108b897cc9` |
 
-1. **Threshold mint.** `issue`, `nft-mint`, and `sft-mint` succeed only when at least `threshold` distinct officers each open their own hash commitment in that transition. One officer does not mint. Publishing an Ed25519 point is not enough. This replaces the single minter. The #461 desk does not count: Compact does not verify ML-DSA-65, and Mode 1 stores no officer set.
-2. **Supply cap.** The constructor stores the cap. `issue` and `sft-mint` refuse a quantity that would pass it. Unlimited mint is not an institutional token.
-3. **Allowlist.** A transfer or a move refuses a recipient that is not in the current allowlist commitment. The allowlist changes only when a compliance officer opens a hash commitment. A classical Schnorr key must not be able to edit it, and must not be able to replace the verifier. KYC stays off the ledger. The chain checks membership, not a person's name.
-4. **No delegate without a preimage.** If a spender is added, that spender opens a hash commitment in the same transition. An allowance that is only an address is rejected by this standard.
-5. **No recovery backdoor.** A lost next preimage freezes that account. Grade 2 does not add an admin who can move it. Custody of the next secret is an operational control, done before the transaction is broadcast, by splitting that secret across two officers. The chain cannot undo a loss.
-6. **Its own vectors and its own Preview address.** Domain strings differ from `qvitrn-hybrid-3`. Existing Mode 1 state does not migrate.
+It is not a mode of Mode 1. Mode 1 state does not migrate. Domain `qvitrn-g2-key`. The Mode 1 value `c734ab74…` does not open it. The worked `keyOf` in [vectors-grade2.json](./vectors-grade2.json) is `56474fba91eefcde37679de10cdc0213ea9f56627739412504792b3569f0a590`.
 
-Until those six are indexed, the sentence "institutional grade" is false.
+What Preview has indexed:
+
+1. **Threshold mint.** Two officers each open a hash commitment in the same mint. One officer does not mint.
+2. **Supply cap.** The constructor stores the cap. Issued is 1 of 100.
+3. **Allowlist.** Compliance changes the list. Compliance is not an officer. A transfer to an account that is not allowed is refused.
+4. **No delegate.** There is no allowance that is only an address.
+5. **No recovery.** A lost next preimage freezes that account. There is no admin who can move it.
+6. **Its own address.** `8d15ef41…`. Not `f125cd8d…`.
+
+Indexed is not launched. A bank does not move client assets on Preview. The Compact proof is still an elliptic-curve zk-SNARK. No second developer has shipped a wallet against this address.
 
 ### Grade 3 — production
 
-Grade 2, on a Midnight network that the issuer's counsel has accepted in writing, at a new address, with the authority destroyed before the first mint, a chain word that is not `midnight-preview`, and a second implementation that recomputes `keyOf` and reads the indexer. Two further sentences have to stay true or the deploy is not this standard:
+Grade 2, on a Midnight network that the issuer's counsel has accepted in writing, at a new address, with the empty committee in place before the first mint, a chain word that is not `midnight-preview`, and a second implementation that recomputes `keyOf` and reads the indexer. Two further sentences have to stay true or the deploy is not this standard:
 
 - The spend proof is still an elliptic-curve zk-SNARK until Midnight replaces the prover. Deploying Grade 2 to mainnet does not change that.
 - The Keccak-256 preimage does not need a rewrite when the prover changes. The stored Ed25519 point does not become post-quantum. A change of `keyOf` is a new profile.
 
 ## What each audience does now
 
-| Audience | Use Grade 1 for | Do not use it for |
+| Audience | Use now | Do not use it for |
 |---|---|---|
-| Research lab | Recompute `keyOf`, rebuild the thirteen-block intent, read the twelve indexer rows on `f125cd8d…`. The worked `keyOf` in the vector file is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`. | A claim that the lab verified ML-DSA-65 or a post-quantum proof. |
-| Community developer | Implement Mode 1 only. Refuse the ten negative cases. Ship one profile. | Mode 2 as the canonical rule. It is indexed at `7e676d25…` and is optional. A wallet may implement it, but a wallet that implements only Mode 1 is conforming. |
-| Bank or public issuer | Diligence on the ownership lock: harvest of a signing key does not open the commitment; a forged Ed25519 signature does not either; the verifier key cannot be swapped on `f125cd8d…`. | Client assets, RWA cap tables, or a government register. Those need Grade 2. |
-| Proving desk | One 8 GB machine, one worker, the measured job above. Publish seconds, peak RSS, and proof bytes for each new circuit. | A phone, a 4 GB box, or a promise of market-wide throughput. |
+| Research lab | Recompute `keyOf`, rebuild the thirteen-block intent, read the indexer rows on `f125cd8d…` and `8d15ef41…`. The Mode 1 worked value is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`. | A claim that the lab verified ML-DSA-65 or a post-quantum proof. |
+| Community developer | Implement Mode 1, or Grade 2 at `8d15ef41…`. Refuse the negative cases. Ship one profile. | The hash-only measurement contract. A wallet that implements only Mode 1 is conforming. Mode 2 at `7e676d25…` is optional and is not lighter. |
+| Bank or public issuer | Read Grade 2: two officers, a cap, a separate compliance account, and a committee of length 0. | Client assets. Preview is not a production ledger. |
+| Proving desk | One machine with about 16 GB. Publish seconds, peak RSS, and proof bytes. | A phone, a 4 GB box, or a promise of market-wide throughput. |
 
 ## Load
 
@@ -64,10 +77,11 @@ High load is a measured proving desk, not a slogan. One proof server with one wo
 Do not write these:
 
 - "100% post-quantum" or "the proof is post-quantum."
-- "Bank-grade", "institutional", or "public-sector ready" about `f125cd8d…`.
+- "Bank-grade", "public launch", or "developers have adopted this" about either Preview address.
 - "High throughput" or "phone wallet."
 - "The #461 desk is enforced."
 - "Mode 2 is canonical, lighter, or a phone path." It is indexed at `7e676d25…`. The spend key is 553 MB.
 - "A lost key can be recovered by the issuer."
+- "Grade 2 has no Preview address." It does: `8d15ef41…`.
 
-The sentence that survives is: ownership is a one-time Keccak-256 preimage, checked in the same Compact transition as Ed25519, and the verifier cannot be replaced after the authority is destroyed.
+The sentence that survives is: ownership is a one-time Keccak-256 preimage, checked in the same Compact transition as Ed25519, and on Grade 2 no key can replace the verifier.
