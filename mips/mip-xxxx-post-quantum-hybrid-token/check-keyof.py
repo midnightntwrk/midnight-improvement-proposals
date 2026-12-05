@@ -61,14 +61,39 @@ def check() -> list[str]:
         failures.append(f"wordOf(25) {word} != {WORD_25}")
 
     current = key_of(contract, account, secret)
-    empty = bytes(32)
-    if empty != bytes(32) or empty == current:
+    fresh = bytes.fromhex("22" * 32)
+
+    def next_key_allowed(nxt: bytes) -> bool:
+        return nxt != bytes(32) and nxt != current
+
+    if next_key_allowed(bytes(32)):
         failures.append("empty next key was not refused")
-    if current == current and current.hex() == WORKED:
-        # a wallet must refuse nextKey == current; the checker records that rule
-        pass
-    else:
-        failures.append("reused commitment rule not stated")
+    if next_key_allowed(current):
+        failures.append("reused commitment was not refused")
+    if not next_key_allowed(fresh):
+        failures.append("a fresh next key was refused")
+
+    word = keccak256((25).to_bytes(8, "little"))
+    intent = b"".join(
+        [
+            pad("qvitrn-hybrid-3"),
+            pad("midnight-preview"),
+            contract,
+            account,
+            pad("qvitrn"),
+            pad("fungible"),
+            pad("state-0"),
+            bytes(32),
+            bytes(32),
+            pad("issue"),
+            word,
+            pad("nonce-0"),
+            fresh,
+        ]
+    )
+    got_intent = keccak256(intent).hex()
+    if got_intent != "9f89be7b2ded2fa22c6a7d2891141a77315828f4b1d10e30c72fe40df445b72a":
+        failures.append(f"worked intent {got_intent}")
 
     other_contract = bytes.fromhex("22" * 32)
     cross = key_of(other_contract, account, secret)

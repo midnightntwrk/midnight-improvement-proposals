@@ -72,14 +72,14 @@ The script's `deployTx` field was null on that job because `idOf` did not read `
 - `keyOf` binds `kernel.self().bytes` and the account. A commitment from hybrid-1 or hybrid-2 does not open a hybrid-3 account.
 - Every spend requires a fresh next commitment. An empty next key, or a next key equal to the current one, is refused.
 - The constructor pins the minter account name and its Ed25519 public key. Only that name may issue, and only with the pinned key.
-- The classical Schnorr maintenance authority must be rotated to a destroyed key before any issue. `f125cd8d…` and `b458df18…` did. `19c218c8…` did not.
+- The constructor pins the minter account name and its Ed25519 public key. Only that name may issue, and only with the pinned key. The maintenance update on `f125cd8d…` and `b458df18…` left one Schnorr key. It did not leave an empty committee. `19c218c8…` did not replace its key.
 - No `approve` or `draw`. Delegated spend is out of scope.
 - No officer threshold. The #461 desk is application governance.
 
 ## What is not evidenced
 
 - A spend by the account named `user`. It registered and holds nothing. The holder proof is `account-user`, above.
-- A 4 GB phone or browser proving either spend. Mode 1's prover key is about 529 MB. Mode 2's is 553 MB.
+- A 4 GB phone or browser proving either spend. The measured Mode 1 spend key is 553,678,623 bytes (`ls -h` prints 529M). Mode 2's job printed `553M`, which is a larger `ls -h` figure, not that byte count.
 - Mainnet. A post-quantum zk proof. ML-DSA-65 inside the circuit.
 
 Mode 2 (`qvitrn-rev-3`) is indexed at `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2`, job [47417212317](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47417212317). It is optional, not canonical, and not lighter. The second account there registered and did not spend. Hashes are in [rev-status.md](./rev-status.md).

@@ -9,7 +9,7 @@ Address `8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a`.
 | Step | Transaction |
 |---|---|
 | Deploy | `0099d25d516d07e1222dc8235296470075c759173f5a2df91c1c537ee3f26a3f9c` |
-| Maintenance lock | state only. Threshold 1, counter 1, committee length 0. The wallet did not return a transaction id. |
+| Maintenance lock | indexer hash `901f143280ace79c57c9b60f05e70f533421f1b33d9813dc3c2e4f05cf493c50`, block 407855. A `ContractUpdate` on this address. |
 | Register officer A | `0011bb51d47f52b0ac818c80802fb479f239311eed9cb6d35b938a470876b4e4b9` |
 | Register officer B | `001a9b633da7b4a318d1b1a6fe43155094e7c98b78a08729d8e47f10d6028c48b9` |
 | Register compliance | `00d77224bbbb4e80c3e781063683594f45a5fcf5835d1ab7e51cfe3fd3710aa1b4` |
