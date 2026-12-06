@@ -1,5 +1,16 @@
 # Run log
 
+## 2026-12-07 Grade 2 history and tester path
+
+- Indexer https://indexer.preview.midnight.network/api/v4/graphql
+- Grade 2 8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a: committee length 0, threshold 1, counter 1.
+- DEPLOY tx fa524a9f20d6bab230898c5860101bd9bd6e43b9db413c4cc4ef9e57a5c0ec6e block 407852.
+- UPDATE tx 901f143280ace79c57c9b60f05e70f533421f1b33d9813dc3c2e4f05cf493c50 block 407855. That is the one maintenance update.
+- Current state sha256 4d353d7c9a9aec3569d2677034c232372e0168b264fb029aed1abb0ed5abc705. Different from deploy and from the update. Later calls changed the ledger. Verifier-key hashes were not extracted from the state blob.
+- qvitrn-mode1 this run: 39 tests pass; keyOf matched; check-evidence found 80, missing 0.
+- hybrid-4s still type-check only. No full compile, no circuit tests, no deploy.
+
+
 ## 2026-12-06 Option S compile
 
 Evidence levels: model tests L1, compiler acceptance L2. No circuit execution (L3). No Preview deploy (L4).
