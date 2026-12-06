@@ -44,7 +44,7 @@ npm run check-evidence
 
 Steps 1 to 7 of that guide send nothing. Step 8 is one wallet and one evidence file: one fee wallet pays the fees, two Mode 1 names are contract entries, one issue, one spend, one `evidence/runs-<date>.json`. `npm run check-evidence` exits 1 unless that record says `feeWallets: 1` and `token` is `fungible`. Step 8 has not been sent from that repo yet, so it is not evidence until a tester's indexer hashes are in the file.
 
-The desk to open is `npm run desk` in that repo, or [qvitrn-mode1-desk.netlify.app](https://qvitrn-mode1-desk.netlify.app/). The older page at qvitrn-standard.netlify.app does not send, and its keyOf line does not match the published vector.
+The desk to open is `npm run desk` in that repo, or either hosted copy: [qvitrn-mode1-desk.netlify.app](https://qvitrn-mode1-desk.netlify.app/) and [qvitrn-standard.netlify.app](https://qvitrn-standard.netlify.app/). Both are the same review build. Send stays disabled and says it is not built. The page does not prove, sign or submit, and it holds no secret.
 
 ## Abstract
 
