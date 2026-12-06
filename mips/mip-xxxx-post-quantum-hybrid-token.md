@@ -29,6 +29,23 @@ License: Apache-2.0
  limitations under the License.
 -->
 
+## How to test
+
+Testers and reviewers use the same public repo: [BikramBiswas786/qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1). The setup guide is [SETUP.md](https://github.com/BikramBiswas786/qvitrn-mode1/blob/main/SETUP.md). Midnight Preview only.
+
+```sh
+git clone https://github.com/BikramBiswas786/qvitrn-mode1.git && cd qvitrn-mode1
+npm install
+npm test
+npm run keyof
+npm run read-preview
+npm run check-evidence
+```
+
+Steps 1 to 7 of that guide send nothing. Step 8 is one wallet and one evidence file: one fee wallet pays the fees, two Mode 1 names are contract entries, one issue, one spend, one `evidence/runs-<date>.json`. `npm run check-evidence` exits 1 unless that record says `feeWallets: 1` and `token` is `fungible`. Step 8 has not been sent from that repo yet, so it is not evidence until a tester's indexer hashes are in the file.
+
+The desk to open is `npm run desk` in that repo, or [qvitrn-mode1-desk.netlify.app](https://qvitrn-mode1-desk.netlify.app/). The older page at qvitrn-standard.netlify.app does not send, and its keyOf line does not match the published vector.
+
 ## Abstract
 
 This draft's chain-enforced profile is `qvitrn-hybrid-3`. A fungible balance, an NFT owner, a semi-fungible quantity, or a data commitment changes only when one Compact transition accepts both of these over the same intent:
