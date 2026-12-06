@@ -1,0 +1,22 @@
+{
+  "profile": "qvitrn-hybrid-4s",
+  "evidenceLevel": "L2",
+  "compiled": true,
+  "provingKeys": false,
+  "deployed": false,
+  "compiler": "0.37.0",
+  "compilerCommit": "60d8bf03033698ffcad47d905f861fcfae639859",
+  "languageVersion": "0.29.0",
+  "runtimeVersion": "0.22.0",
+  "skipZk": true,
+  "domains": {
+    "accountSeed": "qvitrn-account-seed4",
+    "account": "qvitrn-account4",
+    "key": "qvitrn-hybrid-key4",
+    "scheme": "ed25519"
+  },
+  "account": "keccak256(pad32(qvitrn-account4) || keccak256(pad32(qvitrn-account-seed4) || secret0))",
+  "names": "client-local label, not in the base contract",
+  "schemeOf": "pad32(ed25519) written at register",
+  "note": "Compile used --skip-zk. No proving key. No Preview transaction. Model tests are L1. Compiler acceptance is L2."
+}

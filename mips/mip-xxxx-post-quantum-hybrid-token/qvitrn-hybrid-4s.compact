@@ -1,0 +1,263 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Profile qvitrn-hybrid-4s. Option S. Model written 2026-12-06.
+// hybrid-3 at f125cd8d is unchanged. The key-bytes hybrid-4 file is superseded.
+// Account id is derived from secret0, not from Ed25519 bytes.
+// accountSeed = keccak256(pad(32, "qvitrn-account-seed4") || secret0)
+// account = keccak256(pad(32, "qvitrn-account4") || accountSeed)
+// Names are not stored. schemeOf is set to pad(32, "ed25519") at register.
+//
+// D2. This source cannot constrain the maintenance authority. A conforming
+// deploy is an empty committee with threshold >= 1. The checker refuses any
+// other state. A destroyed key is not that state.
+//
+// D4. issue and transfer require the fungible asset id and an empty token id.
+// Additions assert no wrap before the Uint<64> cast. cursor replaces the
+// duplicate nonceOf and stateOf fields. The intent still carries both words,
+// and both words are that one field.
+
+witness pqSecret(): Bytes<32>;
+witness nextSecret(): Bytes<32>;
+
+export ledger keyHash: Map<Bytes<32>, Bytes<32>>;
+export ledger edPk: Map<Bytes<32>, Curve25519Point>;
+export ledger schemeOf: Map<Bytes<32>, Bytes<32>>;
+export ledger cursor: Map<Bytes<32>, Bytes<32>>;
+export ledger balances: Map<Bytes<32>, Uint<64>>;
+export ledger nfts: Map<Bytes<32>, Bytes<32>>;
+export ledger lots: Map<Bytes<32>, Uint<64>>;
+export ledger records: Map<Bytes<32>, Bytes<32>>;
+export ledger recordOwners: Map<Bytes<32>, Bytes<32>>;
+export ledger minterPk: Curve25519Point;
+export ledger minterAccount: Bytes<32>;
+
+constructor(minterKey: Curve25519Point, minterAccountIn: Bytes<32>) {
+  assert(disclose(minterAccountIn) != pad(32, ""), "empty minter account");
+  minterPk = disclose(minterKey);
+  minterAccount = disclose(minterAccountIn);
+}
+
+export pure circuit keyOf(contractId: Bytes<32>, account: Bytes<32>, secret: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-hybrid-key4"), contractId, account, secret]);
+}
+
+export pure circuit accountSeed(secret0: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<2, Bytes<32>>>([pad(32, "qvitrn-account-seed4"), secret0]);
+}
+
+export pure circuit accountOf(secret0: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<2, Bytes<32>>>([pad(32, "qvitrn-account4"), accountSeed(secret0)]);
+}
+
+export pure circuit registerMessage(contractId: Bytes<32>, account: Bytes<32>, keyHashIn: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-hybrid-reg4"), contractId, account, keyHashIn]);
+}
+
+export pure circuit wordOf(value: Uint<64>): Bytes<32> {
+  return keccak256<Uint<64>>(value);
+}
+
+export pure circuit lotOf(account: Bytes<32>, token: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<2, Bytes<32>>>([account, token]);
+}
+
+export pure circuit intentOf(
+  chain: Bytes<32>,
+  contractId: Bytes<32>,
+  account: Bytes<32>,
+  asset: Bytes<32>,
+  tokenId: Bytes<32>,
+  previous: Bytes<32>,
+  recipient: Bytes<32>,
+  data: Bytes<32>,
+  op: Bytes<32>,
+  amount: Bytes<32>,
+  nonceWord: Bytes<32>,
+  nextKey: Bytes<32>
+): Bytes<32> {
+  return keccak256<Vector<13, Bytes<32>>>([
+    pad(32, "qvitrn-hybrid-4"),
+    chain,
+    contractId,
+    account,
+    asset,
+    tokenId,
+    previous,
+    recipient,
+    data,
+    op,
+    amount,
+    nonceWord,
+    nextKey
+  ]);
+}
+
+export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>, sig: Ed25519Signature, pk: Curve25519Point): [] {
+  const here = disclose(kernel.self().bytes);
+  const accountPublic = disclose(account);
+  const keyPublic = disclose(keyHashIn);
+  assert(accountOf(pqSecret()) == accountPublic, "account id");
+  assert(!keyHash.member(accountPublic), "already registered");
+  assert(keyPublic != pad(32, ""), "empty key");
+  assert(keyOf(here, accountPublic, pqSecret()) == keyPublic, "pq rejected");
+  assert(ed25519Verify<32>(registerMessage(here, accountPublic, keyPublic), sig, pk), "Ed25519 rejected");
+  if (accountPublic == minterAccount) {
+    assert(pk == minterPk, "minter key");
+  }
+  keyHash.insert(accountPublic, keyPublic);
+  edPk.insert(accountPublic, disclose(pk));
+  schemeOf.insert(accountPublic, disclose(pad(32, "ed25519")));
+  cursor.insert(accountPublic, disclose(pad(32, "cursor-0")));
+}
+
+export circuit spend(
+  chain: Bytes<32>,
+  contractId: Bytes<32>,
+  account: Bytes<32>,
+  asset: Bytes<32>,
+  tokenId: Bytes<32>,
+  recipient: Bytes<32>,
+  data: Bytes<32>,
+  op: Bytes<32>,
+  amount: Uint<64>,
+  nextKey: Bytes<32>,
+  sig: Ed25519Signature,
+  pk: Curve25519Point
+): [] {
+  const chainPublic = disclose(chain);
+  const contractPublic = disclose(contractId);
+  const accountPublic = disclose(account);
+  const assetPublic = disclose(asset);
+  const tokenPublic = disclose(tokenId);
+  const recipientPublic = disclose(recipient);
+  const dataPublic = disclose(data);
+  const opPublic = disclose(op);
+  const amountPublic = disclose(amount);
+  const nextKeyPublic = disclose(nextKey);
+  const here = disclose(kernel.self().bytes);
+  assert(contractPublic == here, "contract");
+  assert(keyHash.member(accountPublic), "not registered");
+  assert(pk == edPk.lookup(accountPublic), "ed key");
+  const current = keyHash.lookup(accountPublic);
+  assert(keyOf(here, accountPublic, pqSecret()) == current, "pq rejected");
+  assert(keyOf(here, accountPublic, nextSecret()) == nextKeyPublic, "next open");
+  assert(nextKeyPublic != pad(32, ""), "next key");
+  assert(nextKeyPublic != current, "reused key");
+  const previous = cursor.lookup(accountPublic);
+  const intent = intentOf(
+    chainPublic,
+    contractPublic,
+    accountPublic,
+    assetPublic,
+    tokenPublic,
+    previous,
+    recipientPublic,
+    dataPublic,
+    opPublic,
+    wordOf(amountPublic),
+    previous,
+    nextKeyPublic
+  );
+  assert(ed25519Verify<32>(intent, sig, pk), "Ed25519 rejected");
+  const issue = pad(32, "issue");
+  const transfer = pad(32, "transfer");
+  const nftMint = pad(32, "nft-mint");
+  const nftMove = pad(32, "nft-move");
+  const sftMint = pad(32, "sft-mint");
+  const sftMove = pad(32, "sft-move");
+  const dataSet = pad(32, "data-set");
+  const dataMove = pad(32, "data-move");
+  const fungible = pad(32, "fungible");
+  assert(
+    opPublic == issue || opPublic == transfer || opPublic == nftMint || opPublic == nftMove
+    || opPublic == sftMint || opPublic == sftMove || opPublic == dataSet || opPublic == dataMove,
+    "op"
+  );
+  if (opPublic == issue || opPublic == transfer) {
+    assert(assetPublic == fungible, "asset");
+    assert(tokenPublic == pad(32, ""), "token");
+  }
+  if (opPublic == issue) {
+    assert(accountPublic == minterAccount, "not minter");
+    assert(pk == minterPk, "minter key");
+    assert(amountPublic > 0, "amount");
+    const held = balances.member(accountPublic) ? balances.lookup(accountPublic) : 0;
+    assert(held + amountPublic >= held, "overflow");
+    balances.insert(accountPublic, disclose((held + amountPublic) as Uint<64>));
+  }
+  if (opPublic == transfer) {
+    assert(amountPublic > 0, "amount");
+    assert(recipientPublic != pad(32, ""), "recipient");
+    assert(recipientPublic != accountPublic, "same account");
+    assert(keyHash.member(recipientPublic), "recipient key");
+    const held = balances.member(accountPublic) ? balances.lookup(accountPublic) : 0;
+    assert(amountPublic <= held, "balance");
+    const dest = balances.member(recipientPublic) ? balances.lookup(recipientPublic) : 0;
+    assert(dest + amountPublic >= dest, "overflow");
+    balances.insert(accountPublic, disclose((held - amountPublic) as Uint<64>));
+    balances.insert(recipientPublic, disclose((dest + amountPublic) as Uint<64>));
+  }
+  if (opPublic == nftMint) {
+    assert(accountPublic == minterAccount, "not minter");
+    assert(pk == minterPk, "minter key");
+    assert(tokenPublic != pad(32, ""), "token");
+    assert(!nfts.member(tokenPublic), "minted");
+    nfts.insert(tokenPublic, accountPublic);
+  }
+  if (opPublic == nftMove) {
+    assert(tokenPublic != pad(32, ""), "token");
+    assert(nfts.member(tokenPublic), "no nft");
+    assert(nfts.lookup(tokenPublic) == accountPublic, "not owner");
+    assert(recipientPublic != pad(32, ""), "recipient");
+    assert(recipientPublic != accountPublic, "same account");
+    assert(keyHash.member(recipientPublic), "recipient key");
+    nfts.insert(tokenPublic, recipientPublic);
+  }
+  if (opPublic == sftMint) {
+    assert(accountPublic == minterAccount, "not minter");
+    assert(pk == minterPk, "minter key");
+    assert(tokenPublic != pad(32, ""), "token");
+    assert(amountPublic > 0, "amount");
+    const id = lotOf(accountPublic, tokenPublic);
+    const held = lots.member(id) ? lots.lookup(id) : 0;
+    assert(held + amountPublic >= held, "overflow");
+    lots.insert(id, disclose((held + amountPublic) as Uint<64>));
+  }
+  if (opPublic == sftMove) {
+    assert(tokenPublic != pad(32, ""), "token");
+    assert(amountPublic > 0, "amount");
+    assert(recipientPublic != pad(32, ""), "recipient");
+    assert(recipientPublic != accountPublic, "same account");
+    assert(keyHash.member(recipientPublic), "recipient key");
+    const source = lotOf(accountPublic, tokenPublic);
+    const dest = lotOf(recipientPublic, tokenPublic);
+    const held = lots.member(source) ? lots.lookup(source) : 0;
+    assert(amountPublic <= held, "lot");
+    const got = lots.member(dest) ? lots.lookup(dest) : 0;
+    assert(got + amountPublic >= got, "overflow");
+    lots.insert(source, disclose((held - amountPublic) as Uint<64>));
+    lots.insert(dest, disclose((got + amountPublic) as Uint<64>));
+  }
+  if (opPublic == dataSet) {
+    assert(tokenPublic != pad(32, ""), "token");
+    assert(dataPublic != pad(32, ""), "data");
+    if (records.member(tokenPublic)) {
+      assert(recordOwners.lookup(tokenPublic) == accountPublic, "not owner");
+    }
+    records.insert(tokenPublic, dataPublic);
+    recordOwners.insert(tokenPublic, accountPublic);
+  }
+  if (opPublic == dataMove) {
+    assert(tokenPublic != pad(32, ""), "token");
+    assert(records.member(tokenPublic), "no data");
+    assert(recordOwners.lookup(tokenPublic) == accountPublic, "not owner");
+    assert(recipientPublic != pad(32, ""), "recipient");
+    assert(recipientPublic != accountPublic, "same account");
+    assert(keyHash.member(recipientPublic), "recipient key");
+    recordOwners.insert(tokenPublic, recipientPublic);
+  }
+  cursor.insert(accountPublic, disclose(intent));
+  keyHash.insert(accountPublic, nextKeyPublic);
+}
