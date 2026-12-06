@@ -1,5 +1,18 @@
 # Run log
 
+## 2026-12-07 proving machine
+
+The 4 GB figure is the sandbox, not the prover. Preview proofs run on the GitHub Actions runner in BikramBiswas786/qvitrn-prove-run. prove.sh frees preinstalled SDKs and adds 10 GB of swap before it compiles. evidence/runs.json in qvitrn-mode1 lists 13 Preview runs. The indexer check on 7 December 2026 found 80 transactions, missing 0.
+
+Compile-only job for hybrid-4s: commit 021561beeb1cbe0b5aa7e2fbf0c3618a8383da69 on qvitrn-prove-run, workflow compile-4s.yml, queued. It does not submit a transaction. Key sizes are not measured until that job finishes.
+
+Three operational criticisms, against the runs that already landed:
+
+- Freeze: run 47535183818 stored the next secret and a sealed backup before the proof. A failed write submits nothing. No issuer restore.
+- Phone: the Mode 1 prover key is 553,678,623 bytes on proof server 9.0.2. A phone does not load it. The prover is the GitHub runner or a desktop.
+- Lattice move: no automatic migration. The holder spends to a new contract. An automatic move would be an upgrade key.
+
+
 ## 2026-12-07 verifier-key comparison
 
 Grade 2 address 8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a. States deserialized with ledger-v9 ContractState. mint, register, allow and spend verifier keys are each 3225 bytes and have the same SHA-256 at deploy tx fa524a9f… block 407852, UPDATE tx 901f1432… block 407855, and the current state. The one maintenance update did not swap a verifier.
