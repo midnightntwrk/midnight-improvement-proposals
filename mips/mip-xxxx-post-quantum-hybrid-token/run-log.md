@@ -1,5 +1,18 @@
 # Run log
 
+## 2026-12-06 Option S compile
+
+Evidence levels: model tests L1, compiler acceptance L2. No circuit execution (L3). No Preview deploy (L4).
+
+- Compiler `compact compile +0.37.0 --skip-zk`. Compiler 0.37.0, commit 60d8bf03033698ffcad47d905f861fcfae639859, language 0.29.0, runtime 0.22.0. Proving keys were not generated.
+- Account formula unchanged: accountSeed = keccak256(pad("qvitrn-account-seed4") || secret0); account = keccak256(pad("qvitrn-account4") || accountSeed). Register asserts that hash equals the public account. The key-bytes hybrid-4 file is superseded and was not edited.
+- Model tests: `node --test model.test.mjs` — 15 pass, 0 fail. These do not execute the compiled circuit.
+- Indexer, queried this run at https://indexer.preview.midnight.network/api/v4/graphql. Grade 2 `8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a`: committee length 0, threshold 1, counter 1. Mode 1 `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c`: committee length 1, kind SCHNORR, threshold 1, counter 1.
+- In-place verifier replacement keeping state: not documented. No throwaway upgrade was run.
+- Moving a token between contracts: not documented. Migration stays a user-initiated move.
+- Not done: L3 circuit tests, Preview deploy, a new proving-time measurement, an audit, the owner submitting the PR form.
+
+
 Record of sources opened and results, 6 December 2026. No secret, seed or private key is in this file.
 
 ## Research
