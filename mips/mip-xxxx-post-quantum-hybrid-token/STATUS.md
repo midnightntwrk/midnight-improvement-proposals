@@ -28,3 +28,17 @@ Stage: A. A developer can clone the review repo, run the local tests, and check 
 - Grade 2 8d15ef41… queried on the Preview indexer: committee length 0, threshold 1, counter 1. One UPDATE exists: tx 901f143280ace79c57c9b60f05e70f533421f1b33d9813dc3c2e4f05cf493c50, block 407855. Deploy is tx fa524a9f20d6bab230898c5860101bd9bd6e43b9db413c4cc4ef9e57a5c0ec6e, block 407852. Current state sha256 4d353d7c9a9aec3569d2677034c232372e0168b264fb029aed1abb0ed5abc705. Verifier-key hash comparison was not done; the indexer state field is a ledger blob, not a named verifier key.
 - Public tester path, this run, from BikramBiswas786/qvitrn-mode1: npm test 39 pass; npm run keyof matched c734ab74…; npm run read-preview matched the three committees; npm run check-evidence printed found 80, missing 0, other-contract 0, unlisted 0. Send stays off. No new Preview spend.
 - Commit 9374a70 is unsigned. No signing key in this environment. No force-push.
+
+## 2026-12-07 verifier keys
+
+Grade 2 `8d15ef41…` verifier keys were read from the indexer state with `@midnightntwrk/ledger-v9` `ContractState.deserialize`. Each key is 3225 bytes. SHA-256 is the same at deploy (block 407852), at the one UPDATE (block 407855), and in the current state:
+
+| Circuit | SHA-256 |
+|---|---|
+| mint | `fc10257add5914315c76c0e718c1561cb6fea1f34696157178e45a01dfe5420c` |
+| register | `521f3826dee1629482e3a7dc88cbf37c459be805306c02a5acb45c321567d464` |
+| allow | `e4aa691108bb12ffb52b685bb942c270de490238d8628c8dd5c1e6511805ee09` |
+| spend | `f67204ea92d358615646e8a51a54ed3e9770ce04236803d4d99e62d3aa98e848` |
+
+The UPDATE did not replace a verifier. It is the maintenance-authority change already recorded (committee length 0, threshold 1, counter 1).
+
