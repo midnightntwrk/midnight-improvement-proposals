@@ -1,5 +1,10 @@
 # Run log
 
+## 2026-12-07 verifier-key comparison
+
+Grade 2 address 8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a. States deserialized with ledger-v9 ContractState. mint, register, allow and spend verifier keys are each 3225 bytes and have the same SHA-256 at deploy tx fa524a9f… block 407852, UPDATE tx 901f1432… block 407855, and the current state. The one maintenance update did not swap a verifier.
+
+
 ## 2026-12-07 Grade 2 history and tester path
 
 - Indexer https://indexer.preview.midnight.network/api/v4/graphql
