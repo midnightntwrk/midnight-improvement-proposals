@@ -1,0 +1,38 @@
+# Run log
+
+Record of sources opened and results, 6 December 2026. No secret, seed or private key is in this file.
+
+## Research
+
+**R1. Midnight post-quantum plan.** Opened https://midnight.network/blog/the-post-quantum-clock-and-midnights-path (4 December 2026). Midnight says the shielded ledger uses hash-based structures for ownership, coin commitments and spending authorization, and that those hash mechanisms do not rely on elliptic-curve math. It names Nightstream as research software that is not yet production-ready. It names MPS-0050 (post-quantum confidentiality for shielded note encryption, accepted in November) and MPS-0051 (post-quantum authorization for unshielded spending). It says the protocol architecture supports versioned signatures and proof systems. The same post says to deploy contracts with a maintenance authority so their keys can be upgraded. No delivery date is stated.
+
+**R2. Nightstream.** Opened https://github.com/LFDT-Nightstream/Nightstream/blob/main/README.md. The README says Nightstream is a research proving system (SuperNeo folding for CCS with HyperNova-style recursion), is not production-ready, and has not had an independent audit. Primitives named: Poseidon2 transcripts, Ajtai commitments, Akita compression (Keccak-family hashes for its own challenges). The owner's note records a reply: zk.golf has a test SHA-256 challenge; further hash challenges are paused; Nightstream is planned to be integrated into a ledger for Midnight; no timeline has been announced. The reply thread link is not in this repository. Do not write a date, a version, or the word mainnet for Nightstream.
+
+**R3. ZK-ACE.** Opened https://arxiv.org/abs/2603.07974 (v4 HTML). The paper proves knowledge of a hash opening of a high-entropy secret, binds the proof to a registered target, a transaction digest and a replay value, and says the account identifier is a hash of the root and not a verification key, so the identifier does not change when the installed signature algorithm moves from Ed25519 to ML-DSA. That matches hybrid-3's hash-opening ownership check and differs in that hybrid-3 also checks a classical Ed25519 signature in the same transition and rotates the commitment. The identifier design is the reason hybrid-4 derives the account id from the key bytes rather than a free-form name. No claim is made beyond those sentences.
+
+**R4. Maintenance authority.** Opened https://docs.midnight.network/guides/making-decision-on-contract-updatability and https://docs.midnight.network/guides/updatability. The default deploy is an empty committee with threshold 1, which no signature set can satisfy. A maintenance authority can insert or remove a verifier key, or replace itself, including by setting an empty committee. A reviewer reads the committee length and threshold from the indexer. Grade 2 address 8d15ef41… has committee length 0. Mode 1 f125cd8d… and Mode 2 7e676d25… have one key. A destroyed secret is not a chain fact and does not stop a quantum attacker.
+
+**R5. Versions.** Opened https://docs.midnight.network/relnotes/compact/toolchain-0.37.0 and the Compact releases page. Toolchain 0.36.1 maps to language 0.28.0. Toolchain 0.37.0 maps to language 0.29.0. qvitrn-hybrid-3.compact declares language_version 0.28.0. qvitrn-hybrid-4.compact declares language_version 0.29.0 and has not been compiled.
+
+**R6. Cross-contract.** Opened https://docs.midnight.network/compact/reference/writing. Compact names a cross-contract call as a path that discloses private data. A holder-signed exit that a new contract accepts is not specified as working on hybrid-3. Migration is a user-initiated move to a new contract. The on-chain claim depends on a lattice verifier that Compact 0.37.0 does not have. No upgrade key is added.
+
+**R7. Benchmark criteria.** Opened the Quantum Alliance coverage at https://sipo.tokyo/deep-dive-20261019-fa7af449. The alliance lists Midnight Foundation among its members and a working group on post-quantum zero-knowledge evaluation. No public evaluation criteria document was found. None public yet.
+
+## What landed on this branch
+
+| Commit | What |
+|---|---|
+| 87b98ba | threat-model.md |
+| 8132d6c | check-hybrid4.mjs (6 local tests) |
+| 3330f0e | qvitrn-hybrid-4.compact (not compiled, not deployed) |
+| 7a2b6c0 | draft institutional docs |
+
+hybrid-3 at f125cd8d… was not edited. The three defects a reviewer can see in that file (minter preimage not pinned, one-key maintenance authority, first-come names) remain on the indexed contract. They are addressed only in hybrid-4, which has no Preview transaction.
+
+## Not done
+
+- No independent audit.
+- No bug bounty is open.
+- No hybrid-4 compile, deploy, or Preview spend.
+- No new proving-time measurement. The existing Mode 1 figure is 553,678,623 bytes on proof server 9.0.2.
+- Nightstream reply thread link not recorded, because it is not in this repository.
