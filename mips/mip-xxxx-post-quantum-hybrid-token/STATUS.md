@@ -71,4 +71,15 @@ npm run hybrid4:deploy-gate
 
 Independent audit: still not started. Preprod: still no credential and no funded wallet. Institutional pilot: not signed. Mainnet: not authorized and not performed. This file does not change those gates.
 
+## 8 December 2026 indexer re-check
 
+qvitrn-mode1 commit `f629955`. `npm run check-evidence`: `found 92, missing 0, other-contract 0, unlisted 0`. `npm run keyof` matches `c734ab74…`. `npm run hybrid4:deploy-gate` exits 2.
+
+hybrid-4 stays off Preview. Compact 0.37.0: serialization is not yet supported for curve type Curve25519Point. A caller-supplied Bytes<32> is not proven equal to the Ed25519 point.
+
+hybrid-4s original `ca9d320d…`: register, issue, then run 47877376507 (register-holder, transfer 1, nft-mint).
+hybrid-4s second `36b1f29b…`: run 47885973884 (deploy, register, issue 25, transfer 1, nft-mint). Authority not replaced. Not hybrid-4.
+
+There is no hybrid-1 contract in the evidence index. hybrid-2 is `926856bd…`. hybrid-3 / Mode 1 baseline is `f125cd8d…`.
+
+The upstream PR description on midnightntwrk/midnight-improvement-proposals#462 could not be edited from this integration (403). This file is the updated how-to-test record on the fork branch.
