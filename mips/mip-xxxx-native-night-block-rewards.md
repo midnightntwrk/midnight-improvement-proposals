@@ -239,7 +239,7 @@ governance action writes a new version, within the limits of this section. The r
 ```
 RewardParametersV1 {
     version:                  u32,
-    activation_slot:          u64,
+    activation_epoch:         u32,
     initial_expansion_n:      u128,
     initial_expansion_d:      u128,
     reserve_allocation_n:     u128,
@@ -260,9 +260,12 @@ RewardParametersV1 {
 ```
 
 Versions form a gapless sequence: the first is 1, and governance MUST reject a new version whose
-`version` is not the latest version plus one or whose `activation_slot` is not later than the
-latest version's. Block records cite `parameters_version`, so each number names one version and the
-history is totally ordered.
+`version` is not the latest version plus one, whose `activation_epoch` is not later than the
+latest version's, or whose `activation_epoch` is not later than the Cardano epoch of the block that
+carries the governance action. A version applies to every block that belongs to Cardano epoch
+`activation_epoch` or to a later one, until the next version applies, so all blocks of one Cardano
+epoch cite the same `parameters_version`. Block records cite `parameters_version`, so each number
+names one version and the history is totally ordered.
 
 For the initial parameter version, `publication_hash` MUST identify the exact approved edition of
 the Midnight Tokenomics and Incentives Whitepaper. The digest and the initial values MUST be
