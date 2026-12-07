@@ -42,3 +42,33 @@ Grade 2 `8d15ef41…` verifier keys were read from the indexer state with `@midn
 
 The UPDATE did not replace a verifier. It is the maintenance-authority change already recorded (committee length 0, threshold 1, counter 1).
 
+## 2026-12-07 evening, review repo 11a2a21
+
+Re-ran on the public review repo, not on this MIP text:
+
+```sh
+npm test
+npm run keyof
+npm run read-preview
+npm run check-evidence
+npm run compile:mode1
+npm run compile:mode2
+npm run compile:grade2
+npm run compile:token1
+npm run compile:hybrid4
+npm run compile:hybrid4s
+npm run compile:fungible1
+npm run compile:nft1
+npm run compile:nftauth1
+npm run compile:sftet1
+npm run compile:governance1
+npm run hybrid4:deploy-gate
+```
+
+`npm test` was 25 pass then 67 pass, fail 0. `keyof` matched `c734ab74…`. `read-preview` still shows Mode 1 committee length 1, Mode 2 committee length 1, Grade 2 committee length 0. `check-evidence` printed `found 83, missing 0, other-contract 0, unlisted 0`. The three rows after the earlier `found 80` line are the hybrid-4s deploy, register, and issue on `ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39` (register block 436643, issue block 436694). No second deploy. Authority was not replaced. There is no transfer spend. The sentence above that says hybrid-4s is not deployed is out of date for that limited scope.
+
+`npm run hybrid4:deploy-gate` exits 2. Compact 0.37.0 rejects `pk.x` and `pk.bytes` (`expected structure type, received Curve25519Point`). hybrid-4 stays undeployed because the account id and the signing key are not bound. That is the close condition. A Preview deploy of hybrid-4 would not fix it.
+
+Independent audit: still not started. Preprod: still no credential and no funded wallet. Institutional pilot: not signed. Mainnet: not authorized and not performed. This file does not change those gates.
+
+
