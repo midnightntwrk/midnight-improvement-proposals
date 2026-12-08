@@ -311,11 +311,14 @@ Block time stays on Midnight. `gamma` is `ms_per_year / slot_duration_ms`, where
 31,536,000,000, a year of 365 days, as in the reserve MIP, and `R` is derived from `R_a` and `gamma`. A change of slot duration MUST rescale `gamma` and `R` in the same runtime upgrade, so that
 `R * gamma = R_a` still holds, and the Cardano release does not move. Such a change MUST take effect
 at a release-interval boundary and only to a slot duration that divides the reserve MIP's
-`release_interval_ms`, which keeps the release covering what Midnight can draw. A parameter version
-that only rescales `R` and `gamma` this way is not a monetary change. `initial_reward_reserve` and
-the denomination are constants of the chain specification (**Terminology and units**), compiled into
-the client, and change only through a runtime upgrade. A later parameter version records the hash of
-its governing published source in `publication_hash` and that of its approved governance action in
+`release_interval_ms`, which keeps the release covering what Midnight can draw. The new slot
+duration applies from the first slot of the first Midnight epoch of Cardano epoch `activation_epoch`
+of the version that rescales `R` and `gamma`, and governance MUST reject that version if this slot
+does not start at a release-interval boundary. A parameter version that only rescales `R` and
+`gamma` this way is not a monetary change. `initial_reward_reserve` and the denomination are
+constants of the chain specification (**Terminology and units**), compiled into the client, and
+change only through a runtime upgrade. A later parameter version records the hash of its governing
+published source in `publication_hash` and that of its approved governance action in
 `governance_action_hash`; it cannot alter a finalized or settled Cardano epoch.
 
 The parameters and their complete activation history are available through the runtime API and
