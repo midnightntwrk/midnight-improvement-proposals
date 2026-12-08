@@ -83,3 +83,16 @@ hybrid-4s second `36b1f29b…`: run 47885973884 (deploy, register, issue 25, tra
 There is no hybrid-1 contract in the evidence index. hybrid-2 is `926856bd…`. hybrid-3 / Mode 1 baseline is `f125cd8d…`.
 
 The upstream PR description on midnightntwrk/midnight-improvement-proposals#462 could not be edited from this integration (403). This file is the updated how-to-test record on the fork branch.
+
+
+## 2026-12-08 reviewer release
+
+Preview reviewer release. Maintenance locks pending. Negative probes pending. Not audited.
+
+The review repo is BikramBiswas786/qvitrn-mode1 tag `preview-reviewer-2026-12-08` (commit `b2f0978`). How to test: `docs/testing/README.md`. Status issue: https://github.com/BikramBiswas786/qvitrn-mode1/issues/16
+
+`npm run check-evidence` on that tag: found 92, missing 0, other-contract 0, unlisted 0. `npm run hybrid4:deploy-gate` exits 2. hybrid-4 stays refused. hybrid-5 is not started.
+
+Mode 1 `f125cd8d…`, Mode 2 `7e676d25…`, and both hybrid-4s contracts are still a one-key committee. That replacement has not been sent. Grade 2 `8d15ef41…` remains an immutable lock and is still one proof, not dual control.
+
+Not audited. Not Preprod. Not an institutional pilot. Mainnet is not authorized and was not performed. This file does not change those gates.
