@@ -266,8 +266,10 @@ carries the governance action. A version applies to every block that belongs to 
 epoch cite the same `parameters_version`. Block records cite `parameters_version`, so each number
 names one version and the history is totally ordered.
 
-For the initial parameter version, `publication_hash` MUST identify the exact approved edition of
-the Midnight Tokenomics and Incentives Whitepaper. The digest and the initial values MUST be
+Activation writes the initial parameter version, version 1, and its `activation_epoch` is the
+Cardano epoch that the first Midnight block at or after the reserve MIP's `anchor_posix_ms` belongs
+to. For the initial parameter version, `publication_hash` MUST identify the exact approved edition
+of the Midnight Tokenomics and Incentives Whitepaper. The digest and the initial values MUST be
 independently verified and ratified before this MIP moves to `Proposed`. This MIP assigns the
 initial subsidy ratio and recommends `pi` (Open Question 8); `B`, `T` and `gamma` come from the
 publication and the active slot duration. The symbols are those of the publication:
