@@ -206,9 +206,8 @@ releases it.
 Every committee entry carries a consensus `reward_eligible` flag. In accordance with the tokenomics
 whitepaper, the initial trusted permissioned producers are ineligible and their blocks draw no
 reward from the Reserve. Participating Cardano SPOs are eligible. A later hybrid-stage policy may
-make another producer class eligible only through a superseding MIP and network upgrade whose
-activation is announced at least one complete Cardano epoch in advance; changing eligibility cannot
-be retroactive.
+make another producer class eligible only through a network upgrade whose activation is announced at
+least one complete Cardano epoch in advance; changing eligibility cannot be retroactive.
 
 A pool leaves block production with a Deactivate of its registration node, which is permanent for
 that node (staking rule 10, Changes), and it is not a registered candidate at a later snapshot until
@@ -313,9 +312,9 @@ at a release-interval boundary and only to a slot duration that divides the rese
 `release_interval_ms`, which keeps the release covering what Midnight can draw. A parameter version
 that only rescales `R` and `gamma` this way is not a monetary change. `initial_reward_reserve` and
 the denomination are constants of the chain specification (**Terminology and units**), compiled into
-the client, and change only through a superseding MIP and a runtime upgrade. A later parameter version records the
-hash of its governing published source in `publication_hash` and that of its approved governance
-action in `governance_action_hash`; it cannot alter a finalized or settled Cardano epoch.
+the client, and change only through a runtime upgrade. A later parameter version records the hash of
+its governing published source in `publication_hash` and that of its approved governance action in
+`governance_action_hash`; it cannot alter a finalized or settled Cardano epoch.
 
 The parameters and their complete activation history are available through the runtime API and
 indexer. This MIP does not grant a new authority to change tokenomics.
@@ -495,11 +494,10 @@ of `shared`, and it is paid to the operator, so no STAR of `P_pool` is lost or c
 
 The form is identified by `recipient_split_policy` and `recipient_policy_hash`. Their values are
 fixed for version 1 of this MIP: they appear in `RewardParametersV1` so that records identify the
-form, not so that governance can change it, and changing them requires a superseding MIP. An SPO's
-change to its margin or fixed cost applies only from the first Cardano epoch whose snapshot records
-it and cannot alter a calculated Cardano epoch. A pool that is not a registered candidate at a
-snapshot holds no seat in that Cardano epoch, so neither the pool nor the cNIGHT locked behind it
-earns in it.
+form, not so that governance can change it. An SPO's change to its margin or fixed cost applies only
+from the first Cardano epoch whose snapshot records it and cannot alter a calculated Cardano epoch.
+A pool that is not a registered candidate at a snapshot holds no seat in that Cardano epoch, so
+neither the pool nor the cNIGHT locked behind it earns in it.
 
 Every lock names a `reward_address` (staking rule 2, Output), and a lock without one is not a lock,
 so only an ADA delegation can be without an address. Its share is still allocated and is held in
@@ -740,15 +738,13 @@ who owns it or reduce it:
    key.
 
 Settling a calculated entitlement into its recipient's balance changes neither its owner nor its
-amount. No parameter change or other governance action under this MIP adds an action to this list;
-adding one requires a superseding MIP. Action 2 rests on the staking contract, a fixed script whose
-hash Midnight holds in runtime storage, written by the runtime upgrade that brings the staking MIP
-into force, with no call that sets it (staking MIP, **Normative language**); so only the owner
-credential names the address. An entitlement calculated in error, for example after a
-software defect or a corrupted snapshot, stays as calculated until a superseding MIP specifies the
-correction, the affected entitlements and the public evidence for it; nothing in this MIP corrects
-it. No condition of **Halt and reconciliation** names such an error, so its settlement continues
-unless the error also causes one of those conditions.
+amount. No parameter change or other governance action under this MIP adds an action to this list.
+Action 2 rests on the staking contract, a fixed script whose hash Midnight holds in runtime storage,
+written by the runtime upgrade that brings the staking MIP into force, with no call that sets it
+(staking MIP, **Normative language**); so only the owner credential names the address. An
+entitlement calculated in error, for example after a software defect or a corrupted snapshot, stays
+as calculated; nothing in this MIP corrects it. No condition of **Halt and reconciliation** names
+such an error, so its settlement continues unless the error also causes one of those conditions.
 
 ### Public query interface
 
@@ -783,9 +779,8 @@ indexer is a convenient historical projection.
 All new records and canonical encodings carry version 1, denoted by the `V1` suffix of the type
 name and encoded as a leading version tag. Unknown versions are rejected. A semantic
 change to reward arithmetic, rounding, snapshot selection, author attribution, payee
-selection, or settlement ordering requires a superseding MIP and network upgrade. Governance may
-change values already designated as parameters, but only by a new parameter version (**Tokenomics
-parameters**).
+selection, or settlement ordering requires a network upgrade. Governance may change values already
+designated as parameters, but only by a new parameter version (**Tokenomics parameters**).
 
 ## Rationale
 
