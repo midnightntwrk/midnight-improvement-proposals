@@ -668,20 +668,31 @@ independently, without requiring replay of an entire call tree. Capturing contex
 is what makes the incremental reconstruction sound: nondeterminism reaches a capsule only through a
 context-function call, as the execution model requires.
 
-A transaction that fails entirely takes its transcript with it—discarded whole—so a failed
-transaction leaves no local-state change behind.  Any token deduction in a rehearsal disappears
-along with the transcript.  In response to a transaction being fully or partially completed on
-chain, the capsule applies the appropriate portions of the local transcript (full or partial, to
-match on-chain segment completion), reusing the inputs pinned at preparation, so a reorder changes
-the order of application and never re-samples external inputs. A locally rehearsed state change and
-the confirmed transcript for the same transaction are one event, reconciled by transaction identity
-and never by arrival order. Concurrency is answered by those same two moves: with several calls in
-flight at once, chain order fixes the sequence, and transaction identity fixes which confirmation
-belongs to which local rehearsal. A capsule may prepare several calls before any of them settles, so
-a transcript may meet a local state later than the one its call was prepared against. A contract's
-local functions must therefore produce a correct result from any reachable local state.  This is
-obligation on the contract author, and it is the condition under which re-derivation always
-succeeds.
+A capsule may rehearse and submit several calls before any of them settles, associating each
+rehearsal with its local-state-updating transcript.  This concurrency means that the capsule runtime
+must be able to match incoming evidence of on-chain execution with those locally pending
+transcripts.  The order witnessed on chain always determines the sequence of applications of
+local-state transcripts.
+
+In response to a transaction being fully or partially completed on chain, the capsule applies the
+appropriate portions of the local transcript (full or partial, to match on-chain segment
+completion), reusing the inputs pinned at preparation, so a reordering may change the order of
+application, but never re-samples external inputs.  A transaction that fails entirely takes its
+transcript with it—discarded whole—so a failed transaction leaves no local state change behind.  Any
+token deduction in a rehearsal disappears along with the transcript.
+
+Because of reordering or incompleteness, a transcript (or portion thereof) may be applied to a local
+state different from the one its call was prepared against. A contract's local functions must
+therefore produce a correct result from any reachable local state.  It is the responsibility of the
+capsule runtime to limit the set of concurrently submitted transactions in such a way that the
+reachable states make this possible.  In general, this requires the runtime to detect data
+dependencies between transactions, so that if transaction _B_ depends on local state that may be
+updated by transaction _A_, then _B_ is not submitted until after confirmation of _A_'s completion
+on chain.  Of course, the most conservative approximation of this analysis eliminates concurrency
+entirely, never rehearsing a successor transaction until the status of its predecessor is confirmed.
+It is hoped, however, that many implementations of the capsule runtime will be able to detect the
+absence of data dependency among transactions, allowing them to be "in flight" simultaneously where
+possible.
 
 Local state must be durably retained and recoverable. The capsule secret is derived, so the seed
 phrase and the capsule identifier recover it and nothing extra has to be backed up; local state is
@@ -776,9 +787,10 @@ Have they been met?
 8. **Resolving and executing a contract discovered dynamically** — yes: answered by resolution from
    the governed on-chain reference, the chain being the source.
 9. **Private-state correctness under failure and reordering** — yes, given an obligation on the
-   contract author: the pure application of transcripts in chain order, held within one governing
-   executable version and carried across version boundaries by retained snapshots, with each call
-   re-derived on confirmation, using the inputs fixed at rehearsal time.
+   capsule runtime to limit concurrency as much as necessary to make this possible: the pure
+   application of transcripts in chain order, held within one governing executable version and
+   carried across version boundaries by retained snapshots, with each call re-derived on
+   confirmation, using the inputs fixed at rehearsal time.
 10. **Upgrades without cascading effects** — yes: superseding the on-chain reference makes the new
     executable canonical for every capsule of that contract, with each one adopting it when it next
     crosses that version boundary.  Capsule identity and local state remain unchanged across
