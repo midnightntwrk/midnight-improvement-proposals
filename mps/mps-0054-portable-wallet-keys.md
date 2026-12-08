@@ -1,8 +1,9 @@
 ---
-MPS: xxxx
+MPS: "0054"
 Title: Portable Wallet Keys for Native-Curve Contract Signatures
-Authors: Adam Cazes (@adamcazes)
-Status: Draft
+Authors:
+  - Adam Cazes (adamcazes)
+Status: Proposed
 Category: Standards
 Created: 05-DEC-2026
 Requires: none
