@@ -42,7 +42,7 @@ npm run read-preview
 npm run check-evidence
 ```
 
-Steps 1 to 7 recheck the indexed Preview evidence and send nothing. `npm run check-evidence` reports found 80, missing 0, other-contract 0, unlisted 0. Step 8 is the one-wallet send: one fee wallet pays the fees, two Mode 1 names are contract entries, one issue, one spend, one `evidence/runs-<date>.json`. That check exits 1 unless the record says `feeWallets: 1` and `token` is `fungible`.
+Steps 1 to 7 recheck the indexed Preview evidence and send nothing. On `qvitrn-mode1` commit `d161021`, `npm run check-evidence` reports found 94, missing 0, other-contract 0, unlisted 0. The one-page rule is [docs/STANDARD.md](https://github.com/BikramBiswas786/qvitrn-mode1/blob/main/docs/STANDARD.md). hybrid-5 `8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e` is in that count: deploy block 454399, maintenance update block 454403, committee length 0, no spend yet. The spend rule is a Keccak-256 preimage plus Ed25519. It is not post-quantum end to end. Step 8 is the one-wallet send: one fee wallet pays the fees, two Mode 1 names are contract entries, one issue, one spend, one `evidence/runs-<date>.json`. That check exits 1 unless the record says `feeWallets: 1` and `token` is `fungible`.
 
 The desk is `npm run desk`, or either hosted copy: [qvitrn-mode1-desk.netlify.app](https://qvitrn-mode1-desk.netlify.app/) and [qvitrn-standard.netlify.app](https://qvitrn-standard.netlify.app/). Both are the same review build. The page reads the indexer and checks the published `keyOf` vector. A spend is step 8.
 
