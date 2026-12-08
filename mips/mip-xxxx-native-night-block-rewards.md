@@ -613,11 +613,12 @@ cause, if any of the following occurs:
   including a `DistributeReserve` or `UnlockToReserve` for any other cause.
 
 Reward calculation MAY continue while settlement is halted if `B_o` remains unambiguous, causing `P`
-to grow, but no new value becomes claimable. A halt MUST NOT subtract already claimed NIGHT,
-fabricate a compensating release, or silently adopt a different Cardano history. The reconciliation
-identifies the last common mirrored release, the Cardano Reserve state, Midnight's `L` and `S`, and
-the resulting invariant status. Any state repair requires its own auditable action, and it can
-change who owns an entitlement, or reduce one, only through the actions in **Entitlement ownership**.
+to grow, but no new value becomes claimable. A halt MUST NOT stop a user transfer through the
+bridge. A halt MUST NOT subtract already claimed NIGHT, fabricate a compensating release, or
+silently adopt a different Cardano history. The reconciliation identifies the last common mirrored
+release, the Cardano Reserve state, Midnight's `L` and `S`, and the resulting invariant status. Any
+state repair requires its own auditable action, and it can change who owns an entitlement, or reduce
+one, only through the actions in **Entitlement ownership**.
 
 ### Bounded native settlement
 
