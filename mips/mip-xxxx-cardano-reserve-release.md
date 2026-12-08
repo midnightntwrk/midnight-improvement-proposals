@@ -407,6 +407,19 @@ and the interval starts at `anchor_posix_ms`. No other transaction is mirrored. 
 interval starts earlier than condition 3 requires is a duplicate or out of order, and is rejected
 with no effect. The bridge does not check the time of a release: release rule 3 does, on Cardano.
 
+The bridge's release path reads every Cardano transaction that spends an input at the Reserve
+forever address, once that transaction is stable, and it reads no other transaction. A valid `Init`,
+pause, unpause or published upgrade, and the merge that precedes `Init`, move nothing on Midnight.
+An unexpected Reserve spend (**Release destination and classification**) moves nothing, and
+settlement is halted from the Midnight block in which the release path reads it (rewards MIP,
+**Halt and reconciliation**).
+
+The release path is independent of user transfers. An implementation MAY make it a component apart
+from the bridge; where this MIP and the rewards MIP say that the bridge mirrors a release, they mean
+the release path. NIGHT that a transaction pays from a Reserve input to the destination is not a
+user transfer, whatever else the transaction contains, and the handling of user transfers MUST NOT
+count it.
+
 For every mirrored release the bridge stores in chain state, in the same block as its
 `DistributeReserve`:
 
