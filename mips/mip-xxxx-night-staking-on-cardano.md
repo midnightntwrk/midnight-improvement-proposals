@@ -8,7 +8,7 @@ Category: Core
 Created: 2026-10-30
 Requires: mip-xxxx-native-night-block-rewards, mip-xxxx-cardano-reserve-release
 Replaces: none
-MPS: MPS-xxxx, Backing Midnight Pools with cNIGHT (not yet submitted)
+MPS: MPS-xxxx, Backing Midnight Pools with cNIGHT (PR 455)
 License: Apache-2.0
 ---
 
@@ -574,7 +574,7 @@ No hard fork: the change is a node release, a Midnight runtime upgrade and three
 - [MIP-0024: Block Production Rewards Payout on Cardano](./mip-0024-block-production-rewards.md). The virtual account the lock descends from.
 - [MIP-0023: Committee Bridge Consensus Integration](./mip-0023-committee-bridge-consensus.md). Not required by this proposal.
 - NIGHT staking and block rewards: decisions for review. The snapshot point, operator terms and the seat fraction; this revision keeps the snapshot point only.
-- Backing Midnight Pools with cNIGHT, dzajkowski, draft problem statement, 2026-11-04, not yet submitted to this repository. The decisions it records and its success criteria; criterion 6 on reproducible per-pool totals.
+- [Backing Midnight Pools with cNIGHT](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/455), dzajkowski, problem statement, 2026-11-30, PR 455 of this repository. The decisions it records and its success criteria; criterion 6 on reproducible per-pool totals.
 - Review of midnight-improvement-proposals PR 406. Findings 1.6 and 1.7 on registration cost and the snapshot clock.
 - [Midnight Tokenomics and Incentives Whitepaper, v1.81](https://45047878.fs1.hubspotusercontent-na1.net/hubfs/45047878/Midnight-Tokenomics-And-Incentives-Whitepaper.pdf) and the [NIGHT MiCA White Paper](https://45047878.fs1.hubspotusercontent-na1.net/hubfs/45047878/NIGHT%20MiCA%20White%20Paper.pdf).
 - midnight-reserve-contracts, branch `block-rewards-validators`: [`docs/rewards/spec.md`](https://github.com/midnightntwrk/midnight-reserve-contracts/blob/block-rewards-validators/docs/rewards/spec.md), [`validators/virtual_account.ak`](https://github.com/midnightntwrk/midnight-reserve-contracts/blob/block-rewards-validators/validators/virtual_account.ak); main: [`validators/cnight_generates_dust.ak`](https://github.com/midnightntwrk/midnight-reserve-contracts/blob/main/validators/cnight_generates_dust.ak).
