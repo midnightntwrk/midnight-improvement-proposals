@@ -9,6 +9,7 @@ Created: 2026-12-08
 Requires: none
 Replaces: none
 MPS: none
+License: Apache-2.0
 ---
 
 <!--
@@ -29,23 +30,31 @@ MPS: none
 
 ## Abstract
 
-A Midnight dApp can ask a wallet to add an L2 by calling `addNetwork(definition)` on the wallet's initial connector object. The user reviews the network's indexer, transaction endpoint, DUST setting and first-block hash. Approval saves the definition. The dApp can then call `connect(networkId, { endpoint })` to select that network and obtain a connection bound to it. Either operation can be used independently.
+A dApp that uses a Midnight layer 2 (L2) network can offer the user two actions. **Add** saves the network's settings in the wallet. **Connect** selects a saved network and gives the dApp a connection to it. Adding a network leaves the user's current session in place. Switching ends connections to the previous network.
 
-Fenrir motivated these operations in MDWA. This proposal standardizes the same calls for any Midnight-compatible network that exposes the services described below. A wallet or dApp can implement them without a list of L2 operators.
+Fenrir motivated this flow in the MDWA wallet. This proposal makes it available to any Midnight-compatible L2 that provides an indexer and a supported transaction endpoint. It also handles a common ambiguity. Two networks can use the same address prefix and the same transaction relay. The wallet returns a profile identifier when it adds a network, so the dApp can connect to the exact configuration the user approved.
 
 ## Motivation
 
-A dApp may know exactly where to submit a transaction while the user's wallet has never heard of that L2. Asking the user to copy an indexer HTTP URL, a WebSocket URL and a submission URL by hand is error-prone. Asking for a network by name alone also leaves a real ambiguity. Two independent chains can both issue addresses tagged `undeployed`.
+Today an L2 operator can publish three URLs and still leave users to work out which one belongs in each wallet field. A dApp already knows the settings. It should be able to present them to the wallet in one request, while the user chooses whether to save them and when to switch.
 
-Ethereum wallets address the onboarding problem with EIP-3085 and the selection problem with EIP-3326. Midnight wallets face the same two user decisions. They also need separate indexer and submission services, and some L2s accept finalized transactions over HTTP and operate without DUST. Those differences determine what a Midnight dApp needs to supply. [EIP-3085](https://eips.ethereum.org/EIPS/eip-3085) · [EIP-3326](https://eips.ethereum.org/EIPS/eip-3326)
+EIP-3085 and EIP-3326 provide the precedent for those two decisions in Ethereum wallets. Midnight needs a different network definition. Its indexer exposes separate query and subscription endpoints, transactions may go to a node or an HTTP relay, and some L2s operate without DUST. Its address network ID can also be shared. Two independent chains can both issue addresses tagged `undeployed`. [EIP-3085](https://eips.ethereum.org/EIPS/eip-3085) · [EIP-3326](https://eips.ethereum.org/EIPS/eip-3326)
 
 ## Specification
 
-The capitalized terms MUST, MUST NOT, SHOULD and MAY carry their BCP 14 meanings. This specification extends the Midnight DApp Connector API 4.1.0. It applies to wallets with a selected network. Incompatible changes to these signatures or their observable behavior require a superseding MIP.
+The capitalized terms MUST, MUST NOT, SHOULD and MAY carry their BCP 14 meanings. This specification extends Midnight DApp Connector API 4.1.0 for wallets with a selected network.
 
-### Connector surface
+### Connector surface and discovery
 
-The following methods belong to the wallet the user selected from `window.midnight`. All three are available before connection. A conforming implementation MUST expose all three. `ConnectedAPI` is the existing connector type.
+A *profile* is a saved network configuration and its wallet-local state. The connector accepts three ways to identify the intended network.
+
+| Value | What it identifies | When to use it |
+| --- | --- | --- |
+| `networkId` | The network segment used by the Midnight address codec | Request a network by its address ID. Several profiles may match. |
+| `endpoint` | A node or HTTP submission URL | Narrow an ID lookup when the dApp knows the submission service. Several profiles may still match. |
+| `profileId` | One saved profile in this wallet, for this requesting origin | Select the exact profile returned by `addNetwork`. |
+
+The extension lives on the wallet's frozen initial API under `window.midnight`. A wallet implementing this specification MUST expose the numeric property `networkManagementVersion: 1` and all three methods below. A wallet with partial support MUST omit the marker or report a different version that it implements.
 
 ```ts
 type NetworkDefinition = {
@@ -59,118 +68,206 @@ type NetworkDefinition = {
   | { submitUrl: string; node?: never }
 )
 
+type NetworkSelector =
+  | { profileId: string; endpoint?: never }
+  | { endpoint: string; profileId?: never }
+  | { endpoint?: never; profileId?: never }
+
 interface NetworkManagement {
-  addNetwork(definition: NetworkDefinition): Promise<{ status: 'added' | 'exists' }>
-  connect(networkId?: string | null, options?: { endpoint?: string }): Promise<ConnectedAPI>
+  readonly networkManagementVersion: 1
+  addNetwork(definition: NetworkDefinition): Promise<{
+    status: 'added' | 'exists'
+    profileId: string
+  }>
+  connect(networkId?: string | null, options?: NetworkSelector): Promise<ConnectedAPI>
   onNetworkChange(listener: () => void): () => void
 }
 ```
 
+During discovery, a dApp MUST first check the wallet's `apiVersion` against the base connector versions it supports. Among compatible wallets, the numeric marker `1` advertises this entire extension, including exact profile selection and zero-argument `connect()`. A dApp MUST check the marker before relying on those features. Older wallets can expose methods with the same names. The wallet continues to report its actual connector package version in `apiVersion`. Incompatible changes to this extension require a superseding MIP and a new marker value. [Connector 4.1.0 discovery rules](https://github.com/midnightntwrk/midnight-dapp-connector-api/blob/v4.1.0/SPECIFICATION.md#L63-L73)
+
 ### Adding a network
 
-1. **Validate the definition.** The wallet MUST reject unknown fields, missing required fields, incorrect types and definitions with both or neither submission fields. After trimming surrounding whitespace, the display name MUST contain 1–32 UTF-16 code units. The `networkId` MUST be `mainnet` or a network segment accepted by the Midnight Bech32m address codec. Compare IDs case-sensitively. The wallet MUST accept custom IDs valid under that rule subject to its supported network capabilities. The optional `dust` field defaults to `true`.
-2. **Validate the endpoints.** Each URL MUST be absolute. `indexerHttp` identifies a Midnight GraphQL query service. `indexerWs` identifies its GraphQL subscription service. `node` identifies a Midnight node WebSocket RPC service. `submitUrl` identifies an HTTP service accepting finalized Midnight transaction bytes by POST with media type `application/octet-stream`. HTTP services MUST use HTTPS and WebSocket services MUST use WSS. Wallets MAY allow HTTP and WS for explicitly enabled local development on loopback hosts. Wallets MUST reject embedded URL credentials and fragments and apply destination policy before making a request, including on redirects.
-3. **Check for an existing profile.** A *profile* is one saved configuration and its wallet-local state. Its lookup key consists of the address network ID, both indexer endpoints, the submission transport and its endpoint. Compare parsed URLs by scheme, hostname, effective port and case-sensitive path, disregarding a trailing slash and the query. For a match the wallet MUST resolve with `{ status: 'exists' }` without prompting, editing the profile or applying supplied query parameters. The stored name and DUST setting prevail. Applications MUST use distinct hosts or paths when URLs route to different chains.
-4. **Read the first block.** For a new profile the wallet MUST obtain the height-zero block hash from the proposed indexer HTTP endpoint. The Midnight GraphQL query is `{ block(offset: { height: 0 }) { hash } }`. Require 64 hexadecimal digits and compare hashes case-insensitively. An unavailable indexer, missing block or malformed hash MUST produce `InvalidRequest`. A wallet with an independently trusted hash for this chain instance MUST reject a mismatch.
-5. **Ask the user.** The wallet MUST display the requesting origin, proposed name, address network ID, indexer URLs, submission transport and destination, effective DUST setting, and observed first-block hash in wallet-controlled UI. If the name is already in use the wallet MAY suggest a distinct display label. Approval MUST bind to the reviewed values and hash. If those values change before the write, the wallet MUST discard the approval. Declining or closing the prompt MUST reject with `Rejected`.
-6. **Save atomically.** On approval, persist the profile and hash together, then resolve with `{ status: 'added' }`. Concurrent identical adds MUST create at most one profile. Adding or finding a profile MUST leave the selected network, live connections and site permissions unchanged. Failure MUST leave no partial profile.
+Validate the definition before saving or probing a network. Invalid input MUST reject with `InvalidRequest`. Only the fields below are permitted.
 
-On subsequent session starts and endpoint edits the wallet MUST recheck the saved first-block hash before using the profile. A changed hash MUST block use of the profile and its existing state. A wallet MAY offer to onboard the new chain instance separately.
+| Field | Validation and meaning |
+| --- | --- |
+| `name` | String of 1–32 UTF-16 code units after trimming surrounding whitespace. Used for display. |
+| `networkId` | `mainnet` or a valid network segment under the Midnight Bech32m address codec. Compare case-sensitively. |
+| `indexerHttp`, `indexerWs` | Absolute URLs for the Midnight indexer's GraphQL query and subscription services, respectively. |
+| Exactly one of `node`, `submitUrl` | A Midnight node WebSocket RPC URL or a URL implementing the HTTP submission contract below. |
+| `dust` | Optional boolean, default `true`. Set to `false` for a network whose transactions pay no DUST fee. Either submission transport can be used with either setting. |
 
-### Selecting a network with `connect`
+Use HTTPS for HTTP endpoints and WSS for WebSocket endpoints. Wallets MAY allow HTTP and WS on loopback hosts for explicitly enabled local development. They MUST reject embedded URL credentials and fragments and apply their destination policy before contacting a URL or following a redirect.
 
-A successful call returns a `ConnectedAPI` bound to one profile. An absent, `undefined` or `null` ID requests the currently selected profile and MUST NOT trigger a switch. If supplied, `options` MUST be an object. Ignore `endpoint` when the ID is absent.
+1. **Look up the profile.** Match on `networkId`, both indexer URLs, the submission transport and its URL. Compare parsed URLs by scheme, hostname, effective port and case-sensitive path, ignoring one trailing slash and the query. Operators serving different chains MUST distinguish them by host or path. Once the caller may use the method, a match MUST resolve with `{ status: 'exists', profileId }` for that saved profile without another add confirmation. Keep its stored name, DUST setting and URLs, including query parameters.
+2. **Check the chain.** For a new profile, query the HTTP indexer with `{ block(offset: { height: 0 }) { hash } }`. Require a hash of 64 hexadecimal digits. Reject with `InvalidRequest` if the indexer is unreachable, the hash is missing or malformed, or it differs from an independently trusted hash for this chain instance. Compare hashes case-insensitively.
+3. **Ask the user.** In wallet-controlled UI, show the requesting origin, display name, network ID, both indexers, submission transport and destination, effective DUST setting and first-block hash. The wallet MAY disambiguate duplicate display names. Approval applies only to the settings and hash shown. If either changes before saving, discard the approval. Declining or closing the prompt MUST reject with `Rejected`.
+4. **Save once.** Persist the approved definition and hash atomically. Only the request that creates the profile returns `added`. A concurrent, authorized request that finds the same profile already saved returns `exists`. Both results MUST include a `profileId` for that caller and profile. A failed add MUST leave no partial profile. Adding or finding a profile MUST preserve the selection, connections and site grants.
 
-For a named target, the wallet MUST take the following steps in order.
+A `profileId` is a nonempty opaque string scoped to the originating wallet, requesting origin and profile. The wallet MUST issue unrelated IDs to different origins for the same profile. Issuing an ID grants no connection or signing permission. It MUST remain usable across the add and connect calls and across selection changes in that document. Wallets MAY expire it when the document closes. Removing the profile or changing its network settings MUST invalidate its issued IDs. A wallet MUST NOT reassign an invalidated ID to another profile. A dApp can obtain a fresh ID by repeating `addNetwork`.
 
-1. Filter saved profiles by exact `networkId`. If an `endpoint` is supplied it MUST be an absolute submission endpoint URL. Filter by the comparison rule above against the stored `node` or `submitUrl`. Zero candidates MUST produce `InvalidRequest` without adding a network.
-2. Prefer the selected profile if it matches. Otherwise choose the sole candidate, or the sole candidate with a prior connection grant for this origin. If the preceding rules yield no unique choice, the wallet MUST ask the user to choose, showing names and submission endpoints. Where those coincide, it MUST also distinguish the profiles by their indexers or saved hashes.
-3. Verify that the target can serve the connection. A switch MUST be serialized with other switches. While there is a pending transaction, signing approval, unlock prompt or other network-bound operation that makes switching unsafe, the wallet MUST refuse the switch with `InternalError`. A target without a usable wallet MUST also produce `InternalError`. Neither failure changes the selected profile.
-4. Obtain connection approval for the requesting origin on that specific profile. For a new grant, the wallet MUST identify the origin and target and disclose any switch from the current profile. A previously approved origin MAY reconnect and switch without a new prompt. A user rejection MUST leave the previous selection and connection intact.
-5. Commit the selection and connection together. On an actual change, invalidate every document's connections to the departed profile before any further network-bound calls can run through them. Their `getConnectionStatus()` MUST report disconnected and other calls MUST fail with `Disconnected`, even if the user later returns to that profile. A call that selects the current profile emits no change event.
+When starting a session on a saved profile or editing its endpoints, the wallet MUST recheck the first-block hash before using the profile. If it has changed, block use of the saved state. The wallet MAY offer to onboard the new chain instance separately.
 
-On the new connection, `getConnectionStatus()` reports connected with the address network ID. `getConfiguration()` MUST report the profile's `networkId`, the public indexer endpoints as `indexerUri` and `indexerWsUri`, and the node or HTTP submit endpoint as `substrateNodeUri`. Implementations MUST keep wallet-managed credentials private. On a `dust: false` profile, fee-paying operations MUST omit DUST fees and `getDustBalance()` MUST report zero balance and cap. The connector MUST still return the wallet-derived DUST address from `getDustAddress()`. Submission transport and DUST support are independent.
+### Selecting a network
+
+The wallet MUST resolve the target using the following rules. When supplied, options MUST be an object. Reject malformed selectors, unknown selector fields and requests specifying both selectors with `InvalidRequest`. An endpoint hint used for lookup MUST be an absolute URL.
+
+| Call | Target |
+| --- | --- |
+| `connect()`, `connect(null)`, or `connect(undefined)` | The currently selected profile. An endpoint hint alone is ignored, as in MDWA. Supplying a `profileId` without a network ID is invalid. |
+| `connect(id, { profileId })` | Only the saved profile identified for this origin. A stale, unknown or foreign ID, or a profile whose `networkId` differs from `id`, MUST produce `InvalidRequest`. The wallet MUST NOT fall back to an endpoint, a prior grant or the current selection. |
+| `connect(id, { endpoint })` | Profiles with that address network ID and submission URL. Use the URL comparison rule for adding a network. |
+| `connect(id)` or `connect(id, {})` | All profiles with that address network ID. |
+
+For an ID or endpoint lookup, reject zero matches with `InvalidRequest`. Prefer the current profile if it matches. Otherwise choose the only match, or the only match previously approved for this origin. If several candidates remain, ask the user to choose. Show their names and submission endpoints, plus their indexers or saved hashes where needed to distinguish them.
+
+Once a target is resolved, the wallet MUST apply the following consent and session rules to every form of `connect`.
+
+1. Confirm that the target has a usable wallet. Serialize competing switches. Refuse an unsafe switch while a signing or unlock prompt is open or the wallet is building, proving or submitting a transaction. These failures reject with `InternalError` and preserve the current selection.
+2. Obtain the requesting origin's connection grant on the target profile. A first-time approval MUST name the origin and target and disclose any switch. An existing grant for that target MAY allow a silent reconnect or switch. User rejection MUST return `Rejected` and preserve the current selection and connections.
+3. Recheck that the resolved target still exists and matches the selector before committing. Switch and bind the new `ConnectedAPI` atomically. After an actual change, old handles MUST report `disconnected` from `getConnectionStatus()` and reject other calls with `Disconnected`, even if the user later switches back. Connecting on the current profile emits no change event.
+
+The connected handle reports the profile's `networkId`, `indexerUri`, `indexerWsUri` and public submission endpoint (`substrateNodeUri`) through `getConfiguration()`. Wallet-managed credentials MUST stay private. On a DUST-free profile the wallet MUST omit DUST fees, report zero balance and cap from `getDustBalance()`, and return the wallet-derived address from `getDustAddress()`.
+
+### HTTP transaction submission
+
+For a `submitUrl` profile, the wallet MUST POST the finalized transaction bytes with `Content-Type: application/octet-stream`. The relay MUST use the following response contract. The outcome determines both how `submitTransaction()` settles and whether the wallet keeps inputs reserved.
+
+| Relay response | Meaning | Wallet action |
+| --- | --- | --- |
+| HTTP 200 with positive integer `height` and integer `status` of `0` or `1` | Included. `0` means fully applied. `1` means the guaranteed segment applied. | Resolve. Use the profile's indexer to reconcile the effects of each segment. |
+| HTTP 200 with `worker_rejected: true`, or with positive integer `height` and another integer `status` | Definitively rejected before inclusion, or included with no inputs spent and no outputs created. | Reject. Release reservations attributable solely to this submission. |
+| HTTP 400, 413, 415 or 429, or HTTP 503 with JSON `error` equal to `"busy"` or `"submission_disabled"` | The relay guarantees it did not accept the transaction. | Reject and release those reservations. |
+| Timeout, lost response, HTTP 502/504, or any unrecognized response | Outcome unknown. The transaction may already have reached the chain. | Reject with a reason indicating uncertainty. Keep inputs reserved until indexer reconciliation or transaction expiry. Do not retry automatically while inclusion is uncertain. |
+
+For HTTP 200, the body MUST be a JSON object. If present, `worker_rejected` MUST be a boolean. A value of the wrong type makes the outcome unknown. A boolean `worker_rejected: true` denotes a pre-block refusal and suffices on its own. Otherwise, `status_name` of `"panicked"` or `"outcome_unknown"` takes precedence over numeric status. Treat it as unknown, as well as a missing or malformed required numeric field. A relay MUST use a status outside `0` and `1` at positive height only when it can guarantee that no effects applied. A transaction hash may help look up a transaction but cannot establish inclusion by itself. [MDWA transport reference](https://github.com/Midgard-Labs-Inc/mdwa/blob/df4fa34f1a766e978c739d159afd53ffb29edbf8/docs/technical.md#http-submission)
 
 ### Observing a change
 
-`onNetworkChange(listener)` registers a callback on the initial wallet object and returns an unsubscribe function. A non-function MUST raise `InvalidRequest`. After an actual selection change, whether initiated by a site or in the wallet UI, the wallet MUST notify each registered listener once in each live document that held a connection to the departed profile and whose origin was still authorized there. Determine eligibility immediately before invalidating the connections. Pass no arguments. After unsubscription the listener MUST receive no further notifications. Other documents MUST receive none. A dApp may call `connect()` again to follow the user's selection under the target profile's permissions.
+`onNetworkChange(listener)` returns an unsubscribe function. A non-function MUST raise `InvalidRequest`. On a selection change, capture the live documents that held a connection to the departed profile and whose origins were still approved there. Invalidate their handles, then notify each registered listener in those documents once, with no arguments. Other documents receive no notification. Unsubscribing stops subsequent notifications. To follow the user's selection, the page calls `connect()` and obtains consent on the new profile when required.
 
-### Errors and dApp example
+### dApp example
 
-Method failures use the connector's `DAppConnectorAPIError` with a `code` and human-readable `reason`. The codes above distinguish declined consent, invalid input or an unknown target, a stale connection and a wallet that cannot switch safely. A caller MUST NOT rely on vendor-specific error text. In particular, `InvalidRequest` alone does not establish that a network is missing.
-
-This example runs when the user chooses **Add and connect**. The reserved example domains stand in for an L2 operator's published endpoints. The address network ID comes from the L2's address codec. Both `added` and `exists` permit the same next step.
+The example uses an illustrative L2 whose endpoints are public and contain no query parameters. The sample dApp supports base version 4.1.0. It applies that same version filter before presenting wallets for selection. A dApp supporting several base versions can use a tested semver range.
 
 ```ts
-async function addAndConnect(wallet: NetworkManagement) {
-  const network = {
-    name: 'Example Midnight L2',
-    networkId: 'undeployed',
-    indexerHttp: 'https://indexer.l2.example/graphql',
-    indexerWs: 'wss://indexer.l2.example/graphql/ws',
-    submitUrl: 'https://sequencer.l2.example/transactions',
-    dust: false,
+type SelectedWallet = InitialAPI & Partial<NetworkManagement>
+
+const l2 = {
+  name: 'Example Midnight L2',
+  networkId: 'undeployed',
+  indexerHttp: 'https://indexer.l2.example/graphql',
+  indexerWs: 'wss://indexer.l2.example/graphql/ws',
+  submitUrl: 'https://relay.l2.example/transactions',
+  dust: false,
+}
+
+async function addAndConnect(
+  wallet: SelectedWallet,
+  askUserToConfigure: (settings: NetworkDefinition) => Promise<void>,
+): Promise<ConnectedAPI> {
+  if (wallet.apiVersion !== '4.1.0') throw new Error('Unsupported connector version')
+
+  if (wallet.networkManagementVersion === 1) {
+    if (typeof wallet.addNetwork !== 'function') throw new Error('Incomplete wallet API')
+    const { profileId } = await wallet.addNetwork(l2)
+    if (typeof profileId !== 'string' || !profileId) throw new Error('Missing profile ID')
+    return wallet.connect(l2.networkId, { profileId })
   }
-  await wallet.addNetwork(network)
-  return wallet.connect(network.networkId, { endpoint: network.submitUrl })
+
+  // Let the user add and select the L2 in the wallet, then continue.
+  await askUserToConfigure(l2)
+  const api = await wallet.connect(l2.networkId)
+  const config = await api.getConfiguration()
+  if (config.networkId !== l2.networkId ||
+      config.indexerUri !== l2.indexerHttp || config.indexerWsUri !== l2.indexerWs ||
+      config.substrateNodeUri !== l2.submitUrl) {
+    throw new Error('The connected wallet settings do not match this L2')
+  }
+  return api
 }
 ```
 
+The strict URL comparisons in the manual fallback are sufficient for these example endpoints. A wallet that reports an equivalent URL with different spelling can cause the example to stop safely. It stops before any network-bound operation on a mismatch. It cannot prove which chain the operator serves. Connector failures carry `type: 'DAppConnectorAPIError'`, a `code` and a human-readable `reason`. A dApp must let users decline either operation. It should use error codes for control flow and avoid inferring a missing network from `InvalidRequest` alone.
+
 ## Rationale
 
-Keeping registration separate from selection lets a user save Fenrir and finish a transaction on the current network. Reusing Midnight's existing `connect` method combines selection and site authorization in one decision and gives the dApp a usable connection on success. The endpoint hint resolves a common case where a wallet has two profiles with the same address prefix. The first-block pin detects a subsequent chain reset even if all the URLs stay the same.
+Adding a profile and selecting it have different effects. A user can save Fenrir without interrupting work on another network. Reusing `connect` lets a wallet show the switch and the site's access request in one approval.
 
-The draft CAIP-2 proposal addresses identifiers exchanged between ecosystems. Here, `networkId` retains the bare value already used by the connector and address codec. A wallet may map an externally registered identifier to the corresponding profile. Adding an L2 requires neither a CAIP registry entry nor an assigned numeric chain ID. [MIP-0008](./mip-0008-caip-2-network-identifiers.md)
+A submission URL is a useful hint when a dApp only knows a relay. It cannot distinguish profiles served by the same relay. Returning `profileId` from both add outcomes lets a dApp select the reviewed profile without repeating its endpoints or depending on which network happens to be active. Scoping the ID to the origin keeps sites from using it as a shared identifier.
+
+The draft CAIP-2 proposal addresses identifiers exchanged between ecosystems. This extension retains the address network ID used by the existing connector. Wallets can map external identifiers to profiles without requiring every L2 to register before a user can add it. [MIP-0008](./mip-0008-caip-2-network-identifiers.md)
 
 ## Path to Active
 
 ### Acceptance Criteria
 
-Publish the connector types and pass the cases below in MDWA and one independently implemented wallet. Demonstrate that one dApp can add and select the same Midnight-compatible L2 through both wallets, submit a transaction on the selected profile, and recover from a user-initiated switch. Publish the connector and wallet versions with the results.
+Publish the connector types. Have MDWA and one independently implemented wallet pass the conformance cases below. Demonstrate one dApp adding an L2, connecting to the intended profile, submitting a transaction there and recovering from a user-initiated switch through both wallets. Publish the wallet and connector versions and the results.
 
 ### Implementation Plan
 
-1. Add the interfaces and behavior to the connector specification and publish compatible type declarations.
-2. Exercise MDWA against the conformance cases. Implement the same surface in a second wallet and resolve differences against this specification.
-3. Run the dApp flow on Fenrir and a separately configured Midnight-compatible network. Record the public endpoints or local fixture configuration needed to reproduce each run.
+1. Specify the extension in the connector API and publish compatible type declarations.
+2. Implement the version marker and exact selection in MDWA. Exercise the same cases against a second wallet.
+3. Run the dApp flow on Fenrir and a separately configured Midnight-compatible network. Publish the endpoint or local fixture configuration needed to repeat each run.
 
 ## Backwards Compatibility Assessment
 
-Existing dApps can continue to call `connect(networkId)`. A wallet implementing this extension may now offer to switch when the requested network differs from the current one. A dApp can detect registration and change notifications with `typeof wallet.addNetwork === 'function'` and `typeof wallet.onNetworkChange === 'function'`. The existing `connect` method alone does not advertise the extension. With older wallets the dApp can present the settings for manual addition and selection, call `connect(networkId)`, and check the returned configuration before use. For shared IDs, callers SHOULD verify the expected submission endpoint even after a successful connection to a legacy wallet that might ignore the option.
+Existing calls to `connect(networkId)` remain valid. With a compatible base connector and no recognized extension marker, a dApp can show the settings for manual addition and selection and verify the returned configuration as in the example. A wallet advertising only MDWA's earlier `addNetwork` and `onNetworkChange` methods falls into this category. Calling an older wallet with an extra selector can silently lose the intended target.
 
-This proposal changes wallet and connector behavior only. Deployment requires no consensus upgrade. MDWA's documented method names, fields, return values and error codes provide the compatibility baseline. The validation, approval binding and state isolation requirements above are conformance criteria for each implementation.
+Some legacy dApps pass `substrateNodeUri` directly to a Substrate RPC client. On a `submitUrl` profile the field contains an HTTP transaction relay. A dApp using the wallet to submit a finalized transaction should call `ConnectedAPI.submitTransaction(tx)`. A dApp that specifically needs node RPC must obtain a supported node endpoint or tell the user that this profile cannot serve the operation. Sending RPC requests to a transaction relay will fail.
+
+This change can ship in wallets and connector packages without a consensus upgrade.
 
 ## Security Considerations
 
-- **Origin and consent.** Derive the origin from the browser or connector transport. Display endpoint hosts and paths in trusted UI. Treat the dApp's display name as untrusted text. A grant belongs to the pair of origin and profile. Two profiles sharing an ID MUST have separate approvals and synchronization state.
-- **Limits of a hash pin.** A malicious indexer can report a real chain's first-block hash. Pinning detects a later change to the reported hash. It cannot authenticate the first response, a separate submit service, an L2 operator or settlement on a parent chain. Wallets SHOULD cross-check services against independent chain information when available and identify an unverified profile as such in the approval UI.
-- **Privacy during discovery.** Even a failed add can disclose the user's IP address to an indexer. Wallets SHOULD require a user gesture or permission before probing a new destination, restrict local-network access and rate-limit proposals. Lookup and probe requests MUST omit wallet addresses, viewing keys, cookies and other site credentials. Query strings may contain credentials and SHOULD be redacted from logs. The `exists` result can disclose that a particular profile was configured. Wallets MAY gate access to the method before performing lookup.
-- **Transactions in flight.** Bind approvals, queued work and transaction submission to the reviewed profile. Never replay a pending operation on a newly selected network. An HTTP submission timeout leaves inclusion uncertain. The wallet SHOULD reconcile against the originating profile's indexer before releasing reserved inputs or retrying.
+- **Consent.** Derive the origin from the browser or connector transport. Show the destinations in wallet-controlled UI and treat site-supplied labels as untrusted text. Scope approvals and synchronized wallet state to the profile. A connection grant on one L2 gives the site no rights on another.
+- **Chain identity.** Pinning the indexer's first-block hash detects a later change to the reported chain. A malicious indexer can report a known hash. Wallets SHOULD cross-check independently trusted chain information where available and label unverified profiles. The hash alone cannot authenticate a separate relay or establish settlement on a parent chain.
+- **Privacy.** Probing an indexer reveals the user's IP address. Wallets SHOULD require a user gesture or permission before probing a new destination, restrict local-network access and rate-limit proposals. Omit wallet addresses, viewing keys, cookies and site credentials from probe requests. Redact credentials in URL queries from logs. Wallets MAY gate access before lookup because an `exists` result discloses the presence of a profile.
+- **Pending transactions.** Keep queued work, approvals and reservations bound to the originating profile. A later refusal of a duplicate submission cannot resolve an earlier submission with an unknown outcome. Reconcile against the originating indexer or establish transaction expiry before releasing those inputs.
 
 ## Implementation
 
-MDWA implements the motivating flow. Its injected wallet exposes the methods, the background process handles origin-scoped approval and switch serialization, and the wallet engine checks and stores the network definition. A second implementer can use its own storage keys and UI. The externally observable contract is specified above. [MDWA connector](https://github.com/Midgard-Labs-Inc/mdwa/blob/df4fa34f1a766e978c739d159afd53ffb29edbf8/docs/dapp-connector.md#beyond-the-standard-api) · [MDWA network configuration and HTTP submission](https://github.com/Midgard-Labs-Inc/mdwa/blob/df4fa34f1a766e978c739d159afd53ffb29edbf8/docs/technical.md#your-own-networks)
+MDWA provides the starting implementation used for Fenrir. It already supports add, selection by network ID and endpoint, change notifications, both transports and DUST-free networks. Its documented add result contains only `status`. The version marker and origin-scoped `profileId` in this MIP are proposed additions. The HTTP rules also make the treatment of malformed numeric fields explicit. [MDWA connector](https://github.com/Midgard-Labs-Inc/mdwa/blob/df4fa34f1a766e978c739d159afd53ffb29edbf8/docs/dapp-connector.md#beyond-the-standard-api) · [MDWA network configuration](https://github.com/Midgard-Labs-Inc/mdwa/blob/df4fa34f1a766e978c739d159afd53ffb29edbf8/docs/technical.md#your-own-networks)
 
 ## Testing
 
-Use two fixtures, A and B, with the same address network ID, different first-block hashes and distinct submission endpoints. Give two browser origins independent permissions. The following are expected conformance results.
+### Profile selection
+
+Give A and B the same `networkId` (`undeployed`) and `submitUrl` (`https://relay.example/tx`). A uses `https://a.example/graphql` and `wss://a.example/ws`. B uses host `b.example` at the same paths. Their indexers report distinct valid first-block hashes. Begin each independent case with A selected.
 
 | Action | Expected result |
 | --- | --- |
-| Add B while connected to A, then repeat with a different label | First call returns `added`, second returns `exists`. A stays connected and B keeps its approved label. |
-| Supply both submission fields, an unknown field, an invalid URL or an unreadable first block | The call fails with `InvalidRequest` and saves no profile. |
-| Decline a new profile, then issue two concurrent identical approved adds | The declined request saves nothing. Concurrent requests create one record. |
-| Connect by the shared ID while A is selected, then with B's submission endpoint | The first call selects A. Approving the second selects B and invalidates the A connection. |
-| With a third profile selected and neither A nor B approved, connect by their shared ID | The user chooses the target. Declining preserves the original selection. An unmatched endpoint yields `InvalidRequest`. |
-| Start a switch while a signature approval is pending | The switch fails with `InternalError`. The approval and any signature remain bound to the original profile. |
-| Switch via the wallet UI with an authorized connected page and a never-connected page open | Only the connected page's listener fires, with no payload. The old handle reports disconnected. Unsubscribing suppresses later notifications. |
-| Call `connect()` after a change, with no prior grant on the new profile | The wallet requests consent on the selected profile. No switch occurs. |
-| Reopen a profile after its indexer starts returning a different height-zero hash | The wallet blocks use of the saved state. |
-| Exercise both transports with DUST on and off | All four configurations report the correct submission endpoint. No DUST is spent on either DUST-free fixture. |
+| Add B, then connect with the returned `profileId` | Add returns `added` and leaves A selected. After approval, connect selects B. Configuration reports both B indexers and the shared relay. Old A handles report disconnected. |
+| With B already saved, add B again using a different display label | Add returns `exists`. Its ID still selects B. The saved label is unchanged. |
+| Select by the shared ID and relay hint alone | A remains selected. With a third profile selected and no grants for A or B, the wallet asks the user to choose and shows both indexers. |
+| Remove B before connecting, use its ID from another origin, or supply it with a different network ID | Each connect rejects with `InvalidRequest`. A remains selected. |
+| Decline adding B, then make two concurrent approved adds of B | Declining saves nothing. The concurrent calls create one profile, return one `added` and one `exists`, and both IDs select B. |
+| Supply both transports, an unknown field, a malformed URL or an unreadable first block | Add rejects with `InvalidRequest` and saves nothing. |
+| Decline a switch to B, or request it during a signing approval | The first rejects with `Rejected` and the second with `InternalError`. A and its active connection survive. |
+| Switch in wallet UI with a connected and a never-connected document open | Only the eligible document's listener fires, once with no arguments. Its old handle remains disconnected after switching back. Unsubscribing suppresses subsequent notifications. |
+| Call `connect()` after a change with no grant on the new profile | The wallet asks for consent on the currently selected profile. No additional switch occurs. |
+| Reopen B after its indexer reports a different first-block hash | The wallet blocks use of B's saved state. |
+| Advertise base 4.1.0 and no marker, then return A in the manual B flow | The example uses only `connect(id)` and stops on the indexer mismatch. An unsupported base version is excluded even if marker `1` is present. |
+
+### Transaction submission
+
+Exercise node and HTTP submission with DUST on and off. Check the reported endpoint in all four cases. Check for zero DUST fees on both DUST-free profiles. For HTTP, use these concrete relay responses and inspect the promise and reserved-input state.
+
+| HTTP status | Body or condition | Expected outcome |
+| --- | --- | --- |
+| 200 | `{"status":0,"height":42}` | Included. Resolve and reconcile with the indexer. |
+| 200 | `{"status":1,"height":42}` | Guaranteed segment applied. Resolve and reconcile each segment. |
+| 200 | `{"worker_rejected":true}` | Definitively rejected. Reject and release this submission's reservations. |
+| 200 | `{"status":2,"height":42,"worker_rejected":false}` | Failed in block with no effects. Reject and release this submission's reservations. |
+| 503 | `{"error":"busy"}` | Relay accepted nothing. Reject and release this submission's reservations. |
+| 200 | `{"status":0,"height":42,"status_name":"outcome_unknown"}` | Unknown despite the numeric status. Reject and retain reservations. |
+| 200 | `{"height":42}` | Missing status. Reject and retain reservations. |
+| 504 | Empty body | Unknown. Reject and retain reservations, as for a lost reply. |
 
 ## References
 
-- [Midnight DApp Connector API](https://github.com/midnightntwrk/midnight-dapp-connector-api)
+- [Midnight DApp Connector API 4.1.0](https://github.com/midnightntwrk/midnight-dapp-connector-api/blob/v4.1.0/SPECIFICATION.md)
 - [EIP-3085, adding an Ethereum chain](https://eips.ethereum.org/EIPS/eip-3085)
 - [EIP-3326, switching the active Ethereum chain](https://eips.ethereum.org/EIPS/eip-3326)
 - [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) define BCP 14 terminology.
@@ -181,4 +278,4 @@ The MDWA and Fenrir contributors provided the motivating implementation and use 
 
 ## Copyright Waiver
 
-This proposal is licensed under the Apache License, Version 2.0. Submission to the upstream MIP repository is subject to the Midnight Foundation Contributor License Agreement.
+This proposal is licensed under the Apache License, Version 2.0. Upstream submission requires agreement to the Midnight Foundation Contributor License Agreement, including its copyright assignment provision.
