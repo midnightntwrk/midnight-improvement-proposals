@@ -420,8 +420,7 @@ the release path. NIGHT that a transaction pays from a Reserve input to the dest
 user transfer, whatever else the transaction contains, and the handling of user transfers MUST NOT
 count it.
 
-For every mirrored release the bridge stores in chain state, in the same block as its
-`DistributeReserve`:
+For every mirrored release the bridge records, in the same block as its `DistributeReserve`:
 
 ```
 ReserveReleaseObservationV1 {
@@ -438,9 +437,7 @@ ReserveReleaseObservationV1 {
 
 `curve_remaining_star` and `cumulative_released_star` are the values of the state datum after the
 release. `interval_start_ms` is the start of the interval released, the `next_interval_start_ms` of
-the state datum before the release. The record is encoded with SCALE, with a leading version tag
-(**Versioning**). An implementation may give the type another name; its fields, their order and its
-encoding are what must match.
+the state datum before the release.
 
 This record is the whole interface to the rewards MIP. Its sequence gives the released NIGHT
 available to settle; how settlement consumes it, and what Midnight does if a release is later rolled
