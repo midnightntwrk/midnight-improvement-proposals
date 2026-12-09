@@ -38,7 +38,7 @@ A fungible balance, an NFT owner, a semi-fungible quantity, or a data commitment
 
 Either check alone is refused. The secret is a witness and is not written. The commitment rotates on every accepted spend.
 
-The normative circuit is `qvitrn-hybrid-6` in [qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1/blob/main/contracts/qvitrn-hybrid-6.compact). It is specified and not deployed. Compact 0.37.0 (language 0.29.0) checks Ed25519. It has no `mlDsa65Verify`. This standard does not check ML-DSA-65. The Compact proof is an elliptic-curve zk-SNARK, so a spend is not post-quantum end to end.
+The normative circuit is `qvitrn-hybrid-6` in [qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1/blob/main/contracts/qvitrn-hybrid-6.compact). Midnight Preview address `58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df` (run 48310650017). The maintenance committee is empty, threshold 1, counter 1, and that lock landed before any `issue`. No register and no spend have been sent on that address. Compact 0.37.0 (language 0.29.0) checks Ed25519. It has no `mlDsa65Verify`. This standard does not check ML-DSA-65. The Compact proof is an elliptic-curve zk-SNARK, so a spend is not post-quantum end to end.
 
 The account id is `accountOf(secret0)`, not a free-form name. `data-set` is minter-only and cannot overwrite an existing record. Every move (`transfer`, `nft-move`, `sft-move`, `data-move`) rejects the sender as recipient. After a spend, `cursor` stores the intent hash. `issue` and `transfer` require the fungible asset word and an empty token id, and they reject a `Uint<64>` wrap.
 
@@ -72,7 +72,7 @@ Implementation code lives in [BikramBiswas786/qvitrn-mode1](https://github.com/B
 
 | Profile | Status | Rule that differs |
 |---|---|---|
-| hybrid-6 | Normative. Not deployed. | Account id from `secret0`. Same-account refusal on every move. Cursor stores the intent. `data-set` is minter-only. Domains `qvitrn-hybrid-key6`, `qvitrn-hybrid-reg6`, `qvitrn-hybrid-6`. |
+| hybrid-6 | Normative. Preview `58cd0ce8…`. Immutable lock. No spend yet. | Account id from `secret0`. Same-account refusal on every move. Cursor stores the intent. `data-set` is minter-only. Domains `qvitrn-hybrid-key6`, `qvitrn-hybrid-reg6`, `qvitrn-hybrid-6`. |
 | hybrid-5 | Deployed Preview `8b6b569d…`. Legacy. Immutable lock. | Same account id. `nft-move`, `sft-move`, and `data-move` do not reject the same account. A self `sft-move` can increase the lot. Cursor stores the next key. Clients must refuse that call. The source is not edited, because the committee is empty. |
 | hybrid-4s | Deployed. Legacy. | Account id from `secret0`. Same-account checks and an intent cursor. `data-set` is permissionless for an unset token. One-key committee. Not a new registration target. |
 | hybrid-4 | Refused. Never deployed. | Caller-supplied `pkEncoded` is not proven equal to the Ed25519 point. `npm run hybrid4:deploy-gate` exits 2. The file is not part of this MIP. |
@@ -113,13 +113,13 @@ The account id is derived from the secret so a quantum recovery of the published
 ### Acceptance Criteria
 
 - Two independent implementations of hybrid-6 `keyOf`, `accountOf`, and `intentOf` agree on the vectors in this directory and in qvitrn-mode1.
-- A Preview deployment of hybrid-6 shows an empty committee, or a governed committee, before the first `issue`.
-- `nft-move`, `sft-move`, and `data-move` to the same account are refused by that deployment.
+- Preview `58cd0ce8…` shows an empty committee (threshold 1, counter 1) and no `issue` has been sent. Deploy hash `4cb4b47cd2455a25ab7aba68c01fc3070e3d6a0e06b68eaad0d36e59aa3f0774`. Lock hash `7dc13e70a98873b18dc225283f197071066ad3ea8b45df1aecefaab2ebfb4e61`.
+- The deployed source refuses `nft-move`, `sft-move`, and `data-move` to the same account inside the circuit. That is not a landed rejection: no hybrid-6 spend was submitted.
 - No mainnet transaction has been sent. Mainnet waits on an accepted MIP and a separate authorization.
 
 ### Implementation Plan
 
-The reference source, the tests, and the Preview evidence index are in qvitrn-mode1. Hybrid-6 compiles with Compact 0.37.0 and is not deployed. Historical Preview transactions stay in that repo's evidence index. `check-evidence` on the 9 December 2026 tree prints found 107, missing 0, other-contract 0, unlisted 0. The 8 December reviewer tag printed found 92.
+The reference source, the tests, and the Preview evidence index are in qvitrn-mode1. Hybrid-6 is Preview `58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df`, locked empty, with no spend. Historical Preview transactions stay in that repo's evidence index. `check-evidence` on the 9 December 2026 tree, after that deploy, prints found 109, missing 0, other-contract 0, unlisted 0. Before that deploy the line was found 107. The 8 December reviewer tag printed found 92.
 
 ## Backwards Compatibility Assessment
 
