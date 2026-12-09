@@ -664,7 +664,9 @@ Claims consumes. It depends on that MIP: `R_a` is derived from `pi` there, the s
 that coverage rests on is a rule there, and that MIP handles a rollback after mirroring and an
 unexpected Reserve spend. It requires the staking MIP because the three MIPs are accepted together.
 Its release starts at `anchor_posix_ms`, which is ratified together with the rewards MIP's
-activation.
+activation. The ratified `anchor_posix_ms` MUST be the start of the first Midnight epoch of a
+Cardano epoch, so that the slot-duration rule of the rewards MIP (**Tokenomics parameters**) can
+find a Cardano epoch that it accepts.
 
 This MIP may move from Accepted to Active only when:
 
