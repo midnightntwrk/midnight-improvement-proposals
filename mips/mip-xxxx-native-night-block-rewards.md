@@ -983,7 +983,7 @@ does not mirror them in blocks finalized on Midnight.
 The activation state is constructed as follows:
 
 1. At the audited activation block, read the NIGHT in the NIGHT UTXO that the reserve MIP's `Init`
-   reads, Midnight's `reserve_pool` (`M.R`), Midnight's `block_reward_pool`, and the total of
+   spends, Midnight's `reserve_pool` (`M.R`), Midnight's `block_reward_pool`, and the total of
    `unclaimed_block_rewards`, and publish them with the audit.
 2. Activation requires that NIGHT amount, `M.R` and the ratified `initial_reward_reserve`
    to be equal. If they differ, activation is prohibited until a published reconciliation explains
