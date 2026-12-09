@@ -133,7 +133,7 @@ reserve, `L` is protocol-locked and `U` is unlocked. This section uses:
 - `M.R` is Midnight's mirrored Reserve, its ledger `reserve_pool`; and
 - `Q` is the cumulative NIGHT released by the Cardano Reserve contract (`cumulative_released_star`).
 
-The Reserve contract maintains `C.R = initial_reward_reserve - Q`. Each release moves NIGHT from
+The Reserve contract maintains `C.R = initial_reward_reserve - Q`. Each release releases NIGHT from
 `C.R` to `C.L` and nothing else. No transition in this proposal moves value from Midnight to Cardano,
 and the Reserve contract reads nothing about Midnight.
 
@@ -336,7 +336,7 @@ part of `C.R`. The state UTXO's NIGHT never falls below `curve_remaining_star`: 
 it at or above that amount, and each release takes `release_delta` from both.
 
 No transition releases more than one interval's `release_delta`, and no transition, paused or not,
-moves the remaining Reserve in bulk. The NIGHT MiCA white paper states that Reserve NIGHT "will not
+releases the remaining Reserve in bulk. The NIGHT MiCA white paper states that Reserve NIGHT "will not
 be transferable except as block production rewards following the rules described in section H.5"
 (section G.11).
 
@@ -393,7 +393,7 @@ The existing bridge, `pallet-c2m-bridge`, already classifies a Cardano transacti
 inputs at the configured forever address as a Reserve transfer and answers it with a
 `DistributeReserve` system transaction for the amount, moving it from `reserve_pool` to
 `block_reward_pool`. This proposal keeps that flow as the way Midnight mirrors each release, so
-`M.R` moves by exactly what `C.R` moved and `C.R = M.R` once every release is stable.
+`M.R` moves by exactly what `C.R` released and `C.R = M.R` once every release is stable.
 
 The bridge acts only after the Cardano transaction is stable under the active Cardano stability
 rule. A Cardano reorganization before stability
@@ -567,8 +567,8 @@ duration rescales `R` so that `R * gamma = R_a` still holds, and the Cardano rel
 POSIX time and derived from `R_a`, does not move. A staged-policy mechanism would have let Cardano
 governance raise the rate at any time, because staging is a transition the validator would accept.
 
-The two Reserves are not moved in one transaction because Cardano and Midnight are separate ledgers
-with no shared commit. The protocol fixes the order instead. Cardano moves value first, from `C.R`
+The two Reserves do not change in one transaction because Cardano and Midnight are separate ledgers
+with no shared commit. The protocol fixes the order instead. Cardano releases value first, from `C.R`
 to `C.L`; Midnight mirrors it only after observing that transaction stable, moving the same amount
 from `M.R` into its protocol-locked block-reward pool. The cross-chain invariants `C.R <= M.R` and
 `M.U <= C.L` bound in one direction only, so they hold in every state between the two steps, and the
@@ -605,8 +605,8 @@ which the MiCA white paper says it is in. Timed release forever needs none of th
 Cardano timer protecting NIGHT on Cardano, and leaves Midnight free to stop waiting for observation.
 The whitepaper says the flip "may" happen, so declining it contradicts nothing published.
 
-A bulk release, moving the remaining Reserve to `C.L` in one transaction, is ruled out under either
-option. Before a flip, it forces Midnight either to put the whole remaining Reserve into circulation
+A bulk release, which releases the remaining Reserve to `C.L` in one transaction, is ruled out under
+either option. Before a flip, it forces Midnight either to put the whole remaining Reserve into circulation
 at once or to leave `M.R` above `C.R` by that amount forever, after which the cross-chain invariants
 detect nothing. After a flip, it breaks `M.R <= C.R` outright. In both cases `C.L` would hold the
 whole remaining Reserve backing nothing on Midnight, and the MiCA white paper permits Reserve NIGHT
@@ -623,7 +623,7 @@ operational monitoring concerns.
 Its release transition cannot be reused unchanged. MIP-0024 releases a time-based worst-case amount
 from `C.R` into a Cardano-unlocked rewards pool (`C.U`) so batchers can pay Cardano virtual
 accounts, and proves Midnight state to Cardano through MIP-0023. Native Midnight rewards instead
-require backing to move from `C.R` to `C.L`, which Midnight mirrors from `M.R`. This proposal keeps
+require a release of backing from `C.R` to `C.L`, which Midnight mirrors from `M.R`. This proposal keeps
 a time-based release, makes it an exact per-interval curve calculation with constant parameters, and
 has no Cardano recipient pool, batcher, virtual account, distribution fee, epoch fold, or MIP-0023
 dependency.
@@ -785,7 +785,7 @@ halt rules.
 **Release destination and classification**. Missing metadata is never evidence.
 
 **Bulk release.** No transition releases more than one interval, so the remaining Reserve cannot be
-moved into `C.L` at once, where it would back nothing on Midnight and be guarded only by the
+released into `C.L` at once, where it would back nothing on Midnight and be guarded only by the
 bridge's withdrawal policy.
 
 **Operational depletion.** Keeper ADA and release lag are monitored. Exhausting ADA delays release
@@ -902,7 +902,7 @@ transaction. Decides: authors, with the Cardano contract maintainers. Blocks: `P
 
 ### 5. Released NIGHT in the ICS and bridge accounting
 
-A release moves Reserve NIGHT into the protocol-locked destination, the illiquid circulation supply
+A release releases Reserve NIGHT to the protocol-locked destination, the illiquid circulation supply
 (ICS) validator (see **Mainnet reference values**). If the existing NIGHT bridge redeems
 Midnight-to-Cardano transfers from the ICS, released NIGHT is what backs reward NIGHT that a holder
 later moves to Cardano. This MIP names the destination but not how the ICS validator and the bridge

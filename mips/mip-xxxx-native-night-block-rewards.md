@@ -563,7 +563,7 @@ M.U <= C.L
 
 `L` trails `Q` only by releases not yet stable, so `M.R = initial_reward_reserve - L >= C.R`, with
 equality once every release is stable. Settlement moves into `M.U` no more than `S <= L`, and the
-bridge's mirroring moves into `M.L` no more than Cardano has moved into `C.L`. That preserves
+bridge's mirroring moves into `M.L` no more than Cardano has released into `C.L`. That preserves
 `M.U <= C.L` given that it holds at activation, which the activation state checks, and that ordinary
 bridge movements preserve it on their own (reserve MIP, Open Question 5). An implementation
 MAY store equivalent cumulative or delta values, but all public reconciliation interfaces and test
