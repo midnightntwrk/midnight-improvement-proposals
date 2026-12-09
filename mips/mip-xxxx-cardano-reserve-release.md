@@ -238,7 +238,10 @@ changing that field. The first two scripts are deployed and are implemented in
 (`lib/forever/script.ak`, `lib/upgradable/two-stage-upgrade.ak`, `lib/upgradable/types.ak`,
 `validators/reserve.ak`). This proposal replaces the Reserve logic.
 
-The *forever address* has the forever script as its payment credential and no stake part. The
+The *forever address* has the forever script as its payment credential and no stake part. Every
+input with the forever script's payment credential that a transition of the Reserve logic spends
+sits at the forever address, with no stake part; a transition that spends one under another stake
+part fails, so every Reserve spend is at the address Midnight observes. The
 *forever NFT* is the one token of the forever script's own policy, with an empty asset name. It was
 minted once, in a transaction that spent a fixed UTXO, so no second one can exist and it cannot be
 burned.
@@ -274,9 +277,10 @@ ReserveRewardState {
 }
 ```
 
-The Reserve is the state UTXO and the NIGHT UTXOs at the forever address. The *state UTXO* holds ADA
-and the forever NFT, with `ReserveRewardState` as its inline datum. A *NIGHT UTXO* holds ADA and
-NIGHT. Neither holds any other token or carries a reference script. The Reserve logic runs once for
+The Reserve is one UTXO at the forever address, the *state UTXO*. It holds ADA, the forever NFT and
+the Reserve's NIGHT, with `ReserveRewardState` as its inline datum, and no other token, and it
+carries no reference script. `Init` combines the Reserve's NIGHT UTXO with it
+(**Backwards Compatibility Assessment**). The Reserve logic runs once for
 a transaction, in its withdrawal, and the redeemer names the transition:
 `ReserveAction = Init | Release | Pause | Unpause`. The Reserve logic's stake credential accepts its
 registration and no other certificate, so no unregistration can block that withdrawal.
@@ -292,30 +296,29 @@ Anyone MAY submit a release. The Reserve logic accepts it only if:
    bound is no earlier than the end of the interval starting at `next_interval_start_ms`, that is
    `next_interval_start_ms + release_interval_ms`;
 4. `release_delta` is calculated as in **Release schedule** with checked arithmetic;
-5. the transaction's first three outputs are, in this order, the destination output, the NIGHT
-   output and the state output. The destination output is at `release_destination` with no stake
+5. the transaction's first two outputs are, in this order, the destination output and the state
+   output. The destination output is at `release_destination` with no stake
    part, and holds ADA and exactly `release_delta` of NIGHT and no other token.
-   The NIGHT output is at the forever address and holds ADA and the NIGHT that remains and no other
-   token. No other output is at the forever address or at `release_destination`, and the transaction
+   No other output is at the forever address or at `release_destination`, and the transaction
    spends no input at `release_destination`, so it reduces `C.R` by exactly `release_delta` and
-   increases `C.L` by exactly the same amount. None of the three outputs carries a reference script,
-   and the NIGHT output carries no datum;
-6. the state output is at the forever address and holds ADA and the forever NFT and no other token,
+   increases `C.L` by exactly the same amount. Neither output carries a reference script;
+6. the state output is at the forever address and holds ADA, the forever NFT and the NIGHT that
+   remains (none once it is zero) and no other token,
    and its datum reduces `curve_remaining_star` and increases `cumulative_released_star` by
    `release_delta`, advances `next_interval_start_ms` by `release_interval_ms`, and changes no other
    field;
-7. the transaction spends the state UTXO and one NIGHT UTXO, which holds ADA and NIGHT and no other
-   token, and the NIGHT asset matches the compiled constants; and
-8. no NIGHT or value is paid to the submitter from the Reserve: the NIGHT output and the state
-   output each hold at least the ADA of their inputs.
+7. the transaction spends the state UTXO, which holds ADA, the forever NFT and NIGHT and no other
+   token, and no other input at the forever address, and the NIGHT asset matches the compiled
+   constants; and
+8. no NIGHT or value is paid to the submitter from the Reserve: the state output holds at least the
+   ADA of the state UTXO.
 
 The Reserve logic checks the outputs by their position, so a transaction builder and the bridge can
 rely on the order of rule 5.
 
-The rules leave two things to the submitter. Any UTXO at the forever address that holds only ADA
-and NIGHT can be the NIGHT input of rule 7, including one that a third party sent there; the state
-datum, not the choice of input, bounds what is released. The ADA in the destination output is
-provided by the submitter, in any amount the ledger accepts.
+The rules leave one thing to the submitter: the ADA in the destination output, in any amount the
+ledger accepts. A release spends only the state UTXO at the forever address (rule 7), so NIGHT that
+a third party sends to that address cannot fund a release. The state datum bounds what is released.
 
 Each valid release transaction releases exactly one interval, the one starting at the spent state's
 `next_interval_start_ms`. After an outage, the missed intervals are released by consecutive
@@ -323,13 +326,14 @@ transactions, in order, and none can be released before it has ended. Rule 3 tie
 elapsed POSIX time, so Cardano never releases more than the published curve's maximum for the time
 that has passed. A release never distributes per-recipient rewards on Cardano.
 
-The state datum bounds what the Reserve ever releases. Each release moves exactly `release_delta`,
-computed from the state's `curve_remaining_star`, whichever NIGHT UTXO at the forever address funds
-it, so the releases together never exceed the `curve_remaining_star` that `Init` writes,
+The state datum bounds what the Reserve ever releases. Each release releases exactly `release_delta`,
+computed from the state's `curve_remaining_star`, from the state UTXO, so the releases
+together never exceed the `curve_remaining_star` that `Init` writes,
 `initial_reward_reserve`; they reach it only when the curve is exhausted, and no release is valid
 once it is zero. NIGHT at the forever address beyond that amount adds nothing that can be released:
 the total stays bounded, and whatever remains at the address then stays there for good. It is no
-part of `C.R`.
+part of `C.R`. The state UTXO's NIGHT never falls below `curve_remaining_star`: `Init` starts
+it at or above that amount, and each release takes `release_delta` from both.
 
 No transition releases more than one interval's `release_delta`, and no transition, paused or not,
 moves the remaining Reserve in bulk. The NIGHT MiCA white paper states that Reserve NIGHT "will not
@@ -451,9 +455,12 @@ ending; after resumption they are released in order, so a pause delays claims bu
 the schedule. Pausing is a safety action, not a recovery procedure; public monitoring MUST
 distinguish it from normal operation.
 
-A Pause and an Unpause need the withdrawal of the `auth` script that the main state of the two-stage
-upgrade names and, once `mitigation_auth` is set there, the withdrawal of that script too. Each
-changes only `paused`, and the state output is the transaction's first output.
+A Pause and an Unpause need the withdrawal of the `auth` script that the state of the Reserve
+logic's track names and, once `mitigation_auth` is set there, the withdrawal of that script too: the
+main state on the main track, the staging state on the staging track. Each
+changes only `paused`, and the state output is the transaction's first output. It holds the same
+tokens as the state UTXO and at least its ADA, and the transaction has no other input or output at
+the forever address.
 
 ### Handover of release timing to Midnight
 
@@ -673,7 +680,8 @@ This MIP may move from Accepted to Active only when:
 1. The MiCA and tokenomics editions and digests are confirmed as **Normative sources and units**
    requires; and the initial Reserve, `pi` and `R_a`, the release interval and release factor with
    their derivation, the mainnet reference values as re-checked, with Midnight's `reserve_pool`
-   confirmed equal to the NIGHT in the NIGHT UTXO that `Init` reads, and normative vectors are
+   confirmed equal to `initial_reward_reserve` and to the NIGHT in the NIGHT UTXO that `Init` spends,
+   and normative vectors are
    published and approved.
 2. The deployed Cardano validator releases exactly `release_delta` per ended interval, in order,
    never before the interval ends, to the configured protocol-locked destination, and has no
@@ -718,16 +726,22 @@ Superseded only when both are accepted.
 
 Existing circulating NIGHT, ordinary cross-chain transfers, DUST generation, and user-held NIGHT
 UTXOs are unchanged. Existing Reserve state must be migrated into `ReserveRewardState` without
-changing its NIGHT amount, and that amount MUST equal `initial_reward_reserve`. The migrated state
-starts with `curve_remaining_star` equal to `initial_reward_reserve`, `cumulative_released_star`
+changing its NIGHT amount. The migrated state
+starts with `curve_remaining_star` equal to `initial_reward_reserve`, the compiled constant,
+`cumulative_released_star`
 zero, `next_interval_start_ms` equal to `anchor_posix_ms`, and `paused` false. The `Init` transition
-writes this state. It does not read the datum that the state UTXO held before. It reads the NIGHT
-UTXO as a reference input, and that UTXO must hold ADA and exactly `initial_reward_reserve` of NIGHT
-and no other token. Before the reward Reserve logic is installed, the merge of the current Reserve
-logic gathers the Reserve's NIGHT into that one UTXO. `Init` runs once for each track of the
-two-stage upgrade, main and staging: the Reserve logic's own policy mints the two init tokens,
-`main` and `staging`, in one transaction that spends a one-shot seed UTXO, and `Init` burns the
-token of its track. So only the holder of a track's init token can run the `Init` of that track.
+writes this state. It does not read the datum that the state UTXO held before. It spends the state
+UTXO, which until then holds ADA and the forever NFT and no other token, and the Reserve's NIGHT
+UTXO at the forever address, which holds ADA and at least `initial_reward_reserve` of NIGHT and no
+other token. It returns both as the state UTXO, the transaction's first output, with the forever
+NFT, the same NIGHT and no other token, and at least the ADA of the two inputs. NIGHT above
+`initial_reward_reserve` stays in the state UTXO and is never released.
+Before the reward Reserve logic is installed, the merge of the current Reserve
+logic combines the Reserve's NIGHT UTXOs into the one NIGHT UTXO that `Init` spends. `Init` runs once for
+each track of the two-stage upgrade, main and staging. It needs the withdrawals that a Pause on its
+track needs (**Pause**): the `auth` of its track's state and, once set, its `mitigation_auth`. So
+only the governance of a track can run the `Init` of that track. `Init` accepts only a state UTXO
+that holds no NIGHT, so it cannot run again while the state UTXO holds NIGHT.
 
 The bridge's handling of Reserve transfers keeps its positive classification by Reserve-validator
 input. Classification based on absent metadata is not reused.
@@ -745,8 +759,8 @@ and Cardano stability bound the Reserve's movement. No transition mints NIGHT.
 compromise of Midnight consensus or its committee cannot release Reserve NIGHT on Cardano.
 
 **Governance keys.** No transition changes the release rate. Holders of enough Technical Authority
-and Council keys can install different Reserve logic through the two-stage upgrade, and can pause
-and unpause releases (**Pause**).
+and Council keys can install different Reserve logic through the two-stage upgrade, authorize the
+`Init` of a track, and pause and unpause releases on it (**Pause**).
 
 **Compromised keeper.** A submitter can delay or censor its own submissions but cannot change a
 release amount, interval, or destination. Other keepers and permissionless submission provide a
@@ -814,21 +828,32 @@ Testing includes:
 - exhaustion of `curve_remaining`, overflow, and boundary rounding;
 - Cardano forks before stability;
 - wrong script, asset, datum, destination, metadata, or Reserve input;
-- a release whose first three outputs are in another order, or with a second output at the
+- a release whose first two outputs are in another order, or with a second output at the
   destination or at the forever address;
-- one other token in the NIGHT input, the NIGHT output, the state output or the destination output
+- one other token in the state UTXO, the state output or the destination output
   of a release;
 - a reference script on the state output of an `Init`, a release, a pause or an unpause, or on the
-  NIGHT output or the destination output of a release;
+  destination output of a release;
 - validity intervals that are too wide or start before the interval ends, which Cardano must reject;
 - attempts to release more than one interval, or the whole Reserve, which Cardano must reject;
 - keeper censorship, outage, catch-up of many intervals, fee exhaustion, and competing
   permissionless submissions;
 - pause, resume, and Cardano contract migration;
-- a pause or an unpause without the `auth` withdrawal, or without the `mitigation_auth` withdrawal
-  once it is set, each of which must fail;
-- an `Init` whose NIGHT reference input holds another amount or one other token, and an `Init` run a
-  second time on one track, each of which must fail;
+- a pause or an unpause without the `auth` withdrawal of its track's state, with the other track's
+  instead, or without that state's `mitigation_auth` withdrawal once it is set, each of which must
+  fail;
+- a pause or an unpause whose state output holds another amount of NIGHT or less ADA than the state
+  UTXO, or that spends a second input at the forever address, each of which must fail;
+- an `Init` whose NIGHT input holds less than `initial_reward_reserve` or one other token, whose
+  state output holds another amount of NIGHT than the NIGHT input, one other token or less ADA than
+  the two inputs together, whose state output's `curve_remaining_star` is not
+  `initial_reward_reserve`, or that lacks
+  its track's `auth` withdrawal, and an `Init` run a second time on one track, each of which must
+  fail; an `Init` whose NIGHT input holds more than `initial_reward_reserve`, which must pass;
+- a release that spends a second input at the forever address, and a release before `Init`, each of
+  which must fail;
+- a Reserve input with the forever script's payment credential and another stake part, in any
+  transition, which must fail;
 - the bridge mirroring each release exactly once, and never a release it cannot recompute; and
 - end-to-end release, stable observation, native settlement, and claim.
 
