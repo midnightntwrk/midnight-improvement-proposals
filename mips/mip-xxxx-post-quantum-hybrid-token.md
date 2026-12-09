@@ -119,7 +119,7 @@ The account id is derived from the secret so a quantum recovery of the published
 
 ### Implementation Plan
 
-The reference source, the tests, and the Preview evidence index are in qvitrn-mode1. Hybrid-6 is Preview `58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df`, locked empty, with no spend. Historical Preview transactions stay in that repo's evidence index. `check-evidence` on the 9 December 2026 tree, after that deploy, prints found 109, missing 0, other-contract 0, unlisted 0. Before that deploy the line was found 107. The 8 December reviewer tag printed found 92.
+The reference source, the tests, and the Preview evidence index are in qvitrn-mode1. Hybrid-6 is Preview `58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df`, locked empty before issue. Register and issue 25 are indexed (run 48319799409). A self-move is refused by the circuit; that refusal is a local circuit result, not a landed rejection. Historical Preview transactions stay in that repo's evidence index. `check-evidence` on the 9 December 2026 tree, after register and issue, prints found 111, missing 0, other-contract 0, unlisted 0. Before those two calls the line was found 109. The 8 December reviewer tag printed found 92.
 
 ## Backwards Compatibility Assessment
 
