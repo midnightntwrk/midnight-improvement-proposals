@@ -1027,8 +1027,9 @@ continues only while `B_o` remains unambiguous.
 **Author attribution.** Consensus state is the only source of block authorship. Engine-transition
 tests cover BABE boundaries, skipped slots, session rotation, and missing author bindings.
 
-**Reward redirection.** Only the owner credential of a lock can create or change it (staking rule 5,
-Owner authorization), so only that credential names the `reward_address` at which the lock, or the
+**Reward redirection.** Only the owner credential of a lock can create it or change its
+`reward_address` (staking rule 5, Owner authorization), so only that credential names the
+`reward_address` at which the lock, or the
 owner's ADA share, is paid. A pool's `reward_address` changes only with an Update of its
 registration, under the pool's owner or its cold key (staking rule 10, Changes). A new address
 applies from the first snapshot that records it and moves no balance already credited. A compromised
