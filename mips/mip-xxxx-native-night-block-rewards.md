@@ -111,8 +111,8 @@ Succinct verification without a full node is outside this proposal.
 * `initial_reward_reserve`, stored as `initial_reward_reserve_star`, is the NIGHT in the Reserve
   when reward calculation starts, in STAR. It is a constant of the Midnight chain specification and
   equals the reserve MIP's constant of the same name. It is not a field of
-  `RewardParametersV1`, no governance action writes it, and it changes only through a superseding
-  MIP and a runtime upgrade.
+  `RewardParametersV1`, no governance action writes it, and it changes only through a runtime
+  upgrade.
 * A *lock* is a lock of the staking MIP: a UTXO at its staking contract whose datum names an owner
   credential, one pool and a `reward_address`. A *staking lock* holds cNIGHT, and its
   `reward_address` receives that lock's share. An *address lock* holds no cNIGHT, and its
