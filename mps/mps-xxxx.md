@@ -171,7 +171,7 @@ So capacity is stated here per dimension, as the limits are, and throughput only
 
 | Transaction kind                                                           | Carries                                                                                                    | Binding dimension                                                                                               | Basis                                                           |
 |----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
-| Shielded transfer, reference shape: one input, two outputs, one Dust spend | 4 proofs, 18,518 B                                                                                         | Bytes; writes next, within about a factor of two; compute an order of magnitude below                          | Decoded from the March 2026 mainnet sample (Appendix A); cost model read from source |
+| Shielded transfer, reference shape: one input, two outputs, one Dust spend | 4 proofs, 18,518 B                                                                                         | Bytes; writes next, within about a factor of two; compute below, by an order of magnitude on verification alone | Decoded from the March 2026 mainnet sample (Appendix A); cost model read from source |
 | Shielded transfer, other input and output counts                           | One proof per input, output and Dust spend                                                                 | Bytes, while the shape stays above about 4.5 KB; Dust-heavy shapes approach the write limit                     | Same per-item charges, scaled                                   |
 | Unshielded transfer                                                        | No proofs                                                                                                  | Persistent writes: about 968 B for one input and two outputs, close to the ledger charge of the reference shape | Cost model read from source, not run                            |
 | Contract call                                                              | One proof per call, plus execution; observed September 2026 as one call plus one Dust spend, 8.3 to 9.4 KB | Depends on the contract: execution is charged per instruction, plus reads and writes to contract state          | Indexer decode; compute and writes not computed                 |
@@ -189,12 +189,13 @@ Two samples six months apart:
 | September 2026    | One contract call plus one Dust spend, no shielded coins  | 8,284 to 9,444 B |
 
 This document therefore works one shape through in full, the shielded transfer from the March 2026 sample, called the reference shape below, because it is the best-characterized transaction on record, and states every result for that shape only.
-Of its 18,518 bytes, 17,344 are proof material (Appendix A).
+Of its 18,518 bytes, 17,344 are BLS12-381 field elements and curve points: its proofs and commitments, called proof material below (Appendix A).
 These are proofs under the proof system in use at the time of writing, Plonk with KZG commitments over BLS12-381.
 A post-quantum proof system would replace them, and its proof size is unknown, though most probably larger, so every figure for the reference shape below holds only for Plonk with KZG commitments.
 
 The ledger costs a transaction on five dimensions; admission and fullness take the largest.
-Compute is the sum of one verification per proof plus small fixed terms (`ledger:ledger/src/structure.rs:1956`): for this shape, 14.7 ms of single-threaded time, charged at a quarter as 3.7 ms (Appendix A).
+Validation compute is the sum of one verification per proof plus small fixed terms (`ledger:ledger/src/structure.rs:1956`): for this shape, 14.7 ms of single-threaded time, charged at a quarter as 3.7 ms (Appendix A).
+The ledger adds the cost of applying the transaction in the same dimension (`ledger:ledger/src/structure.rs:2363`); that part was not computed for this shape, and on the one load where it was sampled it was the larger part (Appendix D).
 The node then adds a flat charge per transaction outside the ledger.
 
 | Bound                               | Limit per block | This shape uses, per transaction  | Transactions a block | Basis                       |
@@ -202,12 +203,12 @@ The node then adds a flat charge per transaction outside the ledger.
 | Ledger bytes                        | 1,000,000 B     | 18,518 B                          | 54                   | Measured (Appendix A)       |
 | Ledger persistent writes            | 50,000 B        | about 420 B                       | roughly 120          | Cost model read from source; depends on the shape's composition |
 | Ledger churn                        | 50,000,000 B    | tens of KB                        | over 1,000           | Cost model read from source |
-| Ledger compute                      | 2 s, at a quarter of single-threaded time | 3.7 ms charged, verification only | about 540            | Cost model constants        |
+| Ledger compute                      | 2 s, at a quarter of single-threaded time | at least 3.7 ms charged: verification only, application not computed | at most about 540 | Cost model constants |
 | Ledger read                         | 2 s             | not computed                      |                      |                             |
 | Node weight, Normal ceiling         | 1.5 s of weight | 57.1 ms of weight                 | 26                   | Verified                    |
 | Node length, Normal ceiling         | 786,432 B       | 18,529 B                          | 42                   | Verified                    |
 
-The figures read from the cost model are good to within the margin that matters here: bytes bind for this shape with room to spare over writes, and churn and compute never come close; read was not computed.
+The figures read from the cost model are good to within the margin that matters here: bytes bind for this shape with room to spare over writes, and churn never comes close; compute is a lower bound, since the cost of applying the transaction was not computed, and it would bind only at ten times the verification charge; read was not computed.
 The same transaction is 18,518 B serialized, 18,451 B as the ledger counts block usage (Appendix A) and 18,529 B as an extrinsic.
 The tables price the ledger's charge on the serialized length; using the ledger's count changes no transaction count here and moves the weight and fullness figures by less than half a percent.
 
@@ -233,7 +234,7 @@ Substrate's block builder takes candidates from the pool in priority order, asks
 The weight it totals is `get_tx_weight`, the ledger's cost for the transaction scaled to weight plus the flat charge (`node:pallets/midnight/src/lib.rs:635`), with the base extrinsic weight added by Substrate.
 
 The second reading is taken after the block is applied: the node's ledger integration computes it from the ledger's costs and limits and reports it to the ledger, whose fee controller acts on it. This document calls it the ledger's reading.
-It sums the five-dimension costs of the block's transactions into one five-dimension total (`node:ledger/helpers/unsafe/src/ledger_9/context.rs:164`), divides each dimension by its block limit, and takes the largest fraction as the block's fullness (`node:ledger/helpers/src/ledger_9/mod.rs:201`).
+It sums the five-dimension costs of the block's transactions into one five-dimension total (`node:ledger/src/ledger_9/api/ledger.rs:164`), divides each dimension by its block limit, and takes the largest fraction as the block's fullness (`node:ledger/helpers/src/ledger_9/mod.rs:201`).
 That fraction is what the fee controller sees.
 The price adjustment function is neutral at a fullness of 50%: below it the price falls toward its floor, above it the price rises (`ledger:base-crypto/src/cost_model.rs:825`).
 On ledger 9 the floor is a ledger parameter, `min_block_price` (`ledger:ledger/src/semantics.rs:1708`), changed by the same `OverwriteParameters` route as the block limits; it equals the genesis price, so the price moves off it only when blocks read more than half full.
@@ -415,7 +416,7 @@ The user-facing scenarios that motivate the target, a decentralized exchange und
 **UC3: Stating what a throughput test measures**
 
 * **Scenario:** MPS-0044's expected outcome is more than 1,000 transactions a second sustained on a geographically distributed test network: 6,000 transactions a block at the reference shape.
-* **Limitation:** That is 111 MB a block, 111 times the ledger's byte limit and 55 times the size at which MPS-0026 reports forking; about 50 times its write limit; 22 s of charged compute against the ledger's 2 s compute limit; and 343 s of weight against the node's 1.5 s ceiling, of which 120 s is the flat charge alone.
+* **Limitation:** That is 111 MB a block, 111 times the ledger's byte limit and 55 times the size at which MPS-0026 reports forking; about 50 times its write limit; at least 22 s of charged compute, on verification alone, against the ledger's 2 s compute limit; and 343 s of weight against the node's 1.5 s ceiling, of which 120 s is the flat charge alone.
   At the same per-transaction cost, 6,000 transactions take minutes to author against the 6 s slot, so parameters alone cannot reach the test, and whatever work closes the gap will change what the parameters need to be.
   These multiples are for the cryptography in use at the time of writing.
   Under post-quantum schemes they will most probably grow: each doubling of proof material adds 104 MB to the block, and 6,000 one-input unshielded transfers would carry 22 to 43 MB of additional ML-DSA signature and key bytes; 31 MB under ML-DSA-65, the current best estimate.
@@ -499,7 +500,7 @@ A desired capacity can be worked back to the parameter changes that would produc
 Anyone proposing a change can find what a parameter is for, what its value rests on, which cryptography it was set for and why it changes by the route it does.
 
 **The target becomes a set of concrete distances.**
-With capacity stated per dimension, the target can be set against it as a multiple over each bound: at the reference shape and under the cryptography in use at the time of writing, 111 times the ledger's byte limit, about 50 times its write limit, 11 times its compute limit and about 230 times the node's weight ceiling.
+With capacity stated per dimension, the target can be set against it as a multiple over each bound: at the reference shape and under the cryptography in use at the time of writing, 111 times the ledger's byte limit, about 50 times its write limit, at least 11 times its compute limit and about 230 times the node's weight ceiling.
 The multiples are restated for each post-quantum form once its sizes are measured.
 
 **The fee response to a full block is a decision.**
@@ -614,9 +615,9 @@ This document uses them for orders of magnitude only; none of them was taken on 
 *Supports: the shape tables in "What a transaction costs"; 26 transactions a block.*
 
 - **Sample:** mainnet blocks 157,000 to 158,000 (March 2026). Of 2,458 Midnight transactions, 1,838 have the same serialized length, 18,518 B. The indexer decodes them as one shielded input, two shielded outputs and one Dust spend: four proofs.
-- **Content:** 93.7% of the transaction is proof material and commitments (BLS12-381 field elements and curve points), and it does not compress.
+- **Content:** 93.7% of the transaction is proof material and commitments: 380 BLS12-381 field elements of 32 B and 108 curve points of 48 B, 17,344 B together. It does not compress.
 - **Pricing:** the transaction was priced through the chain's own runtime interface. Block usage is its largest dimension: 18,451 counted bytes of the 1,000,000 B allowed. With the flat charge and the base extrinsic weight it declares about 57 ms of weight, so 26 transactions fit the 1.5 s Normal ceiling.
-- **Compute:** each proof verification costs a constant 3.27 ms of single-threaded time plus 4.56 µs for each public input; a Zswap input has 68 public inputs, an output 77, a Dust spend 138 (`ledger:zswap/src/structure.rs:633`, `ledger:zswap/src/structure.rs:635`, `ledger:ledger/src/dust.rs:2159`). For the four proofs that is 14.7 ms, charged at a quarter as 3.7 ms.
+- **Compute:** each proof verification costs a constant 3.27 ms of single-threaded time plus 4.56 µs for each public input; a Zswap input has 68 public inputs, an output 77, a Dust spend 138 (`ledger:zswap/src/structure.rs:633`, `ledger:zswap/src/structure.rs:635`, `ledger:ledger/src/dust.rs:2159`). For the four proofs that is 14.7 ms, charged at a quarter as 3.7 ms. This is the validation part only; the cost of applying the transaction is charged in the same dimension and was not computed.
 - **Caveat:** pricing against the chain confirms the block-usage dimension only. Writes, churn and compute come from the cost model for the decoded composition; read was not computed.
 
 ### B. Where the time goes in block import (7 August 2026)
@@ -644,7 +645,9 @@ This document uses them for orders of magnitude only; none of them was taken on 
 - **Setup:** a governance call, `setTxSizeWeight({refTime: 0})`, removed the flat charge on a running performance test network, followed by four hours of load and bursts. One region, 4 vCPU validators, on a feature build carrying batch proof verification.
 - **Load:** simple transfers of about 5 KB, each carrying about one Dust-spend proof.
 - **Result:** full blocks rose from at most 28 transactions to a median of 29 transactions, p90 34 and maximum 38. Persistent writes were the binding dimension for every transaction sampled. No problems attributed to the larger blocks were reported.
-- **Caveats:** not the reference shape, and not the mainnet build. Fill was limited by how fast the client submitted transactions, so the run does not show the ceiling.
+- **Cost sampled:** across 5,698 transactions, the mean share of the ledger's block limits a transaction took was 2.06% for persistent writes, 0.65% for compute and 0.45% for bytes. The compute share is about 13 ms charged a transaction: 88% for applying the transaction, 11% for verifying its proof.
+- **Ceiling:** at the mean write share, the 1.5 s Normal ceiling holds 36 transactions, so the fill under load reached the ceiling the parameters predict; blocks above 36 held lighter transactions. A separate paced fill test, median 31 and maximum 35, was limited by how fast the client submitted.
+- **Caveats:** not the reference shape, and not the mainnet build.
 
 ### E. Proof size and verification under a newer proof system
 
