@@ -738,10 +738,12 @@ NFT, the same NIGHT and no other token, and at least the ADA of the two inputs. 
 `initial_reward_reserve` stays in the state UTXO and is never released.
 Before the reward Reserve logic is installed, the merge of the current Reserve
 logic combines the Reserve's NIGHT UTXOs into the one NIGHT UTXO that `Init` spends. `Init` runs once for
-each track of the two-stage upgrade, main and staging. It needs the withdrawals that a Pause on its
-track needs (**Pause**): the `auth` of its track's state and, once set, its `mitigation_auth`. So
-only the governance of a track can run the `Init` of that track. `Init` accepts only a state UTXO
-that holds no NIGHT, so it cannot run again while the state UTXO holds NIGHT.
+each track of the two-stage upgrade, main and staging: the Reserve logic's own policy mints the two
+init tokens, `main` and `staging`, in one transaction that spends a one-shot seed UTXO, and `Init`
+burns the token of its track. `Init` also needs the withdrawals that a Pause on its track needs
+(**Pause**): the `auth` of its track's state and, once set, its `mitigation_auth`. So only the
+governance of a track, together with the holder of its init token, can run the `Init` of that
+track, once.
 
 The bridge's handling of Reserve transfers keeps its positive classification by Reserve-validator
 input. Classification based on absent metadata is not reused.
@@ -846,10 +848,13 @@ Testing includes:
   UTXO, or that spends a second input at the forever address, each of which must fail;
 - an `Init` whose NIGHT input holds less than `initial_reward_reserve` or one other token, whose
   state output holds another amount of NIGHT than the NIGHT input, one other token or less ADA than
-  the two inputs together, whose state output's `curve_remaining_star` is not
-  `initial_reward_reserve`, or that lacks
+  the two inputs together, whose mint is not exactly the burn of its track's init token, whose
+  state output's `curve_remaining_star` is not `initial_reward_reserve`, or that lacks
   its track's `auth` withdrawal, and an `Init` run a second time on one track, each of which must
   fail; an `Init` whose NIGHT input holds more than `initial_reward_reserve`, which must pass;
+- a mint of the init tokens that does not spend the seed UTXO, or that is not exactly one `main`
+  and one `staging`, and a burn of an init token in a transaction with no `Init`, each of which must
+  fail;
 - a release that spends a second input at the forever address, and a release before `Init`, each of
   which must fail;
 - a Reserve input with the forever script's payment credential and another stake part, in any
