@@ -4,7 +4,7 @@ Title: Managed Private State and Capsule Runtime
 Authors:
   - Andrzej Kopeć (kapke)
   - Jonathan Sobel (jonathan-sobel)
-Status: Draft
+Status: Proposed
 Category: Standards
 Created: 2026-08-19
 Requires: none
