@@ -46,12 +46,15 @@ rule or omit one. A non-zero coin of a guarded type is therefore evidence that
 its rule governed every spend since the mint. A recipient still decides whether
 that rule and the minting contract provide the assurances it needs.
 
-The mechanism addresses the enforcement gap in
+The mechanism addresses, at least partially, the enforcement gap in
 [MPS-0013](https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mps/mps-0013-zswap-business-logic.md)
 and supports attribution and custodian workflows in
 [MPS-0025](https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mps/mps-0025-shielded-source-of-funds.md)
 and
 [MPS-0024](https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mps/mps-0024-custodian-safe-shielded-spends.md).
+The proposal also outlines expected extensions (to be proposed separately),
+which collectively address all requirements stated by the MPS-0013, all while
+providing the builders with choice to opt more on the privacy or expression.
 
 ## Motivation
 
@@ -288,6 +291,13 @@ circuit accepts guards of that shape.
 
 ### Wallets get guard proofs from the guarding dApp
 
+Eventually, all contract-specific code is envisioned to be managed with the
+Capsule Runtime
+([MIP-0025](https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0025-capsule-runtime.md)).
+At the time of writing this MIP though, it is too early to draw a dependency on
+it. Hence, below is provided an alternative approach, which allows to prove
+guards without the runtime's availability.
+
 A guard can require private witnesses that the wallet does not have. A type's
 _guarding dApp_ is a dApp that can prove its guard, supplying those witnesses.
 The wallet asks the type's guarding dApp for proofs through the connector
@@ -512,10 +522,9 @@ without making the coin's type a public input. The specification already
 reserves mode 2's number and the width of its payload.
 
 Wallets need the executable and call shape of the rule's contract, so mode 2
-depends on
-[MIP-0025](https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0025-capsule-runtime.md).
-Before MIP-0025 is ready, mode 2 could instead rely on this MIP's guarding dApp
-URLs to reach a dApp that supplies the rule's call.
+depends on the Capsule Runtime (
+[MIP-0025](https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mips/mip-0025-capsule-runtime.md))
+to offer the best user experience.
 
 #### Guarding receipt as well as spending
 
@@ -740,6 +749,11 @@ its contract address and domain separator and computes its color from those two.
 Describing a guarded type therefore needs a new version of its event that also
 carries the descriptor.
 
+Future network upgrades will need to take into account the non-changeable nature
+of the guard circuits and limited options to change the guard interface. Token
+authors should also take into consideration a need to migrate tokens in the
+future.
+
 ## Security Considerations
 
 - A valid spend proves enforcement of the token's rule. It does not establish a
@@ -865,8 +879,8 @@ authoring documentation and examples are deliverables.
 
 ## Acknowledgements
 
-Thomas Kerber (tkerber), Iñigo Querejeta Azurmendi (iquerejeta) and Alex Dalton
-(AlexShielded).
+Thomas Kerber (tkerber), Iñigo Querejeta Azurmendi (iquerejeta) and Alexander
+Dalton (AlexShielded).
 
 ## Copyright Waiver
 
