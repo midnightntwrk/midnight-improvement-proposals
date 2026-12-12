@@ -87,8 +87,8 @@ The Q-VITRN authorization core combines knowledge of a Keccak-256 secret preimag
 | Hybrid-7 | Verifier replacement and rollback | Preview evidence only. Not an edit of hybrid-6. Not token-1 evidence. |
 | `qvitrn-token-1` | Fungible only | Version 1. One Preview deployment, block 510198. Register, issue, and transfer are indexed. Burn is not indexed. Not fully qualified. |
 | NFT profile (`qvitrn-nft-1`) | Non-fungible assets | Version 1. One Preview deployment, block 510405. Mint and one transfer are indexed. Not an SFT or ET deployment. |
-| SFT profile (`qvitrn-sft-et-1` lots) | Semi-fungible lots | Local profile. Not deployed. |
-| ET profile (`qvitrn-sft-et-1` records) | Expressed Terms records | Local profile. Not deployed. |
+| SFT profile (`qvitrn-sft-et-1` lots) | Semi-fungible lots | Version 1. One Preview deployment, block 511934. Partial transfer and close are indexed. Not ET qualification. |
+| ET profile (`qvitrn-sft-et-1` records) | Expressed Terms records | Same contract, no second deploy. Type, one record, and retirement are indexed. Not an SFT mint. |
 | governance-1 | No balances | Local experiment. Not the envelope governance domain. |
 
 `keyOf` for the published Mode 1 vector is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`.
@@ -218,11 +218,40 @@ This is not SFT, ET, token-1, Mode 1, Hybrid-7, Preprod, mainnet, or acceptance 
 
 ### SFT
 
-Source: the lot circuits in `contracts/qvitrn-sft-et-1.compact`. A lot is bound to the holder, the collection, and the token. `transferLot` subtracts the amount from the sender and adds that amount to the recipient, so a partial transfer leaves the rest. A closed lot cannot be minted or transferred again. Family `fungible` does not pass the lot bind. Stale state and replay are refused. A failed operation leaves quantities unchanged. The SFT profile is not deployed. Local Compact execution of `scripts/sft-et-1-vectors.test.mjs` passed 4/4, including lot isolation, a partial transfer, close, and replay. That run sent no transaction.
+Source: the lot circuits in `contracts/qvitrn-sft-et-1.compact`. A lot is bound to the holder, the collection, and the token. `transferLot` subtracts the amount from the sender and adds that amount to the recipient, so a partial transfer leaves the rest. A closed lot cannot be minted or transferred again. Family `fungible` does not pass the lot bind. Stale state and replay are refused. A failed operation leaves quantities unchanged.
+
+### SFT Preview qualification
+
+One deployment of `qvitrn-sft-et-1` version 1. No second deploy. Manifest `docs/step10-sft-manifest.json` at `ad316bb` on `step8c-token1`. Source commit `27af64fb5a2644aeac6c7c799d4050827e0ef545`. Source sha256 `8764482df77e2998b76f3b8bf0e791b85e0ea21b398ae1586ed65641c4655cc6`. Compact 0.37.0. Proof server 9.0.2.
+
+Contract `33d10e687610a82af42fa7d8e8ac1d2ea97f661f82698fb51379201a49e867fb`. Deploy transaction `00bfba5b716f4f5a7256869fad4062856493347eb53bd7c6e8694c8396c4d8f660`. Block `511934`. Indexer hash `4cb2dd2ebe3fccb818e79f0e817e339a6fa7fd121830a45accb2aee379fe8817`. The indexer action is `ContractDeploy`.
+
+| Call | Block | Lookup identifier | Indexer hash |
+|---|---|---|---|
+| register | 511942 | `00727d599b98b20fbc97c08266f77eb82b696a7426007a02c304bd68f71962d394` | `17f1cda5adcc2ce73d81de4d9b9988d7bb15cdabbbaaf66dcea17d331520f325` |
+| register | 511949 | `00d22e4f918d6e413d804d8b7404bfa7050f6ab6ec28f7cd6a1521df06e5be90ba` | `a3de597dbac0371dbd44e4ea31ce8d0ba442d8df028d149b279a5524a82c201f` |
+| mintLot | 511960 | `006a65c88fb4e45399c848c676c08fe21f223d205e28db4a068cf7a3fba413e5ad` | `2072a86762a19503ed84265bb76dacd5af3f86108d714b4a941c56b696538dba` |
+| mintLot | 511969 | `000314d53fc557bd0dbf7c67f3530ae388cf3eb04faeecb99cc9c98d821f09474e` | `ad3ca06c7dbc2cc9aa65c5c393035cab887f564c4985381a249a95aed81231fd` |
+| transferLot | 511982 | `001f95b19c21d944d17e02001f01d1342e5a338a08470da6956e1216e58d5399ef` | `12a40b909be39095e5c6aa336fb4db1f521108e2930aa4deeddb2e030288aaa9` |
+| closeLot | 511991 | `00d24f5305f0a80bebc5970da27f793c2eef2b6bb9cc565edf245e8ee4bc040cae` | `038044ccd0a8bc2de1e0a1043df08f47204ee1f7d3f6e9edfe6f43debf6f03d8` |
+
+At the transfer block, collection A token 1 was 7 on the registrar and 3 on the recipient, and collection B token 1 was still 4. Closing collection A then refused another mint and another transfer. Collection B stayed open. Zero amount, token 0, the wrong family, chain, contract, issuer, protocol, and verifier, stale state, replay, the wrong secret, an unregistered holder, a short transfer, a same-account transfer, and an unregistered recipient were refused and were not submitted. This is not ET qualification, not token-1, not nft-1, and not a lattice or Ed25519 signature check. Token-1 burn is still not indexed.
 
 ### ET
 
-ET means Expressed Terms. A record is a data commitment, not a bearer asset and not a lot. A schema is registered before a record is written. The schema version is stored with the record. The controller is bound. The ledger stores a metadata commitment, not the terms. The same commitment cannot be stored twice. Lifecycle is `unregistered → active → retired` (stored values unset, then 1, then 2). Retention is `no-deletion`. Retirement is not deletion. A retired record is not written again. `moveRecord` is refused for an empty recipient and for any other recipient. An ET write does not change an SFT quantity or a fungible balance. The ET profile is not deployed. The same local run covered type registration, a refused move, retirement, and an ET write that did not change a lot quantity. That run sent no transaction.
+ET means Expressed Terms. A record is a data commitment, not a bearer asset and not a lot. A schema is registered before a record is written. The schema version is stored with the record. The controller is bound. The ledger stores a metadata commitment, not the terms. The same commitment cannot be stored twice. Lifecycle is `unregistered → active → retired` (stored values unset, then 1, then 2). Retention is `no-deletion`. Retirement is not deletion. A retired record is not written again. `moveRecord` is refused for an empty recipient and for any other recipient. An ET write does not change an SFT quantity or a fungible balance.
+
+### ET Preview qualification
+
+Same contract as the SFT section. No second deployment. Manifest `docs/step11-et-manifest.json` at `ad316bb` on `step8c-token1`.
+
+| Call | Block | Lookup identifier | Indexer hash |
+|---|---|---|---|
+| registerType | 511999 | `00a854dbcf76c6c71d9498eb085f6082d1038fe4abb9eea512387999b767cc0e16` | `5024855b08d7dca0072c3506c6cb890dde057c222dbff6e1fa48909fea684ead` |
+| putRecord | 512008 | `00c27f1015668b29d4a3da7859139cf0cc8e041af4f8706f18ea788df482ae69c7` | `226d0a0ea1a0112bcdf8c065548e9f968d512ed3a205515d73e6dbc19e3655b4` |
+| retireRecord | 512017 | `0083c2054d7470462d36b58cc6b4a99642086bcd18812d25301347c4cae95521e3` | `92ba68b16f99d53b41743c502a34f65ef1f829dc0dabd6c6fe3a3f1a8fabeecc` |
+
+A type was registered, one metadata commitment was stored, a second use of that commitment was refused, `moveRecord` was refused, and the record was retired. After retirement the lots were still 7, 3, and 4, and collection A stayed closed. This is not an SFT mint, not token-1, not nft-1, and not a lattice or Ed25519 signature check.
 
 ### Hybrid-7 Preview evidence
 
@@ -255,7 +284,7 @@ A later local receipt client, recorded in `docs/step6-receipt-manifest.json`, is
 | Proposal acceptance | A later maintainer decision on this proposal | Commercial adoption, or security against every future threat |
 
 - Token-1 has one Preview constructor deployment. Register, issue, and transfer are indexed on that contract. Burn is not indexed. This is not full operation qualification.
-- NFT-1 has one Preview qualification, recorded under Path to Active. SFT and ET are not deployed.
+- NFT-1 has one Preview qualification, recorded under Path to Active. SFT lots and ET records are separate qualifications on one later contract.
 - Preview is not Preprod.
 - Preprod has not been completed.
 - No mainnet deployment exists.
@@ -288,7 +317,7 @@ This remains Draft until Midnight editors change the status. The criteria below 
 - Hybrid-7 evidence is only the closed Step 1 record named above.
 - Token-1 has one Preview deployment and no second deploy. Contract `af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef`. Deploy transaction `0049a57adea5afcb452325d98692424ecfe0df7e633def4329119070be1b9e788d`. Block `510198`. Indexer hash `b5f43a0d88a8c414204d73131a6436a2f34034779a450cb55b86c4c4f02dfc9d`. The indexer action is `ContractDeploy`. Compact 0.37.0. Proof server 9.0.2. Submission used the Preview websocket because the public HTTP RPC returns 403 HTML above about 8 KB. This is token-1 constructor evidence only. Later indexed calls on that same contract are two registers, one issue, and one transfer. Burn is not indexed. It is not an NFT, SFT, ET, Mode 1, or Hybrid-7 result.
 - `qvitrn-nft-1` version 1 has one Preview deployment. Contract `915fdc5da9c2d5f7497e352507e90b699554a5526553d576e37c2cb3209145b0`. Deploy transaction `00843945f07951617801f72d3ff1e4b23fe2087d562e1e0bde556b5f661307a591`. Block `510405`. Source commit `b7c194a95eb10373f692299b80f2dfc0b0ac8782`. Source sha256 `09665245f3ee436eaf73218261060083fd8676b6457dc86ac1a38e09b1ce80be`. Manifest commit `9935d33` on `step9-nft-preview`. Indexed calls are three `register`, two `createCollection`, two `mint`, and one `transfer`, blocks 510586 through 510644. At block 510634, collection A token 1 was `owner-a` and collection B token 1 was `owner-b`. At block 510644, collection A token 1 was `owner-b` and collection B token 1 was still `owner-b`. Wrong-collection, stale, replayed-nonce, bad-preimage, and fungible-family calls were refused and were not submitted. The circuit checks the verifier word `ed25519`. It does not check an Ed25519 signature. Receipt hashes were checked by the local client, not stored on chain. This is not SFT, ET, token-1, Mode 1, or Hybrid-7 evidence.
-- sft-et-1 has no deployment and no transaction.
+- `qvitrn-sft-et-1` version 1 has one Preview deployment and no second deploy. Contract `33d10e687610a82af42fa7d8e8ac1d2ea97f661f82698fb51379201a49e867fb`. Deploy transaction `00bfba5b716f4f5a7256869fad4062856493347eb53bd7c6e8694c8396c4d8f660`. Block `511934`. Indexer hash `4cb2dd2ebe3fccb818e79f0e817e339a6fa7fd121830a45accb2aee379fe8817`. SFT calls are two `register`, two `mintLot`, one `transferLot`, and one `closeLot`, blocks 511942 through 511991. ET calls on that same contract are `registerType`, `putRecord`, and `retireRecord`, blocks 511999, 512008, and 512017. Lot quantities stayed 7, 3, and 4 across the ET writes. Manifests `docs/step10-sft-manifest.json` and `docs/step11-et-manifest.json` at `ad316bb` on `step8c-token1`. This is not token-1 burn, not nft-1, not Preprod, and not acceptance of this proposal.
 - No mainnet transaction has been sent. Preprod qualification was not started: `scripts/preprod/qualify.mjs` reports no Preprod indexer credential and no funded disposable Preprod wallet, and it refuses a Preview endpoint. Production drills, an institutional pilot, an external audit, and mainnet review were not started.  Mainnet waits on a proposal Midnight has accepted, and on a separate authorization.
 
 ### Implementation plan
