@@ -31,25 +31,29 @@ License: Apache-2.0
 
 ## Abstract
 
-Q-VITRN is a versioned hybrid token and asset authorization standard. A Keccak profile checks a secret preimage and a classical Ed25519 signature in one Compact circuit. The secret is a witness and is not written. The Compact proof is an elliptic-curve zk-SNARK. Compact 0.37.0 (language 0.29.0) checks Ed25519. It has no `mlDsa65Verify` and no lattice verifier. This draft does not check ML-DSA-65 and does not specify Pretzel. A spend is not post-quantum end to end.
+Q-VITRN is a versioned hybrid token and asset authorization standard. The authorization core combines knowledge of a Keccak-256 secret preimage with an Ed25519 signature over the same canonical intent. The Keccak component supplies the post-quantum-resistant secret-preimage property. Ed25519 remains the classical compatibility gate. REV-compatible profiles use Compact `persistentHash` for that authorization path. The current Compact proof system and Midnight network assumptions are not claimed to be post-quantum end to end.
 
-Profiles are separate. One profile owns one contract, one evidence set, and one claim. A result on one profile does not make another profile ready. Mode 2 is the REV-shaped profile: Compact `persistentHash`, not Keccak, and not an upgrade of Mode 1. Mode 1, Mode 2, Grade 2, hybrid-4, hybrid-4s, hybrid-5, and hybrid-6 stay as they are. They are not edited to add a later feature.
+Profiles are separate. One profile owns one contract, one evidence set, and one claim. Evidence from one profile does not confer a ready status on another profile. Historical Mode 1, Mode 2, Grade 2, hybrid-6, and Hybrid-7 are not folded into token-1.
 
-Hybrid-7 is the verifier-agility profile. It is not an edit of hybrid-6. Token-1 is the local fungible profile. NFT, SFT, and ET are local companion profiles. None of those three, and not token-1, has a Preview transaction. Hybrid-7 Preview evidence is not token-1 evidence.
-
-Status is Draft. This pull request is open. It is not an accepted MIP. It is not Preprod, not an institutional pilot, and not mainnet. The file name uses `xxxx` because an editor assigns the number.
+Status is Draft. This pull request is open. Midnight has not accepted this proposal. It is not Preprod, not an institutional pilot, and not mainnet. The file name uses `xxxx` because an editor assigns the number.
 
 Withdrawn [#461](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/461) named ML-DSA-65 as a balance rule. It is not this specification. Its text is not repeated here.
 
+Guides: [user onboarding](mip-xxxx-post-quantum-hybrid-token/user-onboarding.md), [developer testing](mip-xxxx-post-quantum-hybrid-token/developer-testing-guide.md), [operator evidence](mip-xxxx-post-quantum-hybrid-token/operator-evidence-guide.md), and the [directory index](mip-xxxx-post-quantum-hybrid-token/README.md).
+
 ## Motivation
 
-A classical signature alone is not a hash lock. A Keccak-256 preimage that the circuit checks still has to be opened after a quantum attacker recovers the Ed25519 key. That is the authorization core. It does not make the Midnight proof, the maintenance key, or a later profile post-quantum.
+A classical signature alone is not a hash lock. A Keccak-256 preimage that the circuit checks still has to be opened after a quantum attacker recovers the Ed25519 key. That does not make the Midnight proof, the maintenance key, or a later profile post-quantum.
 
 Earlier Preview deployments used one contract for several families, a free-form account name, or a one-key committee. Those rows stay as historical evidence. A new family does not reopen them.
 
 ## Specification
 
 Implementation code and the local tests live in [BikramBiswas786/qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1) at `935a18dd451a85651f7692f79c12d4f76d764b95`. This pull request does not vendor circuits, scripts, or run logs. The profile matrix is `docs/PROFILE-MATRIX.md` in that repository. This draft does not unfreeze it.
+
+### Authorization
+
+The Q-VITRN authorization core combines knowledge of a Keccak-256 secret preimage with an Ed25519 signature over the same canonical intent. The Keccak component supplies the post-quantum-resistant secret-preimage property. Ed25519 remains the classical compatibility gate. The secret is a witness and is not written. The Compact proof is an elliptic-curve zk-SNARK. Compact 0.37.0 (language 0.29.0) checks Ed25519. It has no `mlDsa65Verify` and no lattice verifier. This draft does not check ML-DSA-65 and does not specify Pretzel. REV is a transition-compatible Compact authorization model (`persistentHash` on Mode 2). REV is not ML-DSA.
 
 ### Encoding
 
@@ -67,54 +71,153 @@ Implementation code and the local tests live in [BikramBiswas786/qvitrn-mode1](h
 
 ### Profiles
 
-| Profile | Where it stands | What it is not |
+| Profile | Asset scope | Status |
 |---|---|---|
-| Mode 1 / hybrid-3 | Preview `f125cd8d…`. Keccak `qvitrn-hybrid-key3` plus Ed25519. One-key committee. | Not ML-DSA. Not post-quantum end to end. Source is not edited. |
-| Mode 2 / rev-3 | Preview `7e676d25…`. `persistentHash` (`qvitrn-rev-key3`). | Not a Mode 1 upgrade. |
-| Grade 2 | Preview `8d15ef41…`. Two officer preimages in one mint proof. | Not dual control and not an institution. |
-| hybrid-4 | Not compiled. Not deployed. `hybrid4:deploy-gate` exits 2. | Not part of a new deployment. |
-| hybrid-4s | Preview `ca9d320d…` and `36b1f29b…`. Register and issue only. One-key committee. | Not the current profile. |
-| hybrid-5 | Preview `8b6b569d…`. Empty committee. | `nft-move`, `sft-move`, and `data-move` do not reject the same account. Source is not edited. |
-| hybrid-6 | Preview `58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df`. Empty committee before issue. Register and issue 25 are indexed (run 48319799409). | Cannot be re-keyed. Not the token-1 envelope. A self-move was not submitted. |
-| Hybrid-7 | Current verifier agility. Preview run [48933665960](https://github.com/biswasbikram016/qvitrn-prove-run/actions/runs/48933665960), attempt 2, contract `0e08840588ea01fd61bbefbdcf12ecbf36d99f2a793808f588cde05f93af2659`. | Not an edit of hybrid-6. Not Preprod. Not token-1 evidence. Not an accepted MIP. |
-| token-1 | Local fungible profile, version 1. Asset-isolated balances, issuer, supply cap, transfer, burn, nonce, stale state, replay. | Not deployed. No Preview transaction. |
-| nft-1, sft-et-1 | Local companion contracts. NFT, SFT, and ET stay out of token-1. | Not deployed. ET lifecycle is `unregistered → active → retired`. Retention is `no-deletion`. |
-| governance-1 | Local experiment. | Not the envelope governance domain. Two keys are not an institution. |
+| hybrid-1 | Early hash lock | Archived test note. Not in the evidence index. Do not build on it. |
+| hybrid-2 | Same shape as hybrid-1 | Legacy. Preview `926856bd…`. One key. Account `a` reused hybrid-1's commitment. |
+| Mode 1 / hybrid-3 | Fungible, NFT, SFT, and data in one contract | Historical compatibility profile. Preview `f125cd8d…`. Keccak `qvitrn-hybrid-key3` plus Ed25519. One-key committee. Not redeployed. |
+| Mode 2 / rev-3 | REV authorization path for those same families | Separate profile. Preview `7e676d25…`. Compact `persistentHash` (`qvitrn-rev-key3`). Not Keccak. Not an upgrade of Mode 1. |
+| Grade 1 | None | Not a row in the frozen profile matrix. No Grade 1 contract and no Grade 1 evidence set. |
+| Grade 2 | Fungible, supply cap, two officer preimages | Separate evidence domain. Preview `8d15ef41…`. Not dual control and not an institution. |
+| Grade 3 and Grade 4 | None | Not rows in the frozen profile matrix. |
+| hybrid-4 | Not compiled | `hybrid4:deploy-gate` exits 2. Not a profile to deploy. |
+| hybrid-4s | Register and issue only | Legacy measurement. Preview `ca9d320d…` and `36b1f29b…`. One-key committee. |
+| hybrid-5 | Fungible, NFT, SFT, and data | Legacy. Preview `8b6b569d…`. Empty committee. A same-account move is not refused. A self `sft-move` can increase a lot. |
+| hybrid-6 | Fungible, NFT, SFT, and data | Locked Preview profile `58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df`. Register and issue 25 are indexed (run 48319799409). No spend was submitted. Cannot be re-keyed. Not token-1. |
+| Hybrid-7 | Verifier replacement and rollback | Preview evidence only. Not an edit of hybrid-6. Not token-1 evidence. |
+| `qvitrn-token-1` | Fungible only | Local versioned profile. Not deployed. |
+| NFT profile (`qvitrn-nft-1`) | Non-fungible assets | Local profile. Not deployed. |
+| SFT profile (`qvitrn-sft-et-1` lots) | Semi-fungible lots | Local profile. Not deployed. |
+| ET profile (`qvitrn-sft-et-1` records) | Expressed Terms records | Local profile. Not deployed. |
+| governance-1 | No balances | Local experiment. Not the envelope governance domain. |
 
-`keyOf` for the published Mode 1 vector is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`. A different contract, account, or domain does not produce it.
+`keyOf` for the published Mode 1 vector is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`.
 
-### Hybrid-6 register and spend
+### Envelope
 
-These rules belong to hybrid-6 only.
+A bound authorization carries these fields, in this order:
 
-`accountOf(secret0)` is Keccak-256 of `qvitrn-account-seed4` and `secret0`, then Keccak-256 of `qvitrn-account4` and that seed. Register requires `accountOf(pqSecret())` to equal the account id. `spend` opens the current commitment and a different next commitment, checks Ed25519 over the intent, then stores the next commitment. An empty or reused next commitment is refused. Every move rejects the sender as recipient. `data-set` is minter-only. Token-1 version 1 does not rotate a commitment. `nextSecret` on that profile is unused.
+```text
+protocol_id
+profile_id
+version
+chain_id
+contract_id
+issuer_id
+asset_family
+asset_id
+collection_id
+object_id
+schema_version
+owner_or_holder_commitment
+state_root
+nonce_or_cursor
+active_verifier_profile
+```
 
-### Envelope and receipt
+Rules:
 
-The local envelope is not a deployment. Public protocol names are not the strings the circuits hash. Domain map version 1, in `docs/ASSET-ENVELOPE.md`, binds `qvitrn-asset-fungible` to `qvitrn-token-1-bal`, `qvitrn-asset-nft` to `qvitrn-nft-1-token`, `qvitrn-asset-sft` to `qvitrn-sft-et-1-lot`, and `qvitrn-asset-et` to `qvitrn-sft-et-1-rec`. `qvitrn-asset-governance`, `qvitrn-asset-migration`, and `qvitrn-asset-verifier` have no circuit in that package.
+- A field the operation requires is checked. Fungible and ET use an empty collection on purpose. That empty value is the collection, not an omitted field.
+- Profile downgrade is refused.
+- The contract identity is bound to the running contract.
+- The issuer identity is bound.
+- The family identity is bound.
+- A state mismatch is stale state and is refused.
+- A reused nonce or cursor is replay and is refused.
+- The chain word in token-1, nft-1, and sft-et-1 is the literal `preview`. That is not a consensus chain id, and it is not Preprod.
+- A receipt does not prove legal ownership, authorship, or post-quantum security of the whole system.
 
-Receipt version 1 is the label `qvitrn-receipt-v1`. It is not an asset-key domain. The independent client is `scripts/refclient/receipt.mjs`. The hash is Keccak-256 of 16 raw 32-byte blocks and has no length prefix. Block 0 is the label. The next fifteen are protocol, profile, version, chain, contract, issuer, family, asset, collection, object, schema, holder, state, nonce, and verifier. Version, schema, and nonce use `wordOf`. Collection is empty for fungible and for ET. Changing any block changes the hash. A receipt for one family does not authorize another family.
+Public names and circuit labels are different on purpose. Domain map version 1:
 
-Token-1 compares a caller-supplied chain word with the literal `preview`. That is not a consensus chain id. The verifier word is `ed25519`.
-
-### Preview evidence boundary
-
-| Evidence | Stops at |
+| Public protocol domain | Current circuit label |
 |---|---|
-| Hybrid-7 run 48933665960 | Governed verifier replacement and rollback, refusal of an available old verifier, preserved holder state, and inspectable transactions. The approval registry `cb7e2176478b40ac70ef7ac32e43298b2544dbb3c84b9acbf5f82c17e5ff13ee` records a hash. `enforcesVerifierKey` is false. It does not insert a verifier key. |
-| Hybrid-6 `58cd0ce8…` | Empty committee, register, and issue 25. Not a spend. Not token-1. |
-| Mode 1, Mode 2, Grade 2, hybrid-4s, hybrid-5 | Their own indexed rows only. |
-| token-1, nft-1, sft-et-1, receipt version 1 | Local tests at the commit named above. `deployment: none`. `transactions_sent: none`. |
+| `qvitrn-asset-fungible` | `qvitrn-token-1-bal` |
+| `qvitrn-asset-nft` | `qvitrn-nft-1-token` |
+| `qvitrn-asset-sft` | `qvitrn-sft-et-1-lot` |
+| `qvitrn-asset-et` | `qvitrn-sft-et-1-rec` |
+| governance (`qvitrn-asset-governance`) | no circuit in this package |
+| migration (`qvitrn-asset-migration`) | no circuit in this package |
+| verifier replacement (`qvitrn-asset-verifier`) | no circuit in this package |
 
-The older approval-registry side note in this directory is not the Hybrid-7 Step 1 contract.
+`qvitrn-fungible-1-bal` and `qvitrn-sft-et-1-lotid` are circuit labels. They are not public names. The map is [asset-family.json](mip-xxxx-post-quantum-hybrid-token/asset-family.json). Labels are not renamed by this draft.
+
+### Receipt `qvitrn-receipt-v1`
+
+Receipt version 1 is a Keccak-256 hash of 16 raw 32-byte blocks. There is no length prefix. Block 0 is the label `qvitrn-receipt-v1`. The next fifteen are the envelope fields above, in that order. Version, schema, and nonce use `wordOf`. The label is not an asset-key domain and does not replace domain map version 1.
+
+The independent client is `scripts/refclient/receipt.mjs` in qvitrn-mode1. It does not call a circuit. `receiptOf` in token-1, nft-1, and sft-et-1 produces the same hash for the same fields.
+
+Changing the family, the profile, the contract, or any other block changes the hash. An NFT receipt cannot authorize an ET record. An ET receipt cannot authorize an SFT lot. A fungible receipt cannot authorize an NFT operation. The receipt is evidence of a bound authorization. It is not an ownership certificate, a legal title, or an independent cryptographic audit.
+
+### Fungible token-1
+
+`qvitrn-token-1` is fungible only. Version 1 binds the profile and the version in the constructor. Issue, transfer, and burn bind the issuer, the asset, the literal chain word `preview`, the contract, the verifier word `ed25519`, and the family word `fungible`. Balances are per asset. A supply cap is enforced on issue. `register` sets nonce 0 and cursor `state-0` and does not take the envelope. Issue, transfer, and burn require the current cursor and nonce, then advance both.
+
+`issued` is the lifetime minted quantity. `burned` is one total per asset. Burn reduces the sender balance only. Burn does not reduce `issued`. Burn does not reduce `maxSupply`. Burn does not free cap room. A self-transfer is refused. The recipient must already be registered. A zero issue, transfer, or burn is refused. The wrong profile, family, issuer, contract, or verifier is refused. Stale state is refused. Replay is refused. A refused operation leaves balances, supply, cursor, and nonce unchanged.
+
+Migration authorization does not move balances. A higher version can set the migration flag. It does not transfer assets. `nextSecret` on token-1 is unused. Token-1 does not rotate a commitment. That rotation belongs to hybrid-6, not to token-1.
+
+Token-1 is not deployed. It has no Preview transaction.
+
+### NFT
+
+Source: `contracts/qvitrn-nft-1.compact`. The token key is over the collection and the token id, so the same token number in two collections is two tokens. The token id alone is not the identity. The schema version is fixed at 1 when the collection is created. The owner is bound. A transfer checks the sender, the collection, and the token. The wrong collection, issuer, contract, family, verifier, secret, stale state, or replay is refused. A failed operation leaves the owner unchanged. The NFT profile is not deployed.
+
+### SFT
+
+Source: the lot circuits in `contracts/qvitrn-sft-et-1.compact`. A lot is bound to the holder, the collection, and the token. `transferLot` subtracts the amount from the sender and adds that amount to the recipient, so a partial transfer leaves the rest. A closed lot cannot be minted or transferred again. Family `fungible` does not pass the lot bind. Stale state and replay are refused. A failed operation leaves quantities unchanged. The SFT profile is not deployed.
+
+### ET
+
+ET means Expressed Terms. A record is a data commitment, not a bearer asset and not a lot. A schema is registered before a record is written. The schema version is stored with the record. The controller is bound. The ledger stores a metadata commitment, not the terms. The same commitment cannot be stored twice. Lifecycle is `unregistered → active → retired` (stored values unset, then 1, then 2). Retention is `no-deletion`. Retirement is not deletion. A retired record is not written again. `moveRecord` is refused for an empty recipient and for any other recipient. An ET write does not change an SFT quantity or a fungible balance. The ET profile is not deployed.
+
+### Hybrid-7 Preview evidence
+
+Hybrid-7 is verifier agility only. It is not an edit of hybrid-6 and it is not token-1.
+
+The closed Step 1 record is Preview run [48933665960](https://github.com/biswasbikram016/qvitrn-prove-run/actions/runs/48933665960), attempt 2. It is not run 48614647270. Contract `0e08840588ea01fd61bbefbdcf12ecbf36d99f2a793808f588cde05f93af2659`. The public manifest is `evidence/step1-release-manifest.json` in `biswasbikram016/qvitrn-prove-run`.
+
+The approval registry is `cb7e2176478b40ac70ef7ac32e43298b2544dbb3c84b9acbf5f82c17e5ff13ee`. Its deploy transaction `00069194c7564436cdcbd6f8dbbc9a8694a0f39a7fef57c924d27206336d112d37` is in block 507499. The approval record `005e33e4db83d1695d7eb1882d1191ea0c9328c5117a8602e1e02ccfb68cf5e04c` is in block 507504. That record is distinct from the replacement transaction `00d02daf622d029bea48b0d6d11f5ddc00f8dc4eb3d5a1cf4b5f5d43e4652564d7`. `enforcesVerifierKey` is false. The registry records an approval hash. It does not insert or enforce a verifier key.
+
+Independent re-read was 16/16. The run refused an available old verifier with code 115. A one-key replace was refused with code 136. The empty-committee contrast was refused with code 134. Holder state was preserved.
+
+Hybrid-7 Preview demonstrates governed verifier replacement and rollback with explicit refusal of an available old verifier, preserved holder state, and inspectable transaction evidence.
+
+This is not ML-DSA evidence, not Preprod evidence, not token-1 evidence, and not mainnet evidence. The older side-note registry `a4d144be06ed8d243b29cff83d5fc59bcf3c984d6b7f2e7cfb92653020a161be` is a different contract. See [experimental-approval-registry.md](mip-xxxx-post-quantum-hybrid-token/experimental-approval-registry.md).
+
+### Local conformance
+
+[qvitrn-mode1 PR #51](https://github.com/BikramBiswas786/qvitrn-mode1/pull/51) bound NFT, SFT, and ET to the envelope. Implementation commit `efb642317c1de6f585b4a9e3b6ec9c7c95768812`. Merge commit `0f9b043842a3dabc846f1d347dc1b06e403b6689`. The Step 4 commit under it is `d3784165bded0443237cf6a338a22e0b8b77a9bc`. `docs/step5-envelope-manifest.json` records that landing as local results `45/45`, `52/52`, and `66/66`, with `npm run compile:token1` as the compile command. Transactions: none. Deployment: none.
+
+A later local receipt client, recorded in `docs/step6-receipt-manifest.json`, is `53/53`, `52/52`, and `66/66` at result commit `e0f9e4ffff074f2119b1fb11aefa8e6bb93ce6a3`. That record is also local only. It does not replace the PR #51 row, and neither row is Preview evidence.
+
+### Evidence boundaries
+
+| Evidence type | What it proves | What it does not prove |
+|---|---|---|
+| Local tests | Contract and model behavior in the local package | Network acceptance or production readiness |
+| Preview evidence | Behavior accepted by the Preview network for that profile | Preprod, mainnet, or institutional acceptance |
+| Preprod evidence | Behavior on Preprod | Mainnet acceptance |
+| External audit | Findings from the audit scope | Protocol acceptance by Midnight |
+| Proposal acceptance | A later maintainer decision on this proposal | Commercial adoption, or security against every future threat |
+
+- Token-1 is not deployed.
+- NFT, SFT, and ET are not deployed.
+- Preview is not Preprod.
+- Preprod has not been completed.
+- No mainnet deployment exists.
+- No mainnet transaction was authorized.
+- No independent cryptographic or Compact-contract audit is complete.
+- No institutional pilot is complete.
+- This pull request remains open. Midnight has not accepted this proposal.
 
 ### Maintenance authority
 
-A conforming Hybrid-7 deployment uses a 2-of-3 committee for replace and rollback. A one-key committee is not that rule. An empty hybrid-6 committee cannot be re-keyed. Midnight may install one Schnorr key at deploy; until a governed committee replaces it, that key can replace verifier keys. Already-deployed one-key addresses are not locked by this draft and are not redeployed by it.
+A Hybrid-7 replace and rollback in the closed Step 1 run used a 2-of-3 committee. A one-key committee is not that rule. An empty hybrid-6 committee cannot be re-keyed. Midnight may install one Schnorr key at deploy. Until a governed committee replaces it, that key can replace verifier keys. Already-deployed one-key addresses are not locked by this draft and are not redeployed by it.
 
 ### What no profile in this draft does
 
-No ML-DSA check. No Pretzel check. No native lattice verifier. No allowance. No claim that the Ed25519 point or the Compact proof is post-quantum. No Preprod walkthrough. No institutional pilot. No mainnet transaction. Updating this text does not accept the MIP.
+No ML-DSA check. No Pretzel check. No native lattice verifier. No allowance. No claim that the Ed25519 point or the Compact proof is post-quantum. No Preprod walkthrough. No institutional pilot. No mainnet transaction. Updating this text does not accept the proposal.
 
 ## Rationale
 
@@ -122,7 +225,7 @@ Separate profiles keep one evidence set from being relabeled as another. Hybrid-
 
 ## Path to Active
 
-### Acceptance Criteria
+### Acceptance criteria
 
 This remains Draft until Midnight editors change the status. The criteria below are tests for a later review. They are not a statement that the review has happened.
 
@@ -131,17 +234,17 @@ This remains Draft until Midnight editors change the status. The criteria below 
 - Preview hybrid-6 `58cd0ce8…` shows the empty committee recorded for that address. Register and issue 25 are the indexed calls from run 48319799409. No hybrid-6 spend was submitted. Deploy hash `4cb4b47cd2455a25ab7aba68c01fc3070e3d6a0e06b68eaad0d36e59aa3f0774`. Lock hash `7dc13e70a98873b18dc225283f197071066ad3ea8b45df1aecefaab2ebfb4e61`.
 - Hybrid-7 evidence is only the closed Step 1 record named above.
 - token-1, nft-1, and sft-et-1 have no deployment and no transaction.
-- No mainnet transaction has been sent. Mainnet waits on an accepted MIP and a separate authorization.
+- No mainnet transaction has been sent. Mainnet waits on a proposal Midnight has accepted, and on a separate authorization.
 
-### Implementation Plan
+### Implementation plan
 
 The reference source and the tests are in qvitrn-mode1. Historical Preview transactions stay in that repository's evidence index. `check-evidence` figures in older commits of this draft are historical counts. They are not a new evidence run, and they are not token-1 evidence.
 
-## Backwards Compatibility Assessment
+## Backwards compatibility
 
 Hybrid-3, Mode 2, hybrid-4s, Grade 2, hybrid-5, and hybrid-6 stay readable. Their source and their indexed transactions are not rewritten. A hybrid-6 key domain does not open a hybrid-5 spend or a token-1 balance. Token-1's balance label is `qvitrn-token-1-bal`, not a hybrid-6 domain.
 
-## Security Considerations
+## Security considerations
 
 - Not post-quantum end to end.
 - Not a third-party audit. An independent review dated 8 December 2026 is recorded in qvitrn-mode1 at `docs/review/island-ghost-2026-12-08.md`. It is not adopted here as an audit opinion.
@@ -157,23 +260,15 @@ Hybrid-3, Mode 2, hybrid-4s, Grade 2, hybrid-5, and hybrid-6 stay readable. Thei
 
 ## Testing
 
-```sh
-git clone https://github.com/BikramBiswas786/qvitrn-mode1.git && cd qvitrn-mode1
-npm install
-npm test
-npm run test:circuits
-npm run check-evidence
-```
-
-`npm run test:circuits` needs Compact 0.37.0. Nothing in those commands sends a transaction. In qvitrn-mode1 at the commit named above, `docs/step6-receipt-manifest.json` records local results 53/53, 52/52, 66/66. Its `result_commit` is `e0f9e4ffff074f2119b1fb11aefa8e6bb93ce6a3`. That record is not Preview evidence. The worked Mode 1 vector is [vectors-hybrid3.json](./mip-xxxx-post-quantum-hybrid-token/vectors-hybrid3.json). Grade 2 vectors are [vectors-grade2.json](./mip-xxxx-post-quantum-hybrid-token/vectors-grade2.json).
+Follow [developer-testing-guide.md](mip-xxxx-post-quantum-hybrid-token/developer-testing-guide.md). Nothing in that guide sends a transaction. Worked vectors: [vectors-hybrid3.json](mip-xxxx-post-quantum-hybrid-token/vectors-hybrid3.json) and [vectors-grade2.json](mip-xxxx-post-quantum-hybrid-token/vectors-grade2.json).
 
 ## References
 
-- Compact language 0.29.0, compiler 0.37.0, for the sources named here. Mode 1's indexed deploy used Compact 0.36.1 (language 0.28.0).
+- Compact language 0.29.0, compiler 0.37.0. Mode 1's indexed deploy used Compact 0.36.1 (language 0.28.0).
 - FIPS 204 names ML-DSA-65. Those sizes are not a circuit check in this draft.
 - Step 1 record: `biswasbikram016/qvitrn-prove-run`, `evidence/step1-release-manifest.json`.
 - Midnight Preview indexer `https://indexer.preview.midnight.network/api/v4/graphql`.
 
-## Copyright Waiver
+## Copyright waiver
 
 Copyright and related rights waived via [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
