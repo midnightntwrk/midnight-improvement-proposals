@@ -14,4 +14,4 @@ It records that two of three constructor-bound seats approved a hash by Keccak-2
 
 The client that follows a later network selects artifacts by verifier-key hash (`followVerifier` on preview, preprod, or mainnet). This registry does not do that.
 
-No other file in this proposal is modified by this note.
+The table above is unchanged. It is an earlier side module, not the Hybrid-7 Step 1 contract. Step 1 is Preview run [48933665960](https://github.com/biswasbikram016/qvitrn-prove-run/actions/runs/48933665960), contract `0e08840588ea01fd61bbefbdcf12ecbf36d99f2a793808f588cde05f93af2659`, approval registry `cb7e2176478b40ac70ef7ac32e43298b2544dbb3c84b9acbf5f82c17e5ff13ee`. That registry records a hash. `enforcesVerifierKey` is false. It is not token-1 evidence, not Preprod, and not an accepted MIP.
