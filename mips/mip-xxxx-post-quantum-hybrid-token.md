@@ -85,8 +85,8 @@ The Q-VITRN authorization core combines knowledge of a Keccak-256 secret preimag
 | hybrid-5 | Fungible, NFT, SFT, and data | Legacy. Preview `8b6b569d…`. Empty committee. A same-account move is not refused. A self `sft-move` can increase a lot. |
 | hybrid-6 | Fungible, NFT, SFT, and data | Locked Preview profile `58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df`. Register and issue 25 are indexed (run 48319799409). No spend was submitted. Cannot be re-keyed. Not token-1. |
 | Hybrid-7 | Verifier replacement and rollback | Preview evidence only. Not an edit of hybrid-6. Not token-1 evidence. |
-| `qvitrn-token-1` | Fungible only | Local versioned profile. Not deployed. |
-| NFT profile (`qvitrn-nft-1`) | Non-fungible assets | Local profile. Not deployed. |
+| `qvitrn-token-1` | Fungible only | Version 1. One Preview deployment, block 510198, action `ContractDeploy`. Live issue, transfer, and burn are not qualified. |
+| NFT profile (`qvitrn-nft-1`) | Non-fungible assets | Version 1. One Preview deployment, block 510405. Mint and one transfer are indexed. Not an SFT or ET deployment. |
 | SFT profile (`qvitrn-sft-et-1` lots) | Semi-fungible lots | Local profile. Not deployed. |
 | ET profile (`qvitrn-sft-et-1` records) | Expressed Terms records | Local profile. Not deployed. |
 | governance-1 | No balances | Local experiment. Not the envelope governance domain. |
@@ -157,11 +157,29 @@ Changing the family, the profile, the contract, or any other block changes the h
 
 Migration authorization does not move balances. A higher version can set the migration flag. It does not transfer assets. `nextSecret` on token-1 is unused. Token-1 does not rotate a commitment. That rotation belongs to hybrid-6, not to token-1.
 
-Token-1 is not deployed. It has no Preview transaction.
+### Token-1 Preview deployment
+
+`qvitrn-token-1` version 1 has been deployed once to Midnight Preview. The deployment was indexed as `ContractDeploy` in block 510198. This establishes Preview deployment evidence for Token-1 only. It does not establish live issue, transfer, burn, negative-case, Preprod, institutional, mainnet, or accepted-MIP status.
+
+```text
+Profile: qvitrn-token-1, version 1
+Network: Midnight Preview
+Contract: af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef
+Deploy transaction: 0049a57adea5afcb452325d98692424ecfe0df7e633def4329119070be1b9e788d
+Indexed block: 510198
+Indexer action: ContractDeploy
+Indexer record hash: b5f43a0d88a8c414204d73131a6436a2f34034779a450cb55b86c4c4f02dfc9d
+Compact: 0.37.0
+Proof server: 9.0.2
+Source commit: b7c194a95eb10373f692299b80f2dfc0b0ac8782
+Source sha256: 5e4ac668d52a50ac910b7b4355aca49b8cf422f89b1faa046da6fa3606a27154
+```
+
+The deployment was submitted through the Preview WebSocket. The public HTTP RPC returned 403 HTML for the approximately 61 KB deployment body. That HTTP response was not treated as proof that the submission had failed. No second deployment was sent. The circuit checks the verifier word `ed25519`. It does not check an Ed25519 signature, and it does not check a lattice signature. This is not NFT, SFT, ET, Mode 1, or Hybrid-7 evidence.
 
 ### NFT
 
-Source: `contracts/qvitrn-nft-1.compact`. The token key is over the collection and the token id, so the same token number in two collections is two tokens. The token id alone is not the identity. The schema version is fixed at 1 when the collection is created. The owner is bound. A transfer checks the sender, the collection, and the token. The wrong collection, issuer, contract, family, verifier, secret, stale state, or replay is refused. A failed operation leaves the owner unchanged. The NFT profile is not deployed.
+Source: `contracts/qvitrn-nft-1.compact`. The token key is over the collection and the token id, so the same token number in two collections is two tokens. The token id alone is not the identity. The schema version is fixed at 1 when the collection is created. The owner is bound. A transfer checks the sender, the collection, and the token. The wrong collection, issuer, contract, family, verifier, secret, stale state, or replay is refused. A failed operation leaves the owner unchanged. The NFT profile has one Preview deployment at block 510405. That qualification is recorded under Path to Active. It is not an SFT or ET result.
 
 ### SFT
 
@@ -201,8 +219,8 @@ A later local receipt client, recorded in `docs/step6-receipt-manifest.json`, is
 | External audit | Findings from the audit scope | Protocol acceptance by Midnight |
 | Proposal acceptance | A later maintainer decision on this proposal | Commercial adoption, or security against every future threat |
 
-- Token-1 is not deployed.
-- NFT, SFT, and ET are not deployed.
+- Token-1 has one Preview constructor deployment. Live issue, transfer, burn, and negative cases are not qualified.
+- NFT-1 has one Preview qualification, recorded under Path to Active. SFT and ET are not deployed.
 - Preview is not Preprod.
 - Preprod has not been completed.
 - No mainnet deployment exists.
@@ -233,7 +251,7 @@ This remains Draft until Midnight editors change the status. The criteria below 
 - The receipt client and `receiptOf` in token-1, nft-1, and sft-et-1 agree on `scripts/refclient/fixtures.json`.
 - Preview hybrid-6 `58cd0ce8…` shows the empty committee recorded for that address. Register and issue 25 are the indexed calls from run 48319799409. No hybrid-6 spend was submitted. Deploy hash `4cb4b47cd2455a25ab7aba68c01fc3070e3d6a0e06b68eaad0d36e59aa3f0774`. Lock hash `7dc13e70a98873b18dc225283f197071066ad3ea8b45df1aecefaab2ebfb4e61`.
 - Hybrid-7 evidence is only the closed Step 1 record named above.
-- Token-1 has one Preview deployment and no second deploy. Contract `af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef`. Deploy transaction `0049a57adea5afcb452325d98692424ecfe0df7e633def4329119070be1b9e788d`. Block `510198`. Indexer hash `b5f43a0d88a8c414204d73131a6436a2f34034779a450cb55b86c4c4f02dfc9d`. The indexer action is `ContractDeploy`. Compact 0.37.0. Proof server 9.0.2. Submission used the Preview websocket because the public HTTP RPC returns 403 HTML above about 8 KB. This is token-1 constructor evidence only. It is not an NFT, SFT, ET, Mode 1, or Hybrid-7 result.
+- Token-1 has one Preview deployment and no second deploy. Contract `af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef`. Deploy transaction `0049a57adea5afcb452325d98692424ecfe0df7e633def4329119070be1b9e788d`. Block `510198`. Indexer hash `b5f43a0d88a8c414204d73131a6436a2f34034779a450cb55b86c4c4f02dfc9d`. The indexer action is `ContractDeploy`. Compact 0.37.0. Proof server 9.0.2. Submission used the Preview websocket because the public HTTP RPC returns 403 HTML above about 8 KB. This is token-1 constructor evidence only. Live issue, transfer, burn, and negative cases are not qualified. It is not an NFT, SFT, ET, Mode 1, or Hybrid-7 result.
 - `qvitrn-nft-1` version 1 has one Preview deployment. Contract `915fdc5da9c2d5f7497e352507e90b699554a5526553d576e37c2cb3209145b0`. Deploy transaction `00843945f07951617801f72d3ff1e4b23fe2087d562e1e0bde556b5f661307a591`. Block `510405`. Source commit `b7c194a95eb10373f692299b80f2dfc0b0ac8782`. Source sha256 `09665245f3ee436eaf73218261060083fd8676b6457dc86ac1a38e09b1ce80be`. Manifest commit `9935d33` on `step6-receipt`. Indexed calls are three `register`, two `createCollection`, two `mint`, and one `transfer`, blocks 510586 through 510644. At block 510634, collection A token 1 was `owner-a` and collection B token 1 was `owner-b`. At block 510644, collection A token 1 was `owner-b` and collection B token 1 was still `owner-b`. Wrong-collection, stale, replayed-nonce, bad-preimage, and fungible-family calls were refused and were not submitted. The circuit checks the verifier word `ed25519`. It does not check an Ed25519 signature. Receipt hashes were checked by the local client, not stored on chain. This is not SFT, ET, token-1, Mode 1, or Hybrid-7 evidence.
 - sft-et-1 has no deployment and no transaction.
 - No mainnet transaction has been sent. Mainnet waits on a proposal Midnight has accepted, and on a separate authorization.
