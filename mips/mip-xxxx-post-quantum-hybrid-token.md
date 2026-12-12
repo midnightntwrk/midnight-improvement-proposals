@@ -192,7 +192,29 @@ Burn is not indexed. It was not retried. The run is not a full Token-1 operation
 
 ### NFT
 
-Source: `contracts/qvitrn-nft-1.compact`. The token key is over the collection and the token id, so the same token number in two collections is two tokens. The token id alone is not the identity. The schema version is fixed at 1 when the collection is created. The owner is bound. A transfer checks the sender, the collection, and the token. The wrong collection, issuer, contract, family, verifier, secret, stale state, or replay is refused. A failed operation leaves the owner unchanged. The NFT profile has one Preview deployment at block 510405. That qualification is recorded under Path to Active. It is not an SFT or ET result.
+Source: `contracts/qvitrn-nft-1.compact`. The token key is over the collection and the token id, so the same token number in two collections is two tokens. The token id alone is not the identity. The schema version is fixed at 1 when the collection is created. The owner is bound. A transfer checks the sender, the collection, and the token. The wrong collection, issuer, contract, family, verifier, secret, stale state, or replay is refused. A failed operation leaves the owner unchanged. The indexed Preview qualification is the next section. It is not an SFT or ET result. It does not close Token-1 operation qualification.
+
+
+### NFT Preview qualification
+
+`qvitrn-nft-1` version 1 has one Preview deployment and no second deploy. The manifest is `docs/step9-nft-manifest.json` at commit `9935d33` on `step9-nft-preview`. Source commit `b7c194a95eb10373f692299b80f2dfc0b0ac8782`. Source sha256 `09665245f3ee436eaf73218261060083fd8676b6457dc86ac1a38e09b1ce80be`. Compact 0.37.0. Proof server 9.0.2.
+
+Contract `915fdc5da9c2d5f7497e352507e90b699554a5526553d576e37c2cb3209145b0`. Deploy transaction `00843945f07951617801f72d3ff1e4b23fe2087d562e1e0bde556b5f661307a591`. Block `510405`. Indexer hash `ab062513209d8dc60cdd3392893823837e515d3da6343a577fcbbe041868a491`. The indexer action is `ContractDeploy`.
+
+| Call | Block | Lookup identifier | Indexer hash |
+|---|---|---|---|
+| register | 510586 | `00a339af3d67f7c2de73e729b8aa5364f0e6a8edb860b7f1c0579f47476bf6732e` | `91d56eecc0af2f9a525834f15247e20690fb0c65ed30a2444a0c61d7c6100e0b` |
+| register | 510593 | `00f9b69917eb293f98689c1deded056130acdaa3f2387d8cc21f7dbdb56f7617c2` | `773db3b370ce7f80872558a8a7cac4902c1395e5e68852a073228c46d1a7da15` |
+| register | 510600 | `0087f77787e4b269b06f8167d71fbdcbed5228a2b314f49c74ffe1d008fafd002f` | `bd3e5d9868b20daeffbf7fdb1dffe7f1e9e264675b5b2585994d420606634ac8` |
+| createCollection | 510608 | `004a1804e7b9b46a4cd3371e7b2cb119cdde63bec1a3b6efdb4b8017f7e7661bb5` | `1f3ea846360b84d9c2cd0913a7a93ed053d14e3fa28712aa8741e33d807d7477` |
+| createCollection | 510616 | `00ec7968775278fe2d3005e4be954034056c8d945cde67badf8d8886d6ca0900bd` | `8ddf61678ac07012ebbba7b45294f4332bcf48fe14340845904883044d59d466` |
+| mint | 510625 | `0069c202568b431cff7d017b4b790b7ab43a913da0f4770f23df515e62561ea020` | `649a06e14e6af6169a032f38eb182084bc1ea09e46b54c4282c8a4547177d1f9` |
+| mint | 510634 | `00c17f5d86d963d284d23502d0e721201cb58e4588bd686630c213c9777d7edbdc` | `daef7784b39845c20ccbc5b82ce1c64b4a0e9986412bc79f7e7bd75c086129f9` |
+| transfer | 510644 | `00e78c871551e96926b08229fecb6b39b8f6c2a10dc0acb3c5cf4358a92b5c546d` | `214adffd04a28cc5398c5298e4b129fea31e8dc5486d1a6ab487ec16557baaee` |
+
+At block 510634, collection A token 1 was `owner-a` and collection B token 1 was `owner-b`. At block 510644, collection A token 1 was `owner-b` and collection B token 1 was still `owner-b`. The shared token number did not make them one asset. Wrong-collection calls in both directions, a replayed nonce, stale state, an unauthorized preimage, and a fungible-family mint were refused and were not submitted. Receipt hashes were checked by the local client, not stored on chain. The circuit checks the verifier word `ed25519`. It does not check an Ed25519 signature. Lattice verification is false.
+
+This is not SFT, ET, token-1, Mode 1, Hybrid-7, Preprod, mainnet, or acceptance of this proposal. Token-1 burn is still not indexed.
 
 ### SFT
 
@@ -265,7 +287,7 @@ This remains Draft until Midnight editors change the status. The criteria below 
 - Preview hybrid-6 `58cd0ce8…` shows the empty committee recorded for that address. Register and issue 25 are the indexed calls from run 48319799409. No hybrid-6 spend was submitted. Deploy hash `4cb4b47cd2455a25ab7aba68c01fc3070e3d6a0e06b68eaad0d36e59aa3f0774`. Lock hash `7dc13e70a98873b18dc225283f197071066ad3ea8b45df1aecefaab2ebfb4e61`.
 - Hybrid-7 evidence is only the closed Step 1 record named above.
 - Token-1 has one Preview deployment and no second deploy. Contract `af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef`. Deploy transaction `0049a57adea5afcb452325d98692424ecfe0df7e633def4329119070be1b9e788d`. Block `510198`. Indexer hash `b5f43a0d88a8c414204d73131a6436a2f34034779a450cb55b86c4c4f02dfc9d`. The indexer action is `ContractDeploy`. Compact 0.37.0. Proof server 9.0.2. Submission used the Preview websocket because the public HTTP RPC returns 403 HTML above about 8 KB. This is token-1 constructor evidence only. Later indexed calls on that same contract are two registers, one issue, and one transfer. Burn is not indexed. It is not an NFT, SFT, ET, Mode 1, or Hybrid-7 result.
-- `qvitrn-nft-1` version 1 has one Preview deployment. Contract `915fdc5da9c2d5f7497e352507e90b699554a5526553d576e37c2cb3209145b0`. Deploy transaction `00843945f07951617801f72d3ff1e4b23fe2087d562e1e0bde556b5f661307a591`. Block `510405`. Source commit `b7c194a95eb10373f692299b80f2dfc0b0ac8782`. Source sha256 `09665245f3ee436eaf73218261060083fd8676b6457dc86ac1a38e09b1ce80be`. Manifest commit `9935d33` on `step6-receipt`. Indexed calls are three `register`, two `createCollection`, two `mint`, and one `transfer`, blocks 510586 through 510644. At block 510634, collection A token 1 was `owner-a` and collection B token 1 was `owner-b`. At block 510644, collection A token 1 was `owner-b` and collection B token 1 was still `owner-b`. Wrong-collection, stale, replayed-nonce, bad-preimage, and fungible-family calls were refused and were not submitted. The circuit checks the verifier word `ed25519`. It does not check an Ed25519 signature. Receipt hashes were checked by the local client, not stored on chain. This is not SFT, ET, token-1, Mode 1, or Hybrid-7 evidence.
+- `qvitrn-nft-1` version 1 has one Preview deployment. Contract `915fdc5da9c2d5f7497e352507e90b699554a5526553d576e37c2cb3209145b0`. Deploy transaction `00843945f07951617801f72d3ff1e4b23fe2087d562e1e0bde556b5f661307a591`. Block `510405`. Source commit `b7c194a95eb10373f692299b80f2dfc0b0ac8782`. Source sha256 `09665245f3ee436eaf73218261060083fd8676b6457dc86ac1a38e09b1ce80be`. Manifest commit `9935d33` on `step9-nft-preview`. Indexed calls are three `register`, two `createCollection`, two `mint`, and one `transfer`, blocks 510586 through 510644. At block 510634, collection A token 1 was `owner-a` and collection B token 1 was `owner-b`. At block 510644, collection A token 1 was `owner-b` and collection B token 1 was still `owner-b`. Wrong-collection, stale, replayed-nonce, bad-preimage, and fungible-family calls were refused and were not submitted. The circuit checks the verifier word `ed25519`. It does not check an Ed25519 signature. Receipt hashes were checked by the local client, not stored on chain. This is not SFT, ET, token-1, Mode 1, or Hybrid-7 evidence.
 - sft-et-1 has no deployment and no transaction.
 - No mainnet transaction has been sent. Mainnet waits on a proposal Midnight has accepted, and on a separate authorization.
 
