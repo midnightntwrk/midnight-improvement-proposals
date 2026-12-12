@@ -1,0 +1,59 @@
+{
+  "profile": "qvitrn-grade2",
+  "status": "indexed on Preview at 8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a",
+  "not": "a mode of qvitrn-hybrid-3",
+  "encoding": {
+    "Bytes<32>": "32 raw bytes",
+    "pad(32, s)": "UTF-8 left-aligned, zero-filled",
+    "Uint<64>": "8 bytes little-endian",
+    "Vector": "concatenation, no length prefix",
+    "wordOf(25)": "545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea"
+  },
+  "domains": [
+    "qvitrn-g2-key",
+    "qvitrn-g2-reg",
+    "qvitrn-g2",
+    "qvitrn-g2-mint",
+    "qvitrn-g2-allow"
+  ],
+  "worked_example": {
+    "note": "Same dummy inputs as vectors-hybrid3.json. The domain differs, so the commitment differs. Live secrets are not published.",
+    "contract": "1111111111111111111111111111111111111111111111111111111111111111",
+    "account": "6163636f756e742d610000000000000000000000000000000000000000000000",
+    "secret": "0707070707070707070707070707070707070707070707070707070707070707",
+    "keyOf": "56474fba91eefcde37679de10cdc0213ea9f56627739412504792b3569f0a590",
+    "registerMessage": "dffe47879a606785b9d42f2eb7adbb83b08bfe17327e465e331909b8bbea30f5",
+    "mode1_keyOf_same_inputs": "c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1"
+  },
+  "constructor": [
+    "two distinct officer names and their Ed25519 points",
+    "one compliance name and its Ed25519 point",
+    "supply cap greater than zero",
+    "the three names start on the allowlist"
+  ],
+  "positive": [
+    "register opens keyOf under qvitrn-g2-key",
+    "a pinned name requires its pinned Ed25519 point",
+    "mint requires officer A and officer B, each opening a preimage, over one shared intent",
+    "issue, nft-mint, and sft-mint increment issued and refuse past the cap",
+    "allow admits or drops a subject and rotates the compliance commitment",
+    "transfer, nft-move, sft-move, and data-move require an allowlisted recipient",
+    "each accepted transition rotates the commitment of every account that opened a preimage"
+  ],
+  "negative": [
+    {"case": "one officer mints", "expect": "not registered or Ed25519 rejected"},
+    {"case": "same officer signs both sides", "expect": "constructor rejects a == b; mint uses the two pinned names"},
+    {"case": "issue past the cap", "expect": "cap"},
+    {"case": "nft-mint with amount other than 1", "expect": "amount"},
+    {"case": "transfer to an account not on the allowlist", "expect": "allowlist"},
+    {"case": "spend uses issue", "expect": "op"},
+    {"case": "empty next key", "expect": "next key"},
+    {"case": "next key equals current", "expect": "reused key"},
+    {"case": "bad preimage", "expect": "pq rejected"},
+    {"case": "Mode 1 commitment", "expect": "pq rejected"},
+    {"case": "compliance drops a pinned name", "expect": "pinned"},
+    {"case": "wrong contract id on spend", "expect": "contract"}
+  ],
+  "out_of_scope": ["approve", "draw", "allowance", "issuer recovery", "verifier replacement"],
+  "boundary": "The Compact proof is still an elliptic-curve zk-SNARK until Midnight replaces the prover. The hash preimage is the post-quantum check. This file is not a chain row."
+}

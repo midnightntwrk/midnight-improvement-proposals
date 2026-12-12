@@ -1,0 +1,111 @@
+{
+  "profile": "qvitrn-hybrid-3",
+  "encoding": {
+    "Bytes<32>": "32 raw bytes",
+    "pad(32, s)": "UTF-8 left-aligned, zero-filled",
+    "Uint<64>": "8 bytes little-endian",
+    "Vector": "concatenation, no length prefix",
+    "wordOf(25)": "545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea"
+  },
+  "domains": [
+    "qvitrn-hybrid-key3",
+    "qvitrn-hybrid-reg3",
+    "qvitrn-hybrid-3",
+    "nonce-0",
+    "state-0",
+    "issue",
+    "transfer",
+    "nft-mint",
+    "nft-move",
+    "sft-mint",
+    "sft-move",
+    "data-set",
+    "data-move"
+  ],
+  "worked_example": {
+    "note": "Dummy inputs so a second implementer can recompute. Live secrets are not published.",
+    "contract": "1111111111111111111111111111111111111111111111111111111111111111",
+    "account": "6163636f756e742d610000000000000000000000000000000000000000000000",
+    "secret": "0707070707070707070707070707070707070707070707070707070707070707",
+    "keyOf": "c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1",
+    "registerMessage": "fab13fc9acbe6fd7541977e62d2a087b5d3734bde60225d711e92ed42f486c86",
+    "intent_issue_25": "9f89be7b2ded2fa22c6a7d2891141a77315828f4b1d10e30c72fe40df445b72a",
+    "recipient": "0000000000000000000000000000000000000000000000000000000000000000",
+    "data": "0000000000000000000000000000000000000000000000000000000000000000",
+    "nextKey": "2222222222222222222222222222222222222222222222222222222222222222",
+    "ed25519_message": "The 32-byte Keccak-256 digest. ed25519Verify checks that digest, not the thirteen blocks in the clear.",
+    "intent_layout": [
+      "pad(qvitrn-hybrid-3)",
+      "pad(midnight-preview)",
+      "kernel.self()",
+      "account",
+      "pad(qvitrn)",
+      "pad(fungible)",
+      "pad(state-0)",
+      "recipient",
+      "data",
+      "pad(issue)",
+      "wordOf(25)",
+      "pad(nonce-0)",
+      "nextKey"
+    ]
+  },
+  "positive": [
+    "keyOf binds contract and account",
+    "register opens keyOf and checks Ed25519",
+    "minter name requires pinned Ed25519 key",
+    "issue rotates commitment",
+    "transfer, nft-mint, nft-move, sft-mint, sft-move, data-set, data-move each rotate"
+  ],
+  "negative": [
+    {
+      "case": "empty next key",
+      "nextKey": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": "next key"
+    },
+    {
+      "case": "next key equals current",
+      "nextKey": "c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1",
+      "expect": "reused key"
+    },
+    {
+      "case": "bad preimage",
+      "secret": "0808080808080808080808080808080808080808080808080808080808080808",
+      "expect": "pq rejected"
+    },
+    {
+      "case": "flipped Ed25519 bit",
+      "expect": "Ed25519 rejected"
+    },
+    {
+      "case": "wrong chain id",
+      "expect": "Ed25519 rejected"
+    },
+    {
+      "case": "wrong contract id",
+      "expect": "contract"
+    },
+    {
+      "case": "nonce replay",
+      "expect": "Ed25519 rejected"
+    },
+    {
+      "case": "non-minter issue",
+      "expect": "not minter"
+    },
+    {
+      "case": "minter name with wrong Ed25519 key",
+      "expect": "minter key"
+    },
+    {
+      "case": "commitment from another contract",
+      "expect": "pq rejected"
+    }
+  ],
+  "out_of_scope": [
+    "approve",
+    "draw",
+    "allowance"
+  ],
+  "boundary": "The Compact proof is still an elliptic-curve zk-SNARK until Midnight replaces the prover. The hash preimage is the post-quantum check."
+}
