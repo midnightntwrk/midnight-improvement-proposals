@@ -189,7 +189,7 @@ Two samples six months apart:
 | September 2026    | One contract call plus one Dust spend, no shielded coins  | 8,284 to 9,444 B |
 
 This document therefore works one shape through in full, the shielded transfer from the March 2026 sample, called the reference shape below, because it is the best-characterized transaction on record, and states every result for that shape only.
-Of its 18,518 bytes, 17,344 are proof material (Appendix A).
+Of its 18,518 bytes, 17,408 are proof material (Appendix A).
 These are proofs under the proof system in use at the time of writing, Plonk with KZG commitments over BLS12-381.
 A post-quantum proof system would replace them, and its proof size is unknown, though most probably larger, so every figure for the reference shape below holds only for Plonk with KZG commitments.
 
