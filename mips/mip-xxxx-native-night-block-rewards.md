@@ -99,15 +99,21 @@ Succinct verification without a full node is outside this proposal.
 
 ### Terminology and units
 
-* `ada_weight` is the rational `a_n/a_d` that the snapshot record carries: what one lovelace of ADA
-  stake adds to virtual stake (staking rule 25, Stake weights).
+* `ada_reward_weight` is the rational `a_n/a_d` that the snapshot record carries: the weight of one
+  lovelace of ADA stake in **Epoch reward split** (staking rule 25, Stake weights). It is 0 whenever
+  `ada_weight` is 0 in the snapshot.
+* `ada_weight` is the rational that the snapshot record carries: what one lovelace of ADA stake adds
+  to virtual stake (staking rule 25, Stake weights).
 * A *Cardano epoch* is five days on mainnet, and `E` is a Cardano epoch. A block belongs to Cardano
   epoch `E` when its committee was selected from the stake snapshot of Cardano epoch `E` (staking
   rule 24, Selection). Rewards are calculated per block, and are split and settled once per Cardano
   epoch.
 * *cNIGHT* is NIGHT on Cardano.
-* `cnight_weight` is the rational `w_n/w_d` that the snapshot record carries: what one STAR of
-  staked cNIGHT adds to virtual stake (staking rule 25, Stake weights).
+* `cnight_reward_weight` is the rational `w_n/w_d` that the snapshot record carries: the weight of one
+  STAR of staked cNIGHT in **Epoch reward split** (staking rule 25, Stake weights). It is 0 whenever
+  `cnight_weight` is 0 in the snapshot.
+* `cnight_weight` is the rational that the snapshot record carries: what one STAR of staked cNIGHT
+  adds to virtual stake (staking rule 25, Stake weights).
 * `initial_reward_reserve`, stored as `initial_reward_reserve_star`, is the NIGHT in the Reserve
   when reward calculation starts, in STAR. It is a constant of the Midnight chain specification and
   equals the reserve MIP's constant of the same name. It is not a field of
@@ -133,7 +139,8 @@ Succinct verification without a full node is outside this proposal.
   the record that the bridge writes for each mirrored release.
 * The *staking MIP* is NIGHT Staking on Cardano (`mip-xxxx-night-staking-on-cardano.md`).
   This MIP cites its rules as "staking rule N, Name", and takes from it the pool registration, the
-  lock, `ada_weight`, `cnight_weight` and the stake snapshot record. It defines none of them.
+  lock, `ada_weight`, `cnight_weight`, `ada_reward_weight`, `cnight_reward_weight` and the stake
+  snapshot record. It defines none of them.
 * `reserve_pool` is Midnight's actual `M.R` balance. It moves only when the bridge mirrors a
   Cardano Reserve release that is stable on Cardano.
 * `reward_address` is a Midnight `UserAddress`, 32 bytes, that a pool names in its Midnight
@@ -165,10 +172,11 @@ Succinct verification without a full node is outside this proposal.
   *finalized* only of Midnight blocks and state.
 * `unsettled_draw` is finalized base draw not yet paid out by native settlement, `P` in **Settlement
   gate and supply invariant**.
-* *Virtual stake* is a pool's weight, a whole number with no unit: `floor(lovelace * a_n / a_d)` for
-  each stake credential delegated to it, plus `floor(cnight * w_n / w_d)` for each lock that counts
-  and names it (staking rule 19, Virtual stake). The split uses the same term for each delegator and
-  each lock (see **Epoch reward split**).
+* *Virtual stake* is a pool's weight in committee selection, a whole number with no unit:
+  `floor(lovelace * ada_weight)` for each stake credential delegated to it, plus
+  `floor(cnight * cnight_weight)` for each lock that counts and names it (staking rule 19, Virtual
+  stake). The reward split uses the same per-delegator and per-lock form with `ada_reward_weight`
+  and `cnight_reward_weight` instead (see **Epoch reward split**).
 
 No consensus calculation uses floating-point arithmetic.
 
@@ -444,10 +452,10 @@ The payees of a pool in Cardano epoch `E` are fixed by the snapshot record:
 
 * each row of `delegators` that names the pool, except a row whose stake credential is the key
   credential of one of the pool's `owners`, with `s_i = floor(lovelace * a_n / a_d)`, where
-  `a_n/a_d` is the record's `ada_weight`; and
+  `a_n/a_d` is the record's `ada_reward_weight`; and
 * each staking lock that names the pool, with `s_i = floor(cnight * w_n / w_d)`, where `cnight` is
-  the STAR of cNIGHT in the lock and `w_n/w_d` is the record's `cnight_weight` (staking rule 19,
-  Virtual stake).
+  the STAR of cNIGHT in the lock and `w_n/w_d` is the record's `cnight_reward_weight` (staking
+  rule 25, Stake weights).
 
 The `delegators` rows that name the pool and belong to its `owners` are the pool's pledge, and the
 sum of their terms, `floor(lovelace * a_n / a_d)` for each row, is the operator's own stake,
@@ -469,8 +477,9 @@ rounding_remainder = shared - share_operator - sum(share_i)
 operator           = operator_cut + share_operator + rounding_remainder
 ```
 
-`s` equals the pool's virtual stake, which is above zero for every pool that a committee holds
-(staking rule 24, Selection).
+`s` is not the pool's virtual stake, which the stake weights give (staking rule 19, Virtual stake),
+so `s` can be 0 for a pool that a committee holds. If `s` is 0, every `share_i` and `share_operator`
+is 0 and the operator receives all of `shared`.
 
 The operator's amount is paid at the pool's `reward_address`, and a staking lock's `share_i` at that
 lock's `reward_address`. A lock always names its own address (staking rule 2, Output), so a staking
@@ -762,7 +771,7 @@ POST, so that wallets, explorers and test harnesses can port existing Cardano in
 |---|---|---|
 | Account status | `account_info` | `stake_address`, `status` (whether it owns an address lock for its pool, and whether its address locks for that pool name one reward address), `delegated_pool`, `rewards` (calculated entitlement), `withdrawals` (claims), `rewards_available` (claimable); plus its locks with their reward addresses, escrow, release-gated and unsettled amounts |
 | Reward history | `account_reward_history` | `earned_epoch`, `spendable_epoch` (the Cardano epoch in which the entitlement became claimable), `amount`, `type` (`leader` or `member`), `pool_id` |
-| Pool totals per Cardano epoch | `pool_history` | `epoch_no`, `active_stake`, `block_cnt`, `delegator_cnt`, `margin`, `fixed_cost` (the fixed cost in NIGHT), `pool_fees` (operator aggregate), `deleg_rewards` (delegator aggregate); plus locked cNIGHT, `ada_weight`, `cnight_weight`, lock aggregate, treasury amount, rounding remainder, split form identifier and hash, snapshot identifier |
+| Pool totals per Cardano epoch | `pool_history` | `epoch_no`, `active_stake`, `block_cnt`, `delegator_cnt`, `margin`, `fixed_cost` (the fixed cost in NIGHT), `pool_fees` (operator aggregate), `deleg_rewards` (delegator aggregate); plus locked cNIGHT, `ada_weight`, `cnight_weight`, `ada_reward_weight`, `cnight_reward_weight`, lock aggregate, treasury amount, rounding remainder, split form identifier and hash, snapshot identifier |
 | Pool delegators | `pool_delegators` | `stake_address`, `amount`, `active_epoch_no`; plus the pool's locks, each with its owner, cNIGHT and reward address |
 | Lock and claim history | `account_update_history` | `action_type` (lock, update, unbond, unlock, claim), `tx_hash`, `epoch_no`, `block_time`; the claim history takes the place of Cardano withdrawals |
 
@@ -854,9 +863,10 @@ balance credited to that key's address, and this MIP accepts that loss and adds 
 recover it.
 
 Every registered candidate is a Cardano stake pool, backed by ADA delegated to it and by cNIGHT locked behind
-it, so one snapshot record and one split serve every pool. ADA stake and cNIGHT stake are added
-through `ada_weight` and `cnight_weight`, the weights that the staking MIP sets and that the
-snapshot record carries, so the split uses the same weights that selected the committee.
+it, so one snapshot record and one split serve every pool. ADA stake and cNIGHT stake are added in the split
+through `ada_reward_weight` and `cnight_reward_weight`, the reward weights that the staking MIP
+sets and that the snapshot record carries apart from `ada_weight` and `cnight_weight`, so the
+reward split can reflect staking cost without raising cNIGHT's weight in committee selection.
 
 The margin follows Cardano: reading a pool's margin from its Cardano certificate keeps one set of
 terms where its delegators already look, and raising it costs the SPO on Cardano too. The owners'
@@ -1128,8 +1138,9 @@ Testing includes:
   between chunks, and that escrow reaches only the reward address of an address lock owned by the
   same stake credential;
 * split tests for the pledge, in which an owner's row adds to the operator's stake and is paid no
-  delegator's share, and for `ada_weight` and `cnight_weight`, in which a delegator's term and a
-  lock's term use the values in the record;
+  delegator's share, and for `ada_reward_weight` and `cnight_reward_weight`, in which a delegator's
+  term and a lock's term use the reward weights in the record even when they differ from
+  `ada_weight` and `cnight_weight`, and in which `s = 0` pays all of `shared` to the operator;
 * BABE transition, committee rotation, and block-author attribution tests;
 * ledger supply-invariant, insufficient reserve, overflow, and adversarial over-withdrawal tests;
 * cross-chain invariant tests for delayed, partial, excess, duplicated, malformed, not yet stable on Cardano,
@@ -1294,7 +1305,8 @@ The SDK and CLI expose a pure forecast function taking published reward paramete
 `reward_reserve_outstanding`, the pool's expected number of blocks over the range (derived from its
 share of committee seats and the number of slots, with the selection model stated), expected
 utilization, the pool's margin and fixed cost, operator
-stake, delegated stake, locked cNIGHT, `ada_weight` and `cnight_weight`, and a time range. The
+stake, delegated stake, locked cNIGHT, `ada_weight`, `cnight_weight`, `ada_reward_weight` and
+`cnight_reward_weight`, and a time range. The
 result shows assumptions, low/base/high scenarios, gross pool rewards, and the policy-defined
 operator and delegator allocations.
 
