@@ -890,9 +890,13 @@ each release is undrawn when it is released, and sits in Midnight's `block_rewar
 The difference is consumed over time, but it can be large early on. Options: (a) accept it and
 disclose that it is protocol-locked until settled (proposed); (b) release a fraction of the curve's
 maximum, which reduces the difference but gives up coverage (**Release schedule**), so claims wait
-whenever earnings outrun release, and the rewards MIP halts settlement when coverage fails; or (c)
+whenever earnings outrun release, and the rewards MIP halts settlement when coverage fails; (c)
 activate scheduled release only once reward-eligible producers hold most slots, which moves the
-anchor time, where reward calculation also starts, so rewards start later too. The residual of about
+anchor time, where reward calculation also starts, so rewards start later too; or (d) credit the
+reward of each permissioned block to the pools that produce blocks in the same Cardano epoch, up to
+a limit for each pool, which leaves only missed slots undrawn but pays a pool for blocks that it did
+not produce and changes the accrual of the rewards MIP, where a permissioned block draws nothing.
+The residual of about
 `1/R` STAR that is released but never drawn stays protocol-locked, and no event unlocks it. Decides:
 Foundation, economics owner, and counsel. Blocks: `Proposed`.
 
