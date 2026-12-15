@@ -102,7 +102,7 @@ DelegationLock {
 }
 ```
 
-A lock holds ADA of at least `lock_deposit_lovelace`, the token, the cNIGHT it stakes, and nothing else, and it MAY hold no cNIGHT. `attributes` is an open map of named values, as `CandidateKeys` is for a registered candidate: the contract does not read or check them, and Midnight defines the names it understands and validates their values (rule 13, Datum validation), so a later need adds entries, not fields. This proposal defines no entry.
+A lock holds ADA of at least `lock_deposit_lovelace`, the token, the cNIGHT it stakes, and nothing else, and it MAY hold no cNIGHT. `attributes` is an open map of named values, as `CandidateKeys` is for a registered candidate: the contract checks that it is a map (rule 2, Output) and does not read or check its entries, and Midnight defines the names it understands and validates their values (rule 13, Datum validation), so a later need adds entries, not fields. This proposal defines no entry.
 
 **Every transaction.** `night_staking` is one script: its hash is the payment credential of the address, the policy of the token and a stake credential. A transaction is a *Lock*, an *Update*, an *Unbond* or an *Unlock*: the redeemer of its withdrawal names the kind, `StakingAction = Lock | Update | Unbond | Unlock`, and each kind has one shape (rule 7, Withdrawal). The rules of the kind apply once, for the whole transaction, together with the purpose rules.
 
@@ -113,6 +113,7 @@ A lock holds ADA of at least `lock_deposit_lovelace`, the token, the cNIGHT it s
    - `owner` holds a 28-byte hash, `pool_id` is 28 bytes and `reward_address` is 32 bytes.
    - The payment credential of `return_address` holds a 28-byte hash.
    - `unbond_at` is `None`.
+   - `attributes` is a map.
    - The value holds nothing but ADA, the token and cNIGHT, and ADA of at least `lock_deposit_lovelace`.
    - The transaction carries, as a reference input, an active `Registration` node of the `night_registration` set whose `pool_id` equals the datum's `pool_id` (rule 9, Nodes); the set's policy is a compile-time parameter of `night_staking`.
 
@@ -540,7 +541,7 @@ No hard fork: the change is a node release, a Midnight runtime upgrade and three
 **Contract tests**, property and unit tests on the Aiken scripts:
 
 - Datum: an `owner` hash of 27, 28 and 29 bytes, an `owner` of `Script(night_staking)` accepted, a `pool_id` of 27, 28 and 29 bytes, and a `reward_address` of 31, 32 and 33 bytes; a `return_address` whose payment credential is `Script(night_staking)` accepted, and one whose payment credential holds a 27-byte or a 29-byte hash rejected.
-- Attributes: a repeated name accepted; unknown names accepted; an Update of a lock whose `unbond_at` is `None` that changes `attributes` or `reward_address` accepted, and one that changes `pool_id` accepted with the new pool's node as a reference input.
+- Attributes: a repeated name accepted; unknown names accepted; an `attributes` that is not a map rejected, at a Lock and at an Update; an Update of a lock whose `unbond_at` is `None` that changes `attributes` or `reward_address` accepted, and one that changes `pool_id` accepted with the new pool's node as a reference input.
 - cNIGHT: a Lock with and without cNIGHT; an Update of a staking lock whose `unbond_at` is `None` that adds cNIGHT accepted, one that removes any rejected, and one that adds cNIGHT to an address lock rejected.
 - Unbond and Unlock: an Unbond whose `unbond_at` is below the validity upper bound rejected, equal to it accepted and above it rejected, and one in a transaction with no upper bound rejected; an Unbond that also changes `owner`, `pool_id`, `reward_address`, `return_address`, `attributes`, the cNIGHT or the token rejected; an Update of a lock whose `unbond_at` is `Some` rejected, whether it re-points `pool_id`, adds cNIGHT or changes `reward_address`; an Unlock of a lock with cNIGHT and no unbond rejected, one slot before `UNBONDING_DELAY` rejected, exactly at it accepted and one slot after accepted, and one in a transaction with no lower bound rejected; an Unlock of a lock without cNIGHT accepted at once, before and after an Unbond.
 - Authorization and token: a Lock without the owner's authorization rejected, and an Update, an Unbond and an Unlock with neither the owner's nor the return address's authorization, each rejected; a key owner with its hash in `extra_signatories` accepted, and without it rejected, and a script owner with its withdrawal accepted, and without it rejected; an Update that changes `owner` rejected; an Update that changes `return_address` under the owner alone rejected, and under the owner and the input's return address accepted; an Update that changes only `return_address`, an Unbond and an Unlock, each under the input's return address alone, accepted; an Update under the input's return address alone that also changes `pool_id`, `reward_address` or `attributes`, that adds cNIGHT, or that changes a lock whose `unbond_at` is `Some`, each rejected; an Update that changes `return_address` under the new return address alone rejected; a mint whose token name is not empty rejected.
