@@ -300,7 +300,7 @@ DelegationLock {
 
 The delegator earns on its ADA through its Cardano delegation, a `delegators` row of the snapshot record (rule 23, Snapshot record), and not through the lock; the lock directs the payment from the first snapshot in which it counts (rule 14, Effective lock). In a snapshot in which the delegator has no address lock that counts for `O`, for example after it unlocks, or has several address locks for `O` that name different reward addresses, the rewards MIP holds the share in escrow and pays it out later, once its address locks name one address. A pool owner's own delegation is the pool's pledge and is not paid as a delegator's.
 
-A pool's `Registration` node, with a fixed cost of 340 NIGHT per Cardano epoch, its `crch_signature` and one signature per key the runtime requires:
+A pool's `Registration` node, with its fixed cost, its `crch_signature` and one signature per key the runtime requires:
 
 ```
 Registration {
@@ -314,7 +314,7 @@ Registration {
   keys:           [ (<key id>, <key bytes>), ... ],             -- one entry per key the runtime requires
   signatures:     [ (<key id>, <signature>), ... ],
   reward_address: <32 bytes>,
-  fixed_cost:     340_000_000,
+  fixed_cost:     <STAR per Cardano epoch>,
   attributes:     [],
 }
 ```
