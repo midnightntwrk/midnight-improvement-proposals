@@ -75,6 +75,7 @@ MPS-0017: governance-observability (in review)
 [MPS-0053: variable-length-hashing](/mps/mps-0053-variable-length-hashing.md)  
 [MPS-0054: portable-wallet-keys](/mps/mps-0054-portable-wallet-keys.md)  
 [MPS-0055: high-volume-income-distributions](/mps/mps-0055-high-volume-income-distributions.md)  
+[MPS-0056: confidential-contract-notifications](/mps/mps-0056-confidential-contract-notifications.md)  
 
 # MIPs
 
