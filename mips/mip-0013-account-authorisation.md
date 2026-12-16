@@ -4,7 +4,7 @@ Title: Multi-key Account Authorisation for Custody Contracts
 Authors:
   - Hector Bulgarini (hbulgarini)
   - Nicolas Di Prima (NicolasDP)
-Status: Proposed
+Status: Accepted
 Category: Standards
 Created: 2026-07-10
 License: Apache-2.0
