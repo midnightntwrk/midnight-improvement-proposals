@@ -1,5 +1,5 @@
 ---
-MIP: X
+MIP: "0035"
 Title: Smaller prover key files
 Authors:
   - Giles Cope (gilescope)
