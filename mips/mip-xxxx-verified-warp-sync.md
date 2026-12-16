@@ -1,5 +1,5 @@
 ---
-MIP: "xxxx"
+MIP: "0034"
 Title: Verified Warp Sync for Midnight Full Nodes
 Authors:
   - Justin Frevert (@justinfrevert)
