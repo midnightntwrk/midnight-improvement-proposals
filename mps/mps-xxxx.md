@@ -1,8 +1,9 @@
 ---
-MPS: "xxxx"
+MPS: "0055"
 Title: High-Volume Income Distributions for Institutional Tokenised Products
-Authors: "Jalal Hannan <Jalal-1>"
-Status: Draft
+Authors:
+  - Jalal Hannan (Jalal-1)
+Status: Proposed
 Category: Ecosystem
 Created: 25-Nov-2026
 Requires: none
