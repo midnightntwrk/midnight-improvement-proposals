@@ -1,9 +1,9 @@
 ---
-MIP: 28
+MIP: "0028"
 Title: Custom spend logic
 Authors:
   - Andrzej Kopeć (kapke)
-Status: Draft
+Status: Proposed
 Category: Core
 Created: 2026-09-04
 Requires: MIP-0002, Proof Verification in Compact (MIP number unassigned)
