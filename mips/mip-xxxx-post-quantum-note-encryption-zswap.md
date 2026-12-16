@@ -1,5 +1,5 @@
 ---
-MIP: xxxx
+MIP: "0036"
 Title: Post-Quantum Note Encryption for Zswap
 Authors:
   - David Nevado (davidnevadoc)
