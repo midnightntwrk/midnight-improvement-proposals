@@ -1,8 +1,9 @@
 ---
-MPS: xxxx
+MPS: "0056"
 Title: Confidential Contract Notifications
-Authors: Dominik Zajkowski (@dzajkowski)
-Status: Draft
+Authors:
+  - Dominik Zajkowski (dzajkowski)
+Status: Proposed
 Category: Core
 Created: 20-Jul-2026
 Requires: MPS-0005 (events), MIP-0002 (public-contract-log-emission)
