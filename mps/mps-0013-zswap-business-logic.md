@@ -7,7 +7,7 @@ Category: Core
 Created: 29-05-2026  
 Requires: [none]  
 Replaces: [none]  
-MIP: none  
+MIP: MIP-0028  
 
 ---
 # MPS: business logic for zswap tokens
