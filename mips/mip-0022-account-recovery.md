@@ -4,7 +4,7 @@ Title: Recovery Paths for Custody Accounts
 Authors:
   - Nicolas Di Prima (NicolasDP)
   - Raphael Toledo (rrtoledo)
-Status: Proposed
+Status: Accepted
 Category: Standards
 Created: 2026-08-24
 License: Apache-2.0
