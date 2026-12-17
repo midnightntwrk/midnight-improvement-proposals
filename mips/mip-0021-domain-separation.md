@@ -3,7 +3,7 @@ MIP: "0021"
 Title: Domain-Separation Convention
 Authors:
   - Jay Albert (@JAlbertCode)
-Status: Proposed
+Status: Accepted
 Category: Standards
 Created: 2026-09-15
 Requires: none
