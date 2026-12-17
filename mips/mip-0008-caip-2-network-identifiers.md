@@ -4,7 +4,7 @@ Title: CAIP-2 Network Identifiers for Midnight
 Authors:
   - alba-press (alba-press)
   - Mahesh Sashital (mbs-midnight)
-Status: Draft
+Status: Proposed
 Category: Standards
 Created: 2026-05-30
 Requires: none
