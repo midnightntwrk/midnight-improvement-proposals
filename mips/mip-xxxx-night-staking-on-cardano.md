@@ -456,7 +456,7 @@ This MIP moves from Accepted to Active when all of the following hold on Midnigh
 4. For ten consecutive Cardano epochs, an implementation maintained outside the node runtime reproduces every `virtual_stake(O)` and every lock's `cnight` from Cardano and Midnight chain data alone, and a block whose committee was selected from different totals is rejected.
 5. A lock unbonded just after a snapshot point counts for that Cardano epoch and for no later one, its cNIGHT generates no DUST until it is unlocked, and the contract refuses its unlock before `UNBONDING_DELAY` and accepts it after, on the test network, with published results.
 6. A squatted `crch`, a deactivated node, a replaced session key, a failed signature and a re-pointed lock each produce the snapshot this document specifies, on the test network, with published results.
-7. A wallet builds the lock, update, unbond and unlock transactions and shows the pool and the reward address before signing; which wallet serves in production is open, and this proposal names none.
+7. Moth, the reference wallet (see Implementation), builds the lock, update, unbond and unlock transactions and shows the pool and the reward address before signing.
 8. The rewards MIP meets its own acceptance criteria, and the two activate in one coordinated upgrade.
 
 ### Implementation Plan
@@ -538,7 +538,7 @@ No hard fork: the change is a node release, a Midnight runtime upgrade and three
 
 **`midnight-indexer`.** Locks, unbonds, snapshots, the pool list with its NIGHT terms, per-lock cNIGHT and seat history, queryable by owner and by `pool_id`.
 
-**Wallets and CLI.** [Moth](https://github.com/shieldedtech/moth-wallet) as the reference wallet: it builds the lock, update, unbond and unlock transactions and shows the pool and the reward address before signing; the production wallet is an open matter on the Cardano side, outside this proposal, which names none; and the toolkit CLI: lock, update, unbond and unlock, each with the gate withdrawal of rule 6, Gate, and at most one lock, the pool list from the indexer, and, for pools, the `register` command that builds a node and its delegation certificate and signs with the cold key and with each key the runtime requires from the node keystore, `update` under the owner and `deactivate` under the cold key.
+**Wallets and CLI.** [Moth](https://github.com/shieldedtech/moth-wallet) as the reference wallet: it builds the lock, update, unbond and unlock transactions and shows the pool and the reward address before signing; other production wallets are an open matter on the Cardano side, outside this proposal; and the toolkit CLI: lock, update, unbond and unlock, each with the gate withdrawal of rule 6, Gate, and at most one lock, the pool list from the indexer, and, for pools, the `register` command that builds a node and its delegation certificate and signs with the cold key and with each key the runtime requires from the node keystore, `update` under the owner and `deactivate` under the cold key.
 
 **Dependencies.** The rewards MIP, for joint activation, and the reserve MIP, because the three MIPs are accepted together. No bridge, no ledger release and no consensus migration: `crch` is the cross-chain key as the section The cross-chain key defines it, whatever the block production algorithm.
 
