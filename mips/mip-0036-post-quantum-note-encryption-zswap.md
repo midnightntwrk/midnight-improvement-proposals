@@ -38,9 +38,9 @@ decrypted once a CRQC exists.
 
 This MIP replaces the key-establishment step with X-Wing, a standard hybrid key
 encapsulation mechanism (KEM) that combines ML-KEM-768 with X25519, so the note
-stays protected while either primitive holds. The Poseidon symmetric layer that
-encrypts the note contents is kept. A version tag on the ciphertext and new
-address types free both formats from a single primitive and let old and new
+stays protected while either primitive holds. The note contents are encrypted
+with ChaCha20-Poly1305 instead of Poseidon. A version tag on the ciphertext and
+new address types free both formats from a single primitive and let old and new
 coexist during a transition window. The change is confined to note delivery.
 Coin ownership, value commitments, balancing and proof soundness are untouched,
 and the hash-based ownership layer that keeps spend-linkage private is already
@@ -143,18 +143,33 @@ harvest-now-decrypt-later confidentiality. Against ML-KEM-768 alone, the cost is
 32 bytes per ciphertext and per address and one X25519 operation. Pure ML-KEM
 remains an option if review finds the hedge not worth that cost.
 
-**The symmetric layer is preserved.** The note stays encrypted as six field
-elements under Poseidon in counter mode. Only the source of the symmetric key
-changes: it is derived from the X-Wing shared secret rather than from the
-Jubjub shared point. Keeping the payload field-native leaves the note
-representation and the coin commitment unchanged, and keeps the proof binding a
-single natively computed hash.
+**Note encryption with ChaCha20-Poly1305.** The note is encrypted with
+ChaCha20-Poly1305 (RFC 8439), keyed directly with the X-Wing shared secret.
 
-**No authentication tag.** As today, the payload carries no authentication
-tag. The zero-valued check element detects a wrong key but does not protect
-against modification. Integrity comes from the rest of the system: the output
-proof binds the ciphertext, so it cannot be altered once proven, and the
-recipient accepts a note only if it reproduces the coin commitment on chain.
+- **Plaintext.** The note is encoded in a fixed 80 bytes, in the field order of
+  the ledger's coin info: nonce (32 bytes), token type (32 bytes) and value (16
+  bytes, little-endian). The ledger's own serialization writes the value as a
+  variable-length integer. A fixed width is used instead because the
+  ciphertext length would otherwise reveal the size of the value.
+- **Nonce.** Each key encrypts exactly one note, so the nonce is twelve zero
+  bytes.
+- **Associated data.** The ASCII string `midnight:zswap-note[v1]` followed by
+  the ciphertext's discriminant byte. This ties each ciphertext to Zswap note
+  delivery and to its format version.
+- **Output.** 96 bytes: the encrypted 80-byte note and a 16-byte tag.
+
+ChaCha20-Poly1305 is chosen because wallets decrypt in software, including in
+WebAssembly in the browser, where ChaCha20 is fast and constant-time without
+hardware support. AES needs dedicated processor instructions to be both. If the
+symmetric layer must be FIPS-approved, AES-256-GCM (FIPS 197 and SP 800-38D) is
+the alternative. It has the same key, nonce and tag sizes, so nothing else in
+this specification changes. The approval status of X-Wing is a separate
+question, discussed in the Rationale.
+
+**Authentication tag.** The tag rejects a wrong key and any modification of the
+ciphertext. It does not prove the note is genuine: the sender holds the key and
+can encrypt false contents. The recipient still accepts a note only if it
+reproduces the coin commitment on chain.
 
 **Wire format and version tag.** The ciphertext and the address use Midnight's
 existing serialization formats. This MIP adds no encoding of its own.
@@ -169,14 +184,13 @@ length prefix.
 | Discriminant | Variant | Fields, in order |
 |---|---|---|
 | 0 | legacy | today's ciphertext, unchanged |
-| 1 | X-Wing | X-Wing ciphertext (`[u8; 1120]`), encrypted note |
+| 1 | X-Wing | X-Wing ciphertext (`[u8; 1120]`), encrypted note (`[u8; 96]`) |
 
-The encrypted note is the six field elements, encoded as in today's
-ciphertext. Unknown discriminants are rejected. The enum's type tag is assigned
-by the ledger, as for any layout change. The current format carries no
-identifier, so the tag is added rather than repurposed. It lets legacy and new
-ciphertexts coexist on chain and be told apart, and lets a later primitive be
-added the same way.
+The X-Wing variant is 1217 bytes. Unknown discriminants are rejected. The enum's
+type tag is assigned by the ledger, as for any layout change. The current format
+carries no identifier, so the tag is added rather than repurposed. It lets
+legacy and new ciphertexts coexist on chain and be told apart, and lets a later
+primitive be added the same way.
 
 Addresses and keys are a wallet format, not a ledger one: Bech32m strings with
 the prefix `mn_<type>` and, outside mainnet, a network suffix. The type names
@@ -226,6 +240,7 @@ h = Poseidon(e_0, e_1, ..., e_n)
   taken from the end of the string towards its start. Each chunk is read as a
   little-endian integer.
 
+For the 1217-byte X-Wing variant, `n` is 40 and `e_1` holds the last 8 bytes.
 The reference for the packing is the ledger's implementation of the field
 representation of byte strings (see References). The legacy variant keeps
 today's binding hash.
@@ -266,33 +281,50 @@ other services handle the coexistence and the conditions for closing the
 window need input from engineers familiar with the rest of the Midnight stack.
 
 **Wallet scan.** A wallet still trial-decrypts every candidate output: it
-decapsulates the X-Wing ciphertext, decrypts the note and recomputes the coin
-commitment to decide whether the coin is its own. A KEM decapsulation never
-fails outright, so ownership is decided by the commitment match exactly as
-today.
+decapsulates the X-Wing ciphertext and decrypts the note. For an output that is
+not its own, the authentication tag fails and the output is discarded. For one
+that decrypts, the wallet recomputes the coin commitment to confirm the coin is
+its own, as today.
 
 **Domain separation.** X-Wing's combiner carries its own fixed label, which
-Midnight does not change. Midnight's context enters at the other hash use
-sites, each with a separator in the form set by MIP-0021: the `midnight:`
-namespace, segments naming the construction and a version suffix. The proposed
-separators are `midnight:zswap-esk-xwing[v1]` for the derivation of the X-Wing
-seed from the wallet seed and `midnight:zswap-ciphertext[v2]` for the binding
-hash. The legacy derivation and binding keep their current separators.
+Midnight does not change. Midnight's context enters at the other hash use sites,
+each with a separator in the form set by MIP-0021: the `midnight:` namespace,
+segments naming the construction and a version suffix. The proposed separators
+are `midnight:zswap-esk-xwing[v1]` for the derivation of the X-Wing seed from
+the wallet seed, `midnight:zswap-note[v1]` in the associated data of the note
+encryption and `midnight:zswap-ciphertext[v2]` for the binding hash. The legacy
+derivation and binding keep their current separators.
 
 ## Rationale
 
 The KEM-DEM shape matches the existing structure. Zswap already delivers notes
-as key establishment followed by symmetric encryption, so replacing the
-key-establishment half is the smallest change that closes the exposure.
+as key establishment followed by symmetric encryption, the shape HPKE
+(RFC 9180) standardizes. This MIP keeps the shape and replaces both halves.
 
 A standard hybrid KEM is used rather than a construction of our own. A Jubjub
 hybrid would need its own key combiner, test vectors and review. X-Wing comes
 with a specification, a security analysis, test vectors and several
-implementations, and its components are published standards.
+implementations. Every component (ML-KEM, X25519, SHA3 and ChaCha20-Poly1305)
+is a published standard.
 
-Preserving the Poseidon payload keeps the note field-native, which keeps the
-coin commitment and the six-element payload unchanged, keeps the proof binding a
-single native hash and avoids touching the output circuit.
+The Poseidon payload is replaced because its original reason no longer applies.
+A field-native payload made sense if the circuit might encrypt. It does not: the
+proof binds a native hash, which works as well over bytes. Poseidon would also
+remain a single, younger assumption that the hybrid does not hedge, and on the
+measurements in midnight-ledger issue 797 its native evaluation appears to
+dominate today's trial decryption. Poseidon stays where it serves the proof
+system, in the binding hash.
+
+The note cipher is keyed directly with the X-Wing shared secret, with no
+further key derivation. The secret is a SHA3-256 output: 32 uniformly random
+bytes, the size of the cipher's key. It is used for one encryption only, so a
+single key and a fixed nonce suffice, and X-Wing hashes its shared secrets so
+that it is usable outside HPKE. HPKE (RFC 9180), where X-Wing has a registered
+KEM identifier, would instead derive the key and nonce through an HKDF key
+schedule, for a ciphertext of the same size. It is not used because the key
+schedule adds a step and a dependency for features this delivery does not need,
+such as several messages under one key. Midnight's context is bound through the
+associated data and the seed derivation instead.
 
 Binding a native hash rather than proving encryption in-circuit follows what
 Zswap already does. Non-malleability needs only a commitment to the ciphertext,
@@ -331,7 +363,8 @@ CRQC, coin ownership does not and integrity is out of scope here.
 - The wallet SDK and WASM bindings generate and decode the new keys and
   ciphertexts and scan for both formats.
 - Test vectors cover seed-to-key derivation, X-Wing (draft-11 vectors), note
-  round-trip and rejection of the wrong version or a malformed ciphertext.
+  round-trip and rejection of the wrong version, a failed tag or a malformed
+  ciphertext.
 - Size and performance benchmarks for transactions, blocks, proving and scanning
   are recorded and judged acceptable against network limits.
 - The construction receives external cryptographic review.
@@ -339,8 +372,8 @@ CRQC, coin ownership does not and integrity is out of scope here.
 
 ### Implementation Plan
 
-1. Introduce the versioned ciphertext and address formats and X-Wing key
-   establishment behind the version tag.
+1. Introduce the versioned ciphertext and address formats, X-Wing and the
+   ChaCha20-Poly1305 note encryption behind the version tag.
 2. Wallets and the SDK gain X-Wing keys, issue the new addresses and scan for
    both formats.
 3. A network upgrade opens the dual-support window: the ledger accepts both
@@ -380,11 +413,12 @@ which is why this MIP keeps the native binding.
 
 The dominant cost is size. Measurements in midnight-ledger issue 797 put today's
 note ciphertext at about 230 bytes serialized: a 32-byte Jubjub point and six
-field elements. Replacing the point with the 1120-byte X-Wing ciphertext brings
-it to about 1318 bytes, so a shielded output grows by roughly one kilobyte. An
-address grows from 64 bytes to 1248 with the 1216-byte X-Wing public key. Pure
-ML-KEM would save 32 bytes on each. ML-KEM-1024, as MLKEM1024-P384, would add
-545 bytes per ciphertext and 449 per address.
+field elements. The new ciphertext is 1217 bytes: the discriminant, the
+1120-byte X-Wing ciphertext and the 96-byte encrypted note. A shielded output
+grows by roughly one kilobyte. An address grows from 64 bytes to 1248 with the
+1216-byte X-Wing public key. Pure ML-KEM would save 32 bytes on each.
+ML-KEM-1024, as MLKEM1024-P384, would add 545 bytes per ciphertext and 449 per
+address.
 
 That size growth is where the network feels the change.
 
@@ -403,14 +437,16 @@ That size growth is where the network feels the change.
   larger input. Hashing about a kilobyte to a field element is cheap next to the
   proof verification it accompanies, so per-output verification cost rises only
   marginally.
-- **Wallet scanning.** A wallet runs one X-Wing decapsulation per candidate
-  output in place of the Jubjub scalar multiplication, and keeps the Poseidon
-  step. An X-Wing decapsulation is an ML-KEM-768 decapsulation, an X25519
-  operation and a hash. Measurements in midnight-ledger issue 797 (Apple M4,
-  one thread) put the ML-KEM-768 part at about 33 microseconds, against about
-  259 for a full trial decryption today. The X25519 part is not in those
-  measurements, so the net effect on scanning is to be measured. The larger
-  data a wallet must fetch and store is the real change.
+- **Wallet scanning.** A wallet runs one X-Wing decapsulation and one
+  ChaCha20-Poly1305 decryption per candidate output, in place of today's Jubjub
+  scalar multiplication and Poseidon step. An X-Wing decapsulation is an
+  ML-KEM-768 decapsulation, an X25519 operation and a hash. Measurements in
+  midnight-ledger issue 797 (Apple M4, one thread) put the ML-KEM-768 part at
+  about 33 microseconds, against about 259 for a full trial decryption today.
+  The X25519 part is not in those measurements. If the Poseidon step dominates
+  today's figure, as those measurements suggest, scanning gets faster. This is
+  to be confirmed by measurement. The larger data a wallet must fetch and store
+  is the real change.
 
 The migration is therefore viable without touching the proving system, and the
 engineering question is size rather than circuit complexity. The size increase
@@ -440,16 +476,18 @@ changing the combiner.
 MIP pins draft-11 and its test vectors. A later revision is adopted only under
 a new version tag.
 
-**Delivery integrity.** As today, a wrong key is caught by the zero-check
-element and genuine ownership by the coin-commitment recomputation. Without a
-tag the symmetric layer is malleable, so the construction does not meet the
-textbook chosen-ciphertext definition on its own. The gap is closed by the
-system around it: the proof binding stops third parties from altering a
-ciphertext, a wallet reveals nothing about what a decryption produced and the
-only party able to send a malformed note is the sender, who holds the key
-anyway and can at most make the coin unrecoverable. A KEM's implicit rejection
-returns a pseudorandom secret for a wrong key, so a foreign ciphertext still
-fails the commitment match rather than silently decrypting.
+**Symmetric layer.** ChaCha20 has a 256-bit key, which leaves about 128 bits of
+security against Grover's algorithm. Each key encrypts one note, so the fixed
+zero nonce is never reused under the same key. ChaCha20-Poly1305 does not
+commit to its key; this is harmless here because every key is fresh and
+ownership is decided by the coin commitment. The fixed-width plaintext keeps
+every encrypted note the same length.
+
+**Delivery integrity.** The tag stops anyone without the key from altering a
+note, and the proof binding stops a ciphertext from being swapped once proven.
+The only party able to send a malformed note is the sender, who holds the key
+anyway and can at most make the coin unrecoverable. The coin-commitment check
+catches that case.
 
 **Binding.** The native ciphertext hash used for non-malleability must stay
 collision and second-preimage resistant over the larger input.
@@ -464,9 +502,9 @@ key, so seed material is never reused across primitives.
 
 ## Implementation
 
-- **Transient crypto.** The delivery primitive gains X-Wing, whose shared
-  secret keys the note encryption. The Jubjub exchange is retained only for the
-  legacy path.
+- **Transient crypto.** The delivery primitive gains X-Wing and
+  ChaCha20-Poly1305. The Jubjub exchange and the Poseidon payload are retained
+  only for the legacy path.
 - **Zswap ledger.** The coin-ciphertext structure and its serialization gain the
   X-Wing ciphertext and the version tag; the native ciphertext-hash binding is
   extended to the new format; output construction and verification carry the new
@@ -481,14 +519,15 @@ key, so seed material is never reused across primitives.
 - **Indexer.** The viewing-key interface accepts `shield-esk-v2` keys and scans
   for both formats.
 - **Dependencies.** A vetted X-Wing implementation (or ML-KEM, X25519 and SHA3
-  to assemble it) is added, checked against the draft-11 test vectors.
+  to assemble it) and a vetted ChaCha20-Poly1305 implementation are added,
+  checked against the draft-11 and RFC 8439 test vectors.
 
 ## Testing
 
 - **Unit.** Seed-to-key derivation vectors for X-Wing keys; X-Wing
   encapsulation and decapsulation against the draft-11 vectors; note encryption
-  and decryption round-trip; version-tag parsing; rejection of a wrong version
-  and of malformed or oversized ciphertexts.
+  and decryption round-trip; version-tag parsing; rejection of a wrong version,
+  a failed tag and malformed or oversized ciphertexts.
 - **Integration.** End-to-end creation, scanning and spending of a shielded
   output across a network round trip; coexistence of legacy Jubjub and new
   X-Wing outputs in one wallet and one ledger state; proof binding against the
@@ -532,10 +571,15 @@ key, so seed material is never reused across primitives.
   <https://doi.org/10.6028/NIST.FIPS.202>
 - RFC 7748: *Elliptic Curves for Security* (X25519), January 2016.
   <https://www.rfc-editor.org/info/rfc7748>
+- RFC 8439: *ChaCha20 and Poly1305 for IETF Protocols*, June 2018.
+  <https://www.rfc-editor.org/info/rfc8439>
+- NIST SP 800-38D: *Galois/Counter Mode (GCM) and GMAC*, November 2007. The
+  FIPS-approved alternative, with AES-256 (FIPS 197).
+  <https://doi.org/10.6028/NIST.SP.800-38D>
 - RFC 9180: *Hybrid Public Key Encryption* (HPKE), February 2022. Prior art for
   a KEM followed by a symmetric layer; here "hybrid" means KEM plus symmetric
-  encryption, not classical plus post-quantum.
-  <https://www.rfc-editor.org/info/rfc9180>
+  encryption, not classical plus post-quantum. X-Wing is registered as HPKE KEM
+  0x647A. <https://www.rfc-editor.org/info/rfc9180>
 - Related MIPs: [MIP-0001](/mips/mip-0001-mip-process.md) (proposal process);
   [MIP-0003](/mips/mip-0003-ecdsa-support.md) (ECDSA support), a precedent for
   adding a scheme with its own key derivation and domain separation; and
