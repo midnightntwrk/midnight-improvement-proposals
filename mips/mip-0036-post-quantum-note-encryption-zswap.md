@@ -39,8 +39,8 @@ decrypted once a CRQC exists.
 This MIP replaces the key-establishment step with X-Wing, a standard hybrid key
 encapsulation mechanism (KEM) that combines ML-KEM-768 with X25519, so the note
 stays protected while either primitive holds. The Poseidon symmetric layer that
-encrypts the note contents is kept. An algorithm version tag frees the
-ciphertext and address formats from a single primitive and lets both formats
+encrypts the note contents is kept. A version tag on the ciphertext and new
+address types free both formats from a single primitive and let old and new
 coexist during a transition window. The change is confined to note delivery.
 Coin ownership, value commitments, balancing and proof soundness are untouched,
 and the hash-based ownership layer that keeps spend-linkage private is already
@@ -72,10 +72,11 @@ before that day, not on reacting to it.
 The current scheme offers no way to migrate in place. The delivery primitive is
 hardwired to Jubjub. The ledger versions its serialized types as a whole, the
 ciphertext included, but a ciphertext carries no identifier of its own and an
-output accepts a single ciphertext type. The address is the two keys
-concatenated, with no algorithm identifier. A post-quantum primitive cannot be
-introduced without changing those formats, and there is no hook that lets a
-second primitive coexist with the first during a transition.
+output accepts a single ciphertext type. The address payload is the two keys
+concatenated, and only its Bech32m type names the format. A post-quantum
+primitive cannot be introduced without changing those formats, and on chain
+there is no hook that lets a second primitive coexist with the first during a
+transition.
 
 ## Specification
 
@@ -155,12 +156,42 @@ against modification. Integrity comes from the rest of the system: the output
 proof binds the ciphertext, so it cannot be altered once proven, and the
 recipient accepts a note only if it reproduces the coin commitment on chain.
 
-**Wire format and version tag.** The output ciphertext gains the X-Wing
-ciphertext in place of the ephemeral Jubjub point, next to the encrypted note,
-and both the ciphertext and the address gain an explicit algorithm identifier.
-The current format carries no identifier, so the tag is added rather than
-repurposed. It lets legacy and new ciphertexts coexist on chain and be told
-apart, and lets a later primitive be added the same way.
+**Wire format and version tag.** The ciphertext and the address use Midnight's
+existing serialization formats. This MIP adds no encoding of its own.
+
+On chain the ciphertext is serialized in the ledger's container format (ledger
+specification, transaction format, section 7.1). It becomes a versioned enum in
+the ledger's standard enum encoding: a one-byte discriminant, numbered from 0
+in variant order, followed by the variant's fields in order. The discriminant
+is the version tag. Fixed-size byte arrays are written as raw bytes with no
+length prefix.
+
+| Discriminant | Variant | Fields, in order |
+|---|---|---|
+| 0 | legacy | today's ciphertext, unchanged |
+| 1 | X-Wing | X-Wing ciphertext (`[u8; 1120]`), encrypted note |
+
+The encrypted note is the six field elements, encoded as in today's
+ciphertext. Unknown discriminants are rejected. The enum's type tag is assigned
+by the ledger, as for any layout change. The current format carries no
+identifier, so the tag is added rather than repurposed. It lets legacy and new
+ciphertexts coexist on chain and be told apart, and lets a later primitive be
+added the same way.
+
+Addresses and keys are a wallet format, not a ledger one: Bech32m strings with
+the prefix `mn_<type>` and, outside mainnet, a network suffix. The type names
+the payload, so the new keys get new types, each a plain concatenation of fixed
+lengths:
+
+| Type | Payload |
+|---|---|
+| `shield-addr-v2` | coin public key (32 bytes), X-Wing public key (1216 bytes) |
+| `shield-epk-v2` | X-Wing public key (1216 bytes) |
+| `shield-esk-v2` | X-Wing secret key, the 32-byte seed |
+
+`shield-cpk` is unchanged. The existing types keep their meaning for legacy
+keys, and software that does not know the new types rejects them. The names
+are a proposal for the wallet maintainers to confirm.
 
 X-Wing fixes ML-KEM-768. ML-KEM-1024 may be the right conservative choice.
 Notes must stay confidential for decades, and the asymptotic quantum attacks on
@@ -176,15 +207,36 @@ and 449 bytes more per address.
 so it cannot be swapped after proving. Today this is a single public-input field
 element, the ciphertext hash, computed natively by both the prover and the
 verifier; the circuit itself does not hash or inspect the ciphertext. Preserving
-that arrangement means the larger ciphertext, encapsulation included, is hashed
-natively to one field element and the circuit is unchanged. The KEM ciphertext
-is not verified inside the circuit.
+that arrangement means the larger ciphertext is hashed natively to one field
+element and the circuit is unchanged. The KEM ciphertext is not verified inside
+the circuit.
+
+The binding hash stays Poseidon, the ledger's transient hash, now taken over
+the bytes of the serialized ciphertext, discriminant included:
+
+```
+h = Poseidon(e_0, e_1, ..., e_n)
+```
+
+- `e_0`: the separator `midnight:zswap-ciphertext[v2]`, 29 ASCII bytes read as
+  a little-endian integer.
+- `e_1` to `e_n`: the ciphertext bytes, packed 31 bytes per field element as
+  the ledger packs byte strings. If the length is not a multiple of 31, `e_1`
+  holds the trailing remainder. The following elements hold 31-byte chunks
+  taken from the end of the string towards its start. Each chunk is read as a
+  little-endian integer.
+
+The reference for the packing is the ledger's implementation of the field
+representation of byte strings (see References). The legacy variant keeps
+today's binding hash.
 
 **Address and key derivation.** A user's address bundles two keys, a hash-based
 coin public key and an encryption public key. The encryption key becomes an
 X-Wing key. The Jubjub encryption key is no longer part of new addresses; it is
-kept only to decrypt legacy outputs. The coin public key is hash-based, already
-post-quantum and left as is.
+kept only to decrypt legacy outputs. The encryption secret key is also the
+viewing key that wallets give to services that scan on their behalf, such as the
+indexer, so those services accept the new `shield-esk-v2` type. The coin public
+key is hash-based, already post-quantum and left as is.
 
 **X-Wing seed from the wallet seed.** The X-Wing secret key is a 32-byte seed
 `sk`, derived from the 32-byte Zswap wallet seed `seed` with the byte-sampling
@@ -424,7 +476,10 @@ key, so seed material is never reused across primitives.
   for proofs, where a leading discriminant lets two proof versions be verified
   side by side within one ledger version.
 - **WASM and SDK.** The wallet-facing encryption key types and the address
-  assembly are updated, along with the key-derivation test vectors.
+  assembly are updated, along with the key-derivation test vectors. The address
+  format package gains the three new Bech32m types.
+- **Indexer.** The viewing-key interface accepts `shield-esk-v2` keys and scans
+  for both formats.
 - **Dependencies.** A vetted X-Wing implementation (or ML-KEM, X25519 and SHA3
   to assemble it) is added, checked against the draft-11 test vectors.
 
@@ -496,9 +551,16 @@ key, so seed material is never reused across primitives.
   evidence trail: `transient-crypto/src/encryption.rs`,
   `zswap/src/structure.rs`, `zswap/src/lib.rs`, `zswap/src/keys.rs`,
   `zswap/src/construct.rs`, `zswap/src/verify.rs`, `zswap/src/local.rs`,
-  `zswap/zswap.compact`, `ledger/src/structure.rs`.
+  `zswap/zswap.compact`, `ledger/src/structure.rs`,
+  `serialize/src/serializable.rs` and `serialize-macros/src/lib.rs`
+  (serialization of byte arrays and enums),
+  `transient-crypto/src/hash.rs` and `transient-crypto/src/repr.rs` (the
+  transient hash and the packing of bytes into field elements).
+- Ledger specification (`midnightntwrk/midnight-ledger`, branch `ledger-9`):
+  `spec/transaction-format.md`, section 7.1, the container serialization
+  format.
 - Wallet address format (`midnightntwrk/midnight-wallet`):
-  `packages/address-format/src/index.ts`.
+  `packages/address-format/src/index.ts`, the Bech32m types.
 
 ## Copyright Waiver
 
