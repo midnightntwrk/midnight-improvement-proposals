@@ -49,7 +49,7 @@ Earlier Preview deployments used one contract for several families, a free-form 
 
 ## Specification
 
-Implementation code and the local tests live in [BikramBiswas786/qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1) at `524d3a588ab3aeec41c3ed6e4a57304f2ca02b7a`. This pull request does not vendor circuits, scripts, or run logs. The profile matrix is `docs/PROFILE-MATRIX.md` in that repository. This draft does not unfreeze it.
+Implementation code and the local tests live in [BikramBiswas786/qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1) at `ae5ac96f0b8823a88b3003dcc129685f850e3768`. This pull request does not vendor circuits, scripts, or run logs. The profile matrix is `docs/PROFILE-MATRIX.md` in that repository. This draft does not unfreeze it.
 
 ### Authorization
 
