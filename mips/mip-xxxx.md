@@ -1,14 +1,14 @@
 ---
-MIP: "xxxx"
+MIP: "0040"
 Title: Naming Convention for Compact Interface Specifications
 Authors:
   - Andrew Fleming (andrew-fleming)
-Status: Draft
+Status: Proposed
 Category: Standards
 Created: 2026-12-17
 Requires: none
 Replaces: none
-MPS: MPS-xxxx
+MPS: MPS-0059
 License: Apache-2.0
 ---
 
@@ -32,7 +32,7 @@ License: Apache-2.0
 
 Standards MIPs that define Compact contract interfaces do not agree on how to case the names they fix.
 Some use camelCase (`tokenColor`, `totalSupply`) and others use snake_case (`deposit_shielded`, `enc_key`).
-[MPS-xxxx](../mps/mps-xxxx.md) documents the split and what it costs.
+[MPS-0059](../mps/mps-0059-compact-interface-name-casing.md) documents the split and what it costs.
 
 Two kinds of name carry that cost.
 An exported circuit's name is what other parties call, and a ledger field's name is what they read.
@@ -59,7 +59,7 @@ so the names a specification chooses are the API that DApps and wallets program 
 Neither the MIP template nor [MIP-0001](./mip-0001-mip-process.md) says how these names are cased,
 and no existing specification states a rule.
 The Standards MIPs that define Compact interfaces therefore divide between camelCase and snake_case,
-as MPS-xxxx sets out.
+as MPS-0059 sets out.
 The result is the position a token standard would be in if one specification defined `transferFrom` and the next defined `transfer_from`.
 A wallet that integrates specifications from both groups calls `totalSupply()` on one contract and `deposit_shielded()` on another through the same generated API.
 A contract that implements a snake_case specification and calls the standard library,
@@ -225,9 +225,9 @@ The MIP Editors have accepted those specifications.
 Whether aligning them is worth the cost depends on how far their implementations have progressed, which their authors and the Editors are best placed to judge.
 This MIP therefore requires conformance of new work and gives existing specifications a defined way to align.
 
-### How this MIP answers MPS-xxxx
+### How this MIP answers MPS-0059
 
-| Open question in MPS-xxxx | This MIP |
+| Open question in MPS-0059 | This MIP |
 |---|---|
 | 1. Which names are in scope? | Exported circuits and ledger fields that a specification defines. No other name is prescribed, including internal ones such as [MIP-0012](./mip-0012-native-asset-custody.md)'s `require_authorised`. |
 | 2. Does the convention extend beyond Compact? | No. Other languages and protocols follow their own conventions. |
@@ -239,7 +239,7 @@ This MIP therefore requires conformance of new work and gives existing specifica
 
 ### Alternatives considered
 
-- **No convention.** This is the current position, and MPS-xxxx documents its result.
+- **No convention.** This is the current position, and MPS-0059 documents its result.
 - **snake_case.** Not chosen, for the reasons under [Why camelCase](#why-camelcase).
 - **A convention for more kinds of name.** Rules for names that are not called or read, such as parameters and type names, would add points to dispute and names for existing specifications to change, without a comparable benefit to callers and readers.
 - **Requiring every existing specification to rename.** Not chosen, for the reasons under [Why Accepted specifications are not required to change](#why-accepted-specifications-are-not-required-to-change).
@@ -319,7 +319,7 @@ Both are checked in review.
 
 ## References
 
-- [MPS-xxxx: Inconsistent Casing of Names in Compact Interface Specifications](../mps/mps-xxxx.md), the problem statement this MIP answers.
+- [MPS-0059: Inconsistent Casing of Names in Compact Interface Specifications](../mps/mps-0059-compact-interface-name-casing.md), the problem statement this MIP answers.
 - [MIP-0001: Midnight Improvement Proposal Process](./mip-0001-mip-process.md).
 - [MIP-0021: Domain-Separation Convention](./mip-0021-domain-separation.md), a precedent for settling a cross-cutting convention as a Standards MIP.
 - [MIP-0018: On-Chain Token Metadata Emission](./mip-0018-on-chain-token-metadata.md), an Accepted specification that suggests camelCase circuit names.
