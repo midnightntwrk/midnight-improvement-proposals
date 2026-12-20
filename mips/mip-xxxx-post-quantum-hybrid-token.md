@@ -1,6 +1,6 @@
 ---
 MIP: xxxx
-Title: Q-VITRN: Post-Quantum Hybrid Keccak-256 Preimage and Ed25519 Asset Standard
+Title: Q-VITRN: Hybrid Keccak-256 Preimage and Ed25519 Asset Standard
 Authors:
   - Bikram Biswas (BikramBiswas786)
 Status: Draft
@@ -31,7 +31,7 @@ License: Apache-2.0
 
 ## Abstract
 
-Q-VITRN is a versioned post-quantum hybrid token and asset authorization standard. The authorization core combines knowledge of a Keccak-256 secret preimage with an Ed25519 signature over the same canonical intent. The Keccak component supplies the post-quantum-resistant secret-preimage property. Ed25519 remains the classical compatibility gate. That pairing is not every circuit. Mode 1 and Hybrid-7 check the preimage and an Ed25519 signature in one spend. On token-1, nft-1, and sft-et-1, `register` checks both, and token-1 `authorizeMigration` checks the signature. Issue, transfer, burn, mint, and the other spend paths on those three profiles open the preimage and compare the verifier word `ed25519`. They do not call `ed25519Verify`. REV profiles use Compact `persistentHash` of the same 128-byte layout. That hash is not Keccak-256, and this draft does not call it an untagged raw SHA-256. The current Compact proof system and Midnight network assumptions are not post-quantum end to end.
+Q-VITRN is a versioned hybrid token and asset authorization standard. It is not a post-quantum spend. Where a profile checks both, the account id is knowledge of a Keccak-256 secret preimage and Ed25519 is a classical signature over the same canonical intent. Shor's algorithm does not invert that commitment. The commitment is not an independent spend control while enforcement is an elliptic-curve zk-SNARK: a quantum forgery of that proof satisfies the in-circuit preimage check without the secret. Ed25519 remains the classical compatibility gate. That pairing is not every circuit. Mode 1 and Hybrid-7 check the preimage and an Ed25519 signature in one spend. On token-1, nft-1, and sft-et-1, `register` checks both, and token-1 `authorizeMigration` checks the signature. Issue, transfer, burn, mint, and the other spend paths on those three profiles open the preimage and compare the verifier word `ed25519`. They do not call `ed25519Verify`. REV profiles use Compact `persistentHash` of the same 128-byte layout. That hash is not Keccak-256, and this draft does not call it an untagged raw SHA-256. The current Compact proof system and Midnight network assumptions are not post-quantum end to end.
 
 Profiles are separate. One profile owns one contract, one evidence set, and one claim. Evidence from one profile does not confer a ready status on another profile. Historical Mode 1, Mode 2, Grade 2, hybrid-6, and Hybrid-7 are not folded into token-1.
 
@@ -43,7 +43,7 @@ Guides: [user onboarding](mip-xxxx-post-quantum-hybrid-token/user-onboarding.md)
 
 ## Motivation
 
-A classical signature alone is not a hash lock. A Keccak-256 preimage that the circuit checks still has to be opened after a quantum attacker recovers the Ed25519 key. That does not make the Midnight proof, the maintenance key, or a later profile post-quantum.
+A classical signature alone is not a hash lock. Shor's algorithm does not invert Keccak-256, so the commitment can remain the account id under a later proof system. That is not a spend that survives a quantum computer today. The preimage check sits inside an elliptic-curve zk-SNARK. A quantum adversary who forges that proof does not open the preimage. Recovering the Ed25519 key is not a break this proof survives either. This does not make the Midnight proof, the maintenance key, or a later profile post-quantum.
 
 Earlier Preview deployments used one contract for several families, a free-form account name, or a one-key committee. Those rows stay as historical evidence. A new family does not reopen them.
 
@@ -51,14 +51,29 @@ Earlier Preview deployments used one contract for several families, a free-form 
 
 Implementation code and the local tests live in [BikramBiswas786/qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1) at `c35b37153fb1dea1f1d626f1cbdec31716845cb5`. This pull request does not vendor circuits, scripts, or run logs. The profile matrix is `docs/PROFILE-MATRIX.md` in that repository. This draft does not unfreeze it.
 
+### Normative scope
+
+The profile tables and the Preview and Preprod sections are evidence of named deployments. They are not an instruction to redeploy those addresses. This draft does not define one Compact interface that every profile implements. Profiles are separate contracts. Historical rows stay historical.
+
+These requirements use MUST and MUST NOT as in RFC 2119:
+
+- A Keccak profile MUST use the Keccak-256 commitment as the account id. It MUST NOT use the Ed25519 public key as that id.
+- A circuit that does not call `ed25519Verify` MUST NOT be described as checking an Ed25519 signature. Comparing the verifier word `ed25519` is not that call.
+- On token-1, nft-1, and sft-et-1, the issue, transfer, burn, and mint paths specified here MUST open the preimage and MUST NOT be read as calling `ed25519Verify`. `register` on those profiles, and token-1 `authorizeMigration`, MUST check the signature the circuit actually verifies.
+- Evidence from one profile MUST NOT be cited as readiness of another profile.
+- Loss of a Keccak preimage MUST be treated as final for that holder. This draft defines no recovery.
+- This text MUST NOT be read as an ML-DSA check, a lattice proof, an external audit, a mainnet deployment, or a spend that survives quantum forgery of the current Compact proof.
+
 ### Authorization
 
-The Q-VITRN authorization core combines knowledge of a Keccak-256 secret preimage with an Ed25519 signature over the same canonical intent. The Keccak component supplies the post-quantum-resistant secret-preimage property. Ed25519 remains the classical compatibility gate. The secret is a witness and is not written. The Compact proof is an elliptic-curve zk-SNARK. Compact 0.37.0 (language 0.29.0) checks Ed25519. It has no `mlDsa65Verify` and no lattice verifier. This draft does not check ML-DSA-65 and does not specify Pretzel. REV is a transition-compatible Compact authorization model (`persistentHash` of the same 128-byte layout, on Mode 2). It is not Keccak-256 and it is not ML-DSA. This draft does not equate `persistentHash` with an untagged raw SHA-256.
+The Q-VITRN authorization core, on the profiles that check both, is knowledge of a Keccak-256 secret preimage together with an Ed25519 signature over the same canonical intent. The secret is a witness and is not written. Ed25519 is the classical compatibility gate. The Compact proof is an elliptic-curve zk-SNARK. Forging that proof forges the in-circuit preimage check. The Keccak commitment is the account id. It is not, by itself, a post-quantum spend authorization. Compact 0.37.0 (language 0.29.0) checks Ed25519. It has no `mlDsa65Verify` and no lattice verifier. This draft does not check ML-DSA-65 and does not specify Pretzel. REV is a transition-compatible Compact authorization model (`persistentHash` of the same 128-byte layout, on Mode 2). It is not Keccak-256 and it is not ML-DSA. This draft does not equate `persistentHash` with an untagged raw SHA-256.
+
+That pairing is not every circuit. Mode 1 and Hybrid-7 check the preimage and an Ed25519 signature in one spend. On token-1, nft-1, and sft-et-1, `register` checks both, and token-1 `authorizeMigration` checks the signature. Issue, transfer, burn, mint, and the other spend paths on those three profiles open the preimage and compare the verifier word `ed25519`. They do not call `ed25519Verify`. Comparing that word is not a signature check.
 
 
 ### Asset identity survives a later verifier
 
-The value of an issued asset is not the Ed25519 public key and not the Compact verifier key. The durable account identity is the Keccak-256 commitment the circuit opens. Shor's algorithm does not invert Keccak-256. Grover's algorithm is a square-root search, which is why the commitment is 256 bits. It is not a reason to throw the lock away.
+The value of an issued asset is not the Ed25519 public key and not the Compact verifier key. The durable account identity is the Keccak-256 commitment the circuit opens. Shor's algorithm does not invert Keccak-256. Grover's algorithm is a square-root search, which is why the commitment is 256 bits. It is not a reason to throw the account id away. It is also not a spend rule that survives a quantum forgery of the current proof. While Compact enforces the preimage with an elliptic-curve zk-SNARK, forging that proof forges the hash check. The hash becomes an enforced spend rule again only under a later proof system that can check it. This draft does not provide that proof system.
 
 Ed25519 is the compatibility gate Compact 0.37.0 can check today. It is temporary. When the host can verify ML-DSA or SLH-DSA, a later profile retires that gate. Retirement is a new row in the profile matrix. It is not an edit of Mode 1, of hybrid-6, or of an already-indexed token-1 bytecode, and it is not a reissue of holder balances.
 
@@ -315,7 +330,7 @@ A Hybrid-7 replace and rollback in the closed Step 1 run used a 2-of-3 committee
 
 ### What no profile in this draft does
 
-No ML-DSA check. No Pretzel check. No native lattice verifier. No allowance. No claim that the Ed25519 point or the Compact proof is post-quantum. No claim that an unauthenticated Preview reader or a one-shot hash anchor is a production exit. No institutional pilot. No mainnet transaction. Updating this text does not accept the proposal. It also does not strand an issued asset: the Keccak commitment remains the account id when a later committee installs a post-quantum verifier.
+No ML-DSA check. No Pretzel check. No native lattice verifier. No allowance. No claim that the Ed25519 point or the Compact proof is post-quantum. No claim that a quantum forgery of the elliptic-curve proof still has to open the Keccak preimage. No claim that an unauthenticated Preview reader or a one-shot hash anchor is a production exit. No institutional pilot. No mainnet transaction. Updating this text does not accept the proposal. It also does not strand an issued asset whose preimage is still known: the Keccak commitment remains the account id when a later committee installs a post-quantum verifier. A lost preimage is a different failure, and this draft has no recovery circuit for it.
 
 ## Rationale
 
@@ -346,10 +361,11 @@ Hybrid-3, Mode 2, hybrid-4s, Grade 2, hybrid-5, and hybrid-6 stay readable. Thei
 
 ## Security considerations
 
-- Not post-quantum end to end. The Keccak preimage is the quantum-resistant secret. Ed25519 and the Compact proof are not.
+- Not post-quantum end to end. Shor's algorithm does not invert a Keccak-256 commitment. Grover's algorithm is a square-root search. Ed25519 is not post-quantum. The Compact proof is an elliptic-curve zk-SNARK, so it is not post-quantum either. A quantum forgery of that proof satisfies the in-circuit preimage check without the secret. The commitment is a durable account id for a later verifier. It is not an independent post-quantum spend control under the current proof.
+- Loss of the Keccak preimage strands that holder's balance. This draft defines no recovery circuit for a lost secret. On original Preview token-1 `af84a5e8…`, burn was not indexed because that witness is not on the machine that holds this record. `burn` exists. The side-probe burn on `01918bdf…` does not close `af84a5e8…`.
 - An issued balance is not the Ed25519 key. Retiring that gate is a new profile row plus a committee verifier replace. It is not a burn of the holder. hybrid-6 cannot take that replace. Hybrid-7 can, and the indexed replace did not move balances.
 - `reader-7.record` and `continuity-pin.bind` take no signature. They are not authorization. The authorized path is the separate contract `d14a2b39…`: two distinct seats of a 2-of-3 must sign, and `record` and `bind` are refused until `replace` has moved the verifier word. That does not rewrite `91c9370f…` or `ac46d932…`. `register` on token-1, nft-1, and sft-et-1 does take an Ed25519 signature. Do not describe those two facts as one fact.
-- Not a third-party audit. An independent review dated 8 December 2026 is recorded in qvitrn-mode1 at `docs/review/island-ghost-2026-12-08.md`. It is not adopted here as an audit opinion.
+- Not a third-party audit. An independent review by Island-Ghost, dated 8 December 2026, is recorded in qvitrn-mode1 at `docs/review/island-ghost-2026-12-08.md`. It reviewed an earlier tree (`b2f0978`). This draft does not adopt that review as an audit opinion. The reviewer is not unnamed. The review is not an external audit.
 - Hybrid-5 `8b6b569d…` still lacks the same-account checks.
 - Grade 2's one proof is not dual control.
 - A one-key maintenance committee can replace verifier keys.
