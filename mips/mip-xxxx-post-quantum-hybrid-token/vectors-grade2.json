@@ -55,5 +55,5 @@
     {"case": "wrong contract id on spend", "expect": "contract"}
   ],
   "out_of_scope": ["approve", "draw", "allowance", "issuer recovery", "verifier replacement"],
-  "boundary": "The Compact proof is still an elliptic-curve zk-SNARK until Midnight replaces the prover. The hash preimage is the post-quantum check. This file is not a chain row."
+  "boundary": "The Compact proof is still an elliptic-curve zk-SNARK. Forging that proof forges the in-circuit preimage check. The Keccak commitment is the account id, not an independent post-quantum spend control, until Midnight replaces the prover. This file is not a chain row."
 }
