@@ -77,6 +77,7 @@ MPS-0017: governance-observability (in review)
 [MPS-0055: high-volume-income-distributions](/mps/mps-0055-high-volume-income-distributions.md)  
 [MPS-0056: confidential-contract-notifications](/mps/mps-0056-confidential-contract-notifications.md)  
 [MPS-0057: inclusion-time-multiply-divide](/mps/mps-0057-inclusion-time-multiply-divide.md)  
+[MPS-0058: crypto-agile-auth](/mps/mps-0058-crypto-agile-auth.md)  
 
 # MIPs
 
