@@ -104,7 +104,7 @@ The hatch is indexed. It is not a lattice check. Preview Hybrid-7 Step 1 is cont
 | ET profile (`qvitrn-sft-et-1` records) | Expressed Terms records | Same contract, no second deploy. Type, one record, and retirement are indexed. Not an SFT mint. |
 | governance-1 | No balances | Local experiment. Not the envelope governance domain. |
 
-`keyOf` for the published Mode 1 vector is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`. The 13-word Mode 1 issue intent vector (`intent_issue_25` in [vectors-hybrid3.json](mip-xxxx-post-quantum-hybrid-token/vectors-hybrid3.json)) is `9f89be7b2ded2fa22c6a7d2891141a77315828f4b1d10e30c72fe40df445b72a`.
+`keyOf` for the published Mode 1 vector is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`. The 13-word Mode 1 issue intent vector (`intent_issue_25` in [vectors-hybrid3.json](mip-xxxx-post-quantum-hybrid-token/vectors-hybrid3.json)) is `9f89be7b2ded2fa22c6a7d2891141a77315828f4b1d10e30c72fe40df445b72a`. For Mode 2 (`qvitrn-rev-3`, domain `qvitrn-rev-key3`), Compact `persistentHash<Vector<4, Bytes<32>>>` over the same published dummy inputs (`0x11…11`, `pad("account-a")`, `0x07…07`) is `8d050c138f0a1efbbcbdb993ad82ac343eafb95379bf095fa8d5b8f44b764f6b`.
 
 ### Envelope
 

@@ -11,7 +11,7 @@
 
 > Status: open proposal. Not accepted by Midnight.
 >
-> Current evidence includes local conformance work and separate Midnight Preview evidence.
+> Current evidence includes local conformance work, separate Midnight Preview evidence, and the indexed Midnight Preprod suite (`evidence/preprod-suite.json`, run `49734027026`: `token-1` `b1a55cdb…`, `nft-1` `eafe1b44…`, `sft-et-1` `2956a31a…`, `fungible-1` `acd5bc20…`, `nft-auth-1` `74c7bd3e…`, `governance-1` `2b463b81…`, plus Preprod Hybrid-7 `4118b4ae…` in run `49395278106`).
 > Preview is not Preprod. No mainnet deployment is claimed.
 
 One profile owns one contract, one evidence set, and one claim. A result on one profile does not make another profile ready.

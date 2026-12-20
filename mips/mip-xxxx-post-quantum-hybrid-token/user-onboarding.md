@@ -6,7 +6,7 @@ This page is for a person trying one profile. It is not a financial product and 
 
 Q-VITRN is a versioned authorization standard for fungible tokens, NFTs, semi-fungible assets, and Expressed Terms records. It binds each authorized state change to a specific profile, contract, issuer, asset family, object, previous state, and one-time nonce.
 
-A user authorizes one specific action. That authorization cannot be reused for another asset family. A failed authorization leaves state unchanged. Q-VITRN does not store private keys, secrets, or preimages on-chain. The current implementation is local research plus separate Midnight Preview evidence. It is not a mainnet financial product.
+A user authorizes one specific action. That authorization cannot be reused for another asset family. A failed authorization leaves state unchanged. Q-VITRN does not store private keys, secrets, or preimages on-chain. The current implementation includes local conformance tests plus separate Midnight Preview and Preprod evidence. It is not a mainnet financial product.
 
 The post-quantum piece, where a profile has one, is a Keccak-256 secret preimage. Ed25519 is a classical check on the same intent. The Compact proof is an elliptic-curve zk-SNARK. A spend is not post-quantum end to end. Mode 2 does not use Keccak. It uses Compact `persistentHash`. That is the REV-shaped profile. It is not ML-DSA.
 
@@ -54,7 +54,7 @@ Do this for one profile. Then stop. Do not carry the same wallet, address, or re
 2. Confirm the network name.
 3. Confirm the contract address.
 4. Read the asset family and profile version.
-5. Connect a disposable test wallet.
+5. Connect a disposable test wallet (with Lace on Preview, keep a local Midnight proof server running on port 6300 before submitting a transaction).
 6. Obtain test funds from the appropriate faucet.
 7. Register the holder if the profile requires registration.
 8. Perform one small test action.
@@ -63,13 +63,13 @@ Do this for one profile. Then stop. Do not carry the same wallet, address, or re
 11. Verify the receipt.
 12. Remove test secrets from the local environment after testing.
 
-Token-1, the NFT profile, the SFT profile, and the ET profile have no contract address and no transaction. For those four, stop at step 3. The local tests are the path that exists. This page does not send a transaction.
+Preview and Preprod deployments for `qvitrn-token-1`, `qvitrn-nft-1`, and `qvitrn-sft-et-1` are separate indexed contracts: `qvitrn-token-1` Preview `af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef` (block `510198`; burn unindexed) and Preprod `b1a55cdbff20953288bc3cb927b28a61e2c4d734233f019cffc98496301028df` (run `49734027026`; issue and burn indexed); `qvitrn-nft-1` Preview `915fdc5da9c2d5f7497e352507e90b699554a5526553d576e37c2cb3209145b0` (block `510405`; Preprod `eafe1b44…`); and `qvitrn-sft-et-1` Preview `33d10e687610a82af42fa7d8e8ac1d2ea97f661f82698fb51379201a49e867fb` (block `511934`; Preprod `2956a31a…`). Local tests remain the offline path. This page does not send a transaction.
 
 Mode 1, Mode 2, Grade 2, hybrid-4s, hybrid-5, hybrid-6, and Hybrid-7 already have their own Preview rows. Read those rows. Do not treat one of them as token-1. Do not open a new spend from this page.
 
 ## Fungible token-1
 
-Token-1 is local only. The checks below are circuit tests, not Preview transactions.
+Preview `af84a5e8…` (block `510198`; register, issue, and transfer indexed; burn unindexed) and Preprod `b1a55cdb…` (run `49734027026`; issue and burn indexed) are separate indexed deployments. The full negative-case checklist below runs locally against the circuit tests.
 
 A tester covers register, issue, transfer, burn, the wrong asset, a zero amount, a self-transfer, an unregistered recipient, stale state, replay, the wrong profile, the wrong issuer, the wrong contract, and a supply-cap breach.
 
@@ -81,11 +81,11 @@ The token key includes the collection and the token id. The same token number in
 
 A tester covers a mint in collection A, the same token number in collection B, a transfer in collection A, collection B's authorization used against collection A, the wrong owner, stale state, and replay.
 
-Token identity includes the collection. The token id alone is not sufficient. These checks are local. The NFT profile is not deployed.
+Token identity includes the collection. The token id alone is not sufficient. Preview `915fdc5d…` (block `510405`) has indexed register, collection creation, mint, and transfer calls, and Preprod `eafe1b44…` is indexed in `evidence/preprod-suite.json`. Negative-case refusals run locally.
 
 ## SFT
 
-A lot is bound to the holder, the collection, and the token. A transfer subtracts the amount from the sender and adds it to the recipient. A partial amount leaves the rest. A closed lot cannot be minted or transferred again. A fungible authorization does not move an SFT lot. Stale state and replay are refused. A failed operation does not change quantities. The SFT profile is not deployed.
+A lot is bound to the holder, the collection, and the token. A transfer subtracts the amount from the sender and adds it to the recipient. A partial amount leaves the rest. A closed lot cannot be minted or transferred again. A fungible authorization does not move an SFT lot. Stale state and replay are refused. A failed operation does not change quantities. Preview `33d10e68…` (block `511934`) has indexed `register`, `mintLot`, `transferLot`, and `closeLot` calls on `qvitrn-sft-et-1`, and Preprod `2956a31a…` is indexed in `evidence/preprod-suite.json`.
 
 ## ET
 
@@ -93,7 +93,7 @@ ET means Expressed Terms. An ET record is a committed data record, not a bearer 
 
 A tester covers registering a schema, creating a record, the metadata commitment, the wrong schema version, a duplicate commitment, retiring the record, a later write, and `moveRecord`.
 
-Lifecycle is `unregistered → active → retired`. Retention is `no-deletion`. Retirement is not deletion. `moveRecord` stays refused. A retired record is not written again. An ET write does not change an SFT quantity or a fungible balance. The ET profile is not deployed.
+Lifecycle is `unregistered → active → retired`. Retention is `no-deletion`. Retirement is not deletion. `moveRecord` stays refused. A retired record is not written again. An ET write does not change an SFT quantity or a fungible balance. Preview `33d10e68…` (block `511934`) has indexed `registerType`, `putRecord`, and `retireRecord` calls on `qvitrn-sft-et-1`, and Preprod `2956a31a…` is indexed in `evidence/preprod-suite.json`.
 
 ## Safety
 
