@@ -35,7 +35,7 @@ Recorded local results, not Preview evidence:
 |---|---|---|
 | Envelope landing, [mode1 PR #51](https://github.com/BikramBiswas786/qvitrn-mode1/pull/51) | implementation `efb642317c1de6f585b4a9e3b6ec9c7c95768812`, merge `0f9b043842a3dabc846f1d347dc1b06e403b6689` | `45/45`, `52/52`, `66/66` |
 | Receipt client, `docs/step6-receipt-manifest.json` | result commit `e0f9e4ffff074f2119b1fb11aefa8e6bb93ce6a3` on main `935a18dd451a85651f7692f79c12d4f76d764b95` | `53/53`, `52/52`, `66/66` |
-| Current reference `main` | `ae5ac96f0b8823a88b3003dcc129685f850e3768` (`docs/STATUS.md`, `evidence/preprod-suite.json`, `evidence/three-gaps-preview.json`) | Preview + Preprod indexed |
+| Current reference `main` | `c35b37153fb1dea1f1d626f1cbdec31716845cb5` (`docs/STATUS.md`, `evidence/preprod-suite.json`, `evidence/three-gaps-preview.json`) | Preview + Preprod indexed |
 
 `deployment` in both records is `none`. `transactions_sent` is `none`.
 

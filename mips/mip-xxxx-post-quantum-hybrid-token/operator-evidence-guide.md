@@ -26,7 +26,7 @@ limitations.md
   "profile": "qvitrn-token-1",
   "profile_version": 1,
   "network": "local",
-  "source_commit": "ae5ac96f0b8823a88b3003dcc129685f850e3768",
+  "source_commit": "c35b37153fb1dea1f1d626f1cbdec31716845cb5",
   "contract_address": null,
   "transactions_sent": [],
   "deployment": "none",
@@ -68,4 +68,4 @@ Hybrid-7 Preview evidence is only the closed Step 1 record: run [48933665960](ht
 
 > A receipt proves that a particular transaction or state transition was observed and bound to the recorded fields. It does not prove legal ownership, authorship, institutional approval, or full post-quantum security.
 
-Preview and Preprod testnet deployments and transactions are recorded separately in `docs/STATUS.md`, `evidence/preprod-suite.json` (run `49734027026`), and `evidence/three-gaps-preview.json` at `ae5ac96f0b8823a88b3003dcc129685f850e3768`. No mainnet deployment exists. No mainnet transaction was authorized. No independent cryptographic or Compact-contract audit is complete. No institutional pilot is complete.
+Preview and Preprod testnet deployments and transactions are recorded separately in `docs/STATUS.md`, `evidence/preprod-suite.json` (run `49734027026`), and `evidence/three-gaps-preview.json` at `c35b37153fb1dea1f1d626f1cbdec31716845cb5`. No mainnet deployment exists. No mainnet transaction was authorized. No independent cryptographic or Compact-contract audit is complete. No institutional pilot is complete.
