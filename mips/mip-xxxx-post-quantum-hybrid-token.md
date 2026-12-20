@@ -201,7 +201,9 @@ Partial. Same contract. No second deployment.
 | issue | 510929 | `00a5f98d3ff1c1e757a84e291990f23de724b5373da829a6e4d41eb1d932019bdd` | `77be4a51f9e0edad345bb64ecb5e359dfb7062c84d2e882a31f9f6694989611d` |
 | transfer | 510941 | `00bf657b47150a7053b2779b62ae1f0853c6a44e2f217ed5422f89225c72c86c82` | `d78edfa3710d76230d71a7688f32d366bb72c8bf562b368b8730f0bd08b76e58` |
 
-Burn is not indexed. It was not retried. The run is not a full Token-1 operation qualification.
+Burn on this contract is not indexed. It was not retried. The Keccak preimage used at register is not on the machine that holds this record, so a burn of `af84a5e8…` cannot be signed from here. A second deployment of this same address was not made.
+
+The indexed Token-1 burn is a separate side probe, and it does not close this contract. `evidence/side-probe-token1.json` records Preview contract `01918bdf23c0af6ec86bd85c96daea135c5536f67bd7f50a8b6c87fcf2786bb4`, deploy `0015edd71ad547d4ce6254c319710fb8914a0035d85774a55dba6433aef1b5a69a`, block 514537. Register, issue, transfer, and burn are indexed on that side probe. The burn is transaction `00ea8003b487e18a2b97d26fbce0678675d75e4521fef4ef595d11b323a1a012bc`, block 514611, indexer hash `7ee4a88044ee9dd0da56522f0ad9b0ac1a15646a20c03a5845f75f16d3ab8a59`. `closes_step_8b` is false. Fourteen refusals were rejected before submission and left the side-probe state unchanged. They are not indexer records on either contract. The original Preview run is not a full Token-1 operation qualification.
 
 ### NFT
 
@@ -296,14 +298,14 @@ A later local receipt client, recorded in `docs/step6-receipt-manifest.json`, is
 | External audit | Findings from the audit scope | Protocol acceptance by Midnight |
 | Proposal acceptance | A later maintainer decision on this proposal | Commercial adoption, or security against every future threat |
 
-- Token-1 has one Preview constructor deployment. Register, issue, and transfer are indexed on that contract. Burn is not indexed. This is not full operation qualification.
+- Token-1 has one Preview constructor deployment. Register, issue, and transfer are indexed on `af84a5e8…`. Burn on that address is not indexed. The indexed burn is the separate side probe `01918bdf…`, block 514611, transaction `00ea8003…`. That side probe does not close Step 8B. This is not full operation qualification of the original address.
 - NFT-1 has one Preview qualification, recorded under Path to Active. SFT lots and ET records are separate qualifications on one later contract.
 - Preview is not Preprod.
 - Midnight Preprod suite run `49734027026` (`evidence/preprod-suite.json`) is indexed for `token-1` (`b1a55cdb…`, issue and burn), `nft-1` (`eafe1b44…`), `sft-et-1` (`2956a31a…`), `fungible-1` (`acd5bc20…`), `nft-auth-1` (`74c7bd3e…`), and `governance-1` (`2b463b81…`). Frozen Preview `token-1` (`af84a5e8…`, block `510198`) remains separate with burn unindexed.
 - Later Preview contracts (`evidence/three-gaps-preview.json` and `docs/STATUS.md` at `524d3a5`) are mechanism proofs, not production authorization. `move-pin` (`c8e63dc6…`) does call `ed25519Verify` on issue (block `621754`), transfer (block `621812`), and burn (block `621884`). `reader-7` (`91c9370f…`) `record` is unauthenticated: no Ed25519 check and no hash lock. `reader-link` (`c7454391…`) admitted receipt `9198f9c7…` at block `622764` by calling `stored`. That pair is not an authorized hybrid-7 exit. The block `622797` re-key was a 2-of-3 `VerifierKeyRemove` and `VerifierKeyInsert` of the same compiled key (`d88ff499…`), counter 1 to 2, with no `stored` call after the replace. `continuity-pin` (`ac46d932…`) `bind` at block `622900` is an unauthenticated one-shot hash of Keel digest `faaffac2…` and Cardano Preprod tx `d35a603d…`. It does not verify a Cardano, Mithril, or RISC Zero proof. `reader-link` and `continuity-pin` are still 1-of-1. The signed shield remains `d4f43d24…`.
 - No mainnet deployment exists.
 - No mainnet transaction was authorized.
-- No independent cryptographic or Compact-contract audit is complete.
+- No external cryptographic or Compact-contract audit is complete. An author read of the circuits is not that audit. The external scope is the spend circuits, the dual gate (Keccak preimage plus Ed25519), the Hybrid-7 verifier hatch, and the Keel evidence bind. It has not been commissioned.
 - No institutional pilot is complete.
 - This pull request remains open. Midnight has not accepted this proposal.
 
