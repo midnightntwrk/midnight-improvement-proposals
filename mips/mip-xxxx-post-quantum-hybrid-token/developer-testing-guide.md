@@ -70,6 +70,6 @@ Change one field at a time.
 
 An NFT receipt does not authorize an ET record. An ET receipt does not authorize an SFT lot. A fungible receipt does not authorize an NFT operation. A receipt from one profile does not authorize another profile.
 
-The chain word checked by token-1 is the literal `preview`. That is not a consensus chain id. The verifier word is `ed25519`.
+The chain word checked by token-1 is the constructor network name (`preview` on Preview `af84a5e8…`, `preprod` on Preprod `b1a55cdb…`). That is not a consensus chain id. The verifier word is `ed25519`.
 
 Do not put a secret in a command-line argument, a CI log, or a screenshot.

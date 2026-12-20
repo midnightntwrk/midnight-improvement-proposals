@@ -164,7 +164,7 @@ Changing the family, the profile, the contract, or any other block changes the h
 
 ### Fungible token-1
 
-`qvitrn-token-1` is fungible only. Version 1 binds the profile and the version in the constructor. Issue, transfer, and burn bind the issuer, the asset, the literal chain word `preview`, the contract, the verifier word `ed25519`, and the family word `fungible`. Balances are per asset. A supply cap is enforced on issue. `register` sets nonce 0 and cursor `state-0` and does not take the envelope. Issue, transfer, and burn require the current cursor and nonce, then advance both.
+`qvitrn-token-1` is fungible only. Version 1 binds the profile and the version in the constructor. Issue, transfer, and burn bind the issuer, the asset, the constructor network word (for example `preview` on Preview `af84a5e8…` and `preprod` on Preprod `b1a55cdb…`), the contract, the verifier word `ed25519`, and the family word `fungible`. Balances are per asset. A supply cap is enforced on issue. `register` sets nonce 0 and cursor `state-0` and does not take the envelope. Issue, transfer, and burn require the current cursor and nonce, then advance both.
 
 `issued` is the lifetime minted quantity. `burned` is one total per asset. Burn reduces the sender balance only. Burn does not reduce `issued`. Burn does not reduce `maxSupply`. Burn does not free cap room. A self-transfer is refused. The recipient must already be registered. A zero issue, transfer, or burn is refused. The wrong profile, family, issuer, contract, or verifier is refused. Stale state is refused. Replay is refused. A refused operation leaves balances, supply, cursor, and nonce unchanged.
 
