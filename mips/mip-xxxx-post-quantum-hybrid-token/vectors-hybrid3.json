@@ -107,5 +107,5 @@
     "draw",
     "allowance"
   ],
-  "boundary": "The Compact proof is still an elliptic-curve zk-SNARK until Midnight replaces the prover. The hash preimage is the post-quantum check."
+  "boundary": "The Compact proof is still an elliptic-curve zk-SNARK. Forging that proof forges the in-circuit preimage check. The Keccak commitment is the account id, not an independent post-quantum spend control, until Midnight replaces the prover."
 }
