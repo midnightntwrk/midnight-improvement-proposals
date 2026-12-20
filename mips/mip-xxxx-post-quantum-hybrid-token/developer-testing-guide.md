@@ -35,6 +35,7 @@ Recorded local results, not Preview evidence:
 |---|---|---|
 | Envelope landing, [mode1 PR #51](https://github.com/BikramBiswas786/qvitrn-mode1/pull/51) | implementation `efb642317c1de6f585b4a9e3b6ec9c7c95768812`, merge `0f9b043842a3dabc846f1d347dc1b06e403b6689` | `45/45`, `52/52`, `66/66` |
 | Receipt client, `docs/step6-receipt-manifest.json` | result commit `e0f9e4ffff074f2119b1fb11aefa8e6bb93ce6a3` on main `935a18dd451a85651f7692f79c12d4f76d764b95` | `53/53`, `52/52`, `66/66` |
+| Current reference `main` | `524d3a588ab3aeec41c3ed6e4a57304f2ca02b7a` (`docs/STATUS.md`, `evidence/preprod-suite.json`, `evidence/three-gaps-preview.json`) | Preview + Preprod indexed |
 
 `deployment` in both records is `none`. `transactions_sent` is `none`.
 
@@ -42,7 +43,7 @@ Recorded local results, not Preview evidence:
 
 The independent client is `scripts/refclient/receipt.mjs`. It does not call a circuit. The hash is Keccak-256 of 16 raw 32-byte blocks and has no length prefix.
 
-Block 0 is the label `qvitrn-receipt-v1`. The next fifteen, in order, are protocol, profile, version, chain, contract, issuer, family, asset, collection, object, schema, holder, state, nonce, and verifier. Version, schema, and nonce are `wordOf(n)`: Keccak-256 of the integer as 8 little-endian bytes. `wordOf(25)` is `545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea`. Collection is empty for fungible and for ET.
+Block 0 is the label `qvitrn-receipt-v1`. The next fifteen, in order, are protocol, profile, version, chain, contract, issuer, family, asset, collection, object, schema, holder, state, nonce, and verifier. `contract` is encoded as raw 32-byte address bytes (or `pad(32, s)` for UTF-8 fixture labels such as `contract-token`). Version, schema, and nonce are `wordOf(n)`: Keccak-256 of the integer as 8 little-endian bytes. `wordOf(25)` is `545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea`. Collection is empty for fungible and for ET.
 
 Compare the client with `receiptOf` in token-1, nft-1, and sft-et-1. Fixtures:
 

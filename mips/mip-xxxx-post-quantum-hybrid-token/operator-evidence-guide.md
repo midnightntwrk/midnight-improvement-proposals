@@ -26,7 +26,7 @@ limitations.md
   "profile": "qvitrn-token-1",
   "profile_version": 1,
   "network": "local",
-  "source_commit": "935a18dd451a85651f7692f79c12d4f76d764b95",
+  "source_commit": "524d3a588ab3aeec41c3ed6e4a57304f2ca02b7a",
   "contract_address": null,
   "transactions_sent": [],
   "deployment": "none",
@@ -68,4 +68,4 @@ Hybrid-7 Preview evidence is only the closed Step 1 record: run [48933665960](ht
 
 > A receipt proves that a particular transaction or state transition was observed and bound to the recorded fields. It does not prove legal ownership, authorship, institutional approval, or full post-quantum security.
 
-Token-1, NFT, SFT, and ET have no deployment and no transaction. Preprod has not been completed. No mainnet deployment exists. No mainnet transaction was authorized. No independent cryptographic or Compact-contract audit is complete. No institutional pilot is complete.
+Preview and Preprod testnet deployments and transactions are recorded separately in `docs/STATUS.md`, `evidence/preprod-suite.json` (run `49734027026`), and `evidence/three-gaps-preview.json` at `524d3a588ab3aeec41c3ed6e4a57304f2ca02b7a`. No mainnet deployment exists. No mainnet transaction was authorized. No independent cryptographic or Compact-contract audit is complete. No institutional pilot is complete.

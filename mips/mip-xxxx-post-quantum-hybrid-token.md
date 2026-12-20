@@ -1,6 +1,6 @@
 ---
 MIP: xxxx
-Title: Chain-enforced Keccak-256 and Ed25519 asset standard
+Title: Q-VITRN: Post-Quantum Hybrid Keccak-256 Preimage and Ed25519 Asset Standard
 Authors:
   - Bikram Biswas (BikramBiswas786)
 Status: Draft
@@ -31,11 +31,11 @@ License: Apache-2.0
 
 ## Abstract
 
-Q-VITRN is a versioned hybrid token and asset authorization standard. The authorization core combines knowledge of a Keccak-256 secret preimage with an Ed25519 signature over the same canonical intent. The Keccak component supplies the post-quantum-resistant secret-preimage property. Ed25519 remains the classical compatibility gate. REV-compatible profiles use Compact `persistentHash` for that authorization path. The current Compact proof system and Midnight network assumptions are not claimed to be post-quantum end to end.
+Q-VITRN is a versioned post-quantum hybrid token and asset authorization standard. The authorization core combines knowledge of a Keccak-256 secret preimage with an Ed25519 signature over the same canonical intent. The Keccak component supplies the post-quantum-resistant secret-preimage property. Ed25519 remains the classical compatibility gate. REV-compatible profiles use Compact `persistentHash` (SHA-256 over the same 128-byte layout) for that authorization path. The current Compact proof system and Midnight network assumptions are not claimed to be post-quantum end to end.
 
 Profiles are separate. One profile owns one contract, one evidence set, and one claim. Evidence from one profile does not confer a ready status on another profile. Historical Mode 1, Mode 2, Grade 2, hybrid-6, and Hybrid-7 are not folded into token-1.
 
-Status is Draft. This pull request is open. Midnight has not accepted this proposal. It is not Preprod, not an institutional pilot, and not mainnet. The file name uses `xxxx` because an editor assigns the number.
+Status is Draft. This pull request is open. Midnight has not accepted this proposal. It is not an institutional pilot and not mainnet. The file name uses `xxxx` because an editor assigns the number.
 
 Withdrawn [#461](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/461) named ML-DSA-65 as a balance rule. It is not this specification. Its text is not repeated here.
 
@@ -49,11 +49,11 @@ Earlier Preview deployments used one contract for several families, a free-form 
 
 ## Specification
 
-Implementation code and the local tests live in [BikramBiswas786/qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1) at `935a18dd451a85651f7692f79c12d4f76d764b95`. This pull request does not vendor circuits, scripts, or run logs. The profile matrix is `docs/PROFILE-MATRIX.md` in that repository. This draft does not unfreeze it.
+Implementation code and the local tests live in [BikramBiswas786/qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1) at `524d3a588ab3aeec41c3ed6e4a57304f2ca02b7a`. This pull request does not vendor circuits, scripts, or run logs. The profile matrix is `docs/PROFILE-MATRIX.md` in that repository. This draft does not unfreeze it.
 
 ### Authorization
 
-The Q-VITRN authorization core combines knowledge of a Keccak-256 secret preimage with an Ed25519 signature over the same canonical intent. The Keccak component supplies the post-quantum-resistant secret-preimage property. Ed25519 remains the classical compatibility gate. The secret is a witness and is not written. The Compact proof is an elliptic-curve zk-SNARK. Compact 0.37.0 (language 0.29.0) checks Ed25519. It has no `mlDsa65Verify` and no lattice verifier. This draft does not check ML-DSA-65 and does not specify Pretzel. REV is a transition-compatible Compact authorization model (`persistentHash` on Mode 2). REV is not ML-DSA.
+The Q-VITRN authorization core combines knowledge of a Keccak-256 secret preimage with an Ed25519 signature over the same canonical intent. The Keccak component supplies the post-quantum-resistant secret-preimage property. Ed25519 remains the classical compatibility gate. The secret is a witness and is not written. The Compact proof is an elliptic-curve zk-SNARK. Compact 0.37.0 (language 0.29.0) checks Ed25519. It has no `mlDsa65Verify` and no lattice verifier. This draft does not check ML-DSA-65 and does not specify Pretzel. REV is a transition-compatible Compact authorization model (`persistentHash`, i.e., SHA-256 over the same 128-byte layout, on Mode 2). REV is not ML-DSA.
 
 ### Encoding
 
@@ -76,7 +76,7 @@ The Q-VITRN authorization core combines knowledge of a Keccak-256 secret preimag
 | hybrid-1 | Early hash lock | Archived test note. Not in the evidence index. Do not build on it. |
 | hybrid-2 | Same shape as hybrid-1 | Legacy. Preview `926856bd…`. One key. Account `a` reused hybrid-1's commitment. |
 | Mode 1 / hybrid-3 | Fungible, NFT, SFT, and data in one contract | Historical compatibility profile. Preview `f125cd8d…`. Keccak `qvitrn-hybrid-key3` plus Ed25519. One-key committee. Not redeployed. |
-| Mode 2 / rev-3 | REV authorization path for those same families | Separate profile. Preview `7e676d25…`. Compact `persistentHash` (`qvitrn-rev-key3`). Not Keccak. Not an upgrade of Mode 1. |
+| Mode 2 / rev-3 | REV authorization path for those same families | Separate profile. Preview `7e676d25…`. Compact `persistentHash` (SHA-256, domain `qvitrn-rev-key3`). Not Keccak. Not an upgrade of Mode 1. |
 | Grade 1 | None | Not a row in the frozen profile matrix. No Grade 1 contract and no Grade 1 evidence set. |
 | Grade 2 | Fungible, supply cap, two officer preimages | Separate evidence domain. Preview `8d15ef41…`. Not dual control and not an institution. |
 | Grade 3 and Grade 4 | None | Not rows in the frozen profile matrix. |
@@ -91,7 +91,7 @@ The Q-VITRN authorization core combines knowledge of a Keccak-256 secret preimag
 | ET profile (`qvitrn-sft-et-1` records) | Expressed Terms records | Same contract, no second deploy. Type, one record, and retirement are indexed. Not an SFT mint. |
 | governance-1 | No balances | Local experiment. Not the envelope governance domain. |
 
-`keyOf` for the published Mode 1 vector is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`.
+`keyOf` for the published Mode 1 vector is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`. The 13-word Mode 1 issue intent vector (`intent_issue_25` in [vectors-hybrid3.json](mip-xxxx-post-quantum-hybrid-token/vectors-hybrid3.json)) is `9f89be7b2ded2fa22c6a7d2891141a77315828f4b1d10e30c72fe40df445b72a`.
 
 ### Envelope
 
@@ -143,7 +143,7 @@ Public names and circuit labels are different on purpose. Domain map version 1:
 
 ### Receipt `qvitrn-receipt-v1`
 
-Receipt version 1 is a Keccak-256 hash of 16 raw 32-byte blocks. There is no length prefix. Block 0 is the label `qvitrn-receipt-v1`. The next fifteen are the envelope fields above, in that order. Version, schema, and nonce use `wordOf`. The label is not an asset-key domain and does not replace domain map version 1.
+Receipt version 1 is a Keccak-256 hash of 16 raw 32-byte blocks. There is no length prefix. Block 0 is the label `qvitrn-receipt-v1`. The next fifteen are the envelope fields above, in that order. Version, schema, and nonce use `wordOf`. The 32-byte `contract` block is the raw 32-byte contract address bytes (or `pad(32, s)` for UTF-8 fixture labels such as `contract-token` in `scripts/refclient/receipt.mjs`). The label is not an asset-key domain and does not replace domain map version 1.
 
 The independent client is `scripts/refclient/receipt.mjs` in qvitrn-mode1. It does not call a circuit. `receiptOf` in token-1, nft-1, and sft-et-1 produces the same hash for the same fields.
 
@@ -286,7 +286,8 @@ A later local receipt client, recorded in `docs/step6-receipt-manifest.json`, is
 - Token-1 has one Preview constructor deployment. Register, issue, and transfer are indexed on that contract. Burn is not indexed. This is not full operation qualification.
 - NFT-1 has one Preview qualification, recorded under Path to Active. SFT lots and ET records are separate qualifications on one later contract.
 - Preview is not Preprod.
-- Preprod has not been completed.
+- Midnight Preprod suite run `49734027026` (`evidence/preprod-suite.json`) is indexed for `token-1` (`b1a55cdb…`, issue and burn), `nft-1` (`eafe1b44…`), `sft-et-1` (`2956a31a…`), `fungible-1` (`acd5bc20…`), `nft-auth-1` (`74c7bd3e…`), and `governance-1` (`2b463b81…`). Frozen Preview `token-1` (`af84a5e8…`, block `510198`) remains separate with burn unindexed.
+- Later Preview contracts (`evidence/three-gaps-preview.json` and `docs/STATUS.md` at `524d3a5`): `move-pin` (`c8e63dc6…`) executes `ed25519Verify` on issue (block `621754`), transfer (block `621812`), and burn (block `621884`); `reader-7` (`91c9370f…`) and `reader-link` (`c7454391…`) record and admit receipt `9198f9c7…` (blocks `622714`, `622764`); `continuity-pin` (`ac46d932…`) binds Keel digest `faaffac2…` and Cardano Preprod settlement `d35a603d…` at block `622900`.
 - No mainnet deployment exists.
 - No mainnet transaction was authorized.
 - No independent cryptographic or Compact-contract audit is complete.
@@ -299,7 +300,7 @@ A Hybrid-7 replace and rollback in the closed Step 1 run used a 2-of-3 committee
 
 ### What no profile in this draft does
 
-No ML-DSA check. No Pretzel check. No native lattice verifier. No allowance. No claim that the Ed25519 point or the Compact proof is post-quantum. No Preprod walkthrough. No institutional pilot. No mainnet transaction. Updating this text does not accept the proposal.
+No ML-DSA check. No Pretzel check. No native lattice verifier. No allowance. No claim that the Ed25519 point or the Compact proof is post-quantum. No institutional pilot. No mainnet transaction. Updating this text does not accept the proposal.
 
 ## Rationale
 
@@ -318,7 +319,7 @@ This remains Draft until Midnight editors change the status. The criteria below 
 - Token-1 has one Preview deployment and no second deploy. Contract `af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef`. Deploy transaction `0049a57adea5afcb452325d98692424ecfe0df7e633def4329119070be1b9e788d`. Block `510198`. Indexer hash `b5f43a0d88a8c414204d73131a6436a2f34034779a450cb55b86c4c4f02dfc9d`. The indexer action is `ContractDeploy`. Compact 0.37.0. Proof server 9.0.2. Submission used the Preview websocket because the public HTTP RPC returns 403 HTML above about 8 KB. This is token-1 constructor evidence only. Later indexed calls on that same contract are two registers, one issue, and one transfer. Burn is not indexed. It is not an NFT, SFT, ET, Mode 1, or Hybrid-7 result.
 - `qvitrn-nft-1` version 1 has one Preview deployment. Contract `915fdc5da9c2d5f7497e352507e90b699554a5526553d576e37c2cb3209145b0`. Deploy transaction `00843945f07951617801f72d3ff1e4b23fe2087d562e1e0bde556b5f661307a591`. Block `510405`. Source commit `b7c194a95eb10373f692299b80f2dfc0b0ac8782`. Source sha256 `09665245f3ee436eaf73218261060083fd8676b6457dc86ac1a38e09b1ce80be`. Manifest commit `9935d33` on `step9-nft-preview`. Indexed calls are three `register`, two `createCollection`, two `mint`, and one `transfer`, blocks 510586 through 510644. At block 510634, collection A token 1 was `owner-a` and collection B token 1 was `owner-b`. At block 510644, collection A token 1 was `owner-b` and collection B token 1 was still `owner-b`. Wrong-collection, stale, replayed-nonce, bad-preimage, and fungible-family calls were refused and were not submitted. The circuit checks the verifier word `ed25519`. It does not check an Ed25519 signature. Receipt hashes were checked by the local client, not stored on chain. This is not SFT, ET, token-1, Mode 1, or Hybrid-7 evidence.
 - `qvitrn-sft-et-1` version 1 has one Preview deployment and no second deploy. Contract `33d10e687610a82af42fa7d8e8ac1d2ea97f661f82698fb51379201a49e867fb`. Deploy transaction `00bfba5b716f4f5a7256869fad4062856493347eb53bd7c6e8694c8396c4d8f660`. Block `511934`. Indexer hash `4cb2dd2ebe3fccb818e79f0e817e339a6fa7fd121830a45accb2aee379fe8817`. SFT calls are two `register`, two `mintLot`, one `transferLot`, and one `closeLot`, blocks 511942 through 511991. ET calls on that same contract are `registerType`, `putRecord`, and `retireRecord`, blocks 511999, 512008, and 512017. Lot quantities stayed 7, 3, and 4 across the ET writes. Manifests `docs/step10-sft-manifest.json` and `docs/step11-et-manifest.json` at `5fca479` on `step8c-token1`. The circuit checks the verifier word `ed25519`. It does not check an Ed25519 signature. Lattice verification is false. This is not token-1 burn, not nft-1, not Preprod, and not acceptance of this proposal.
-- No mainnet transaction has been sent. Preprod qualification was not started: `scripts/preprod/qualify.mjs` reports no Preprod indexer credential and no funded disposable Preprod wallet, and it refuses a Preview endpoint. Production drills, an institutional pilot, an external audit, and mainnet review were not started.  Mainnet waits on a proposal Midnight has accepted, and on a separate authorization.
+- No mainnet transaction has been sent. Midnight Preprod suite run `49734027026` (`evidence/preprod-suite.json`) is indexed on Preprod (`token-1` `b1a55cdb…` issue and burn, `nft-1` `eafe1b44…`, `sft-et-1` `2956a31a…`, `fungible-1` `acd5bc20…`, `nft-auth-1` `74c7bd3e…`, `governance-1` `2b463b81…`). Production drills, an institutional pilot, an external audit, and mainnet review were not started. Mainnet waits on a proposal Midnight has accepted, and on a separate authorization.
 
 ### Implementation plan
 
@@ -336,7 +337,7 @@ Hybrid-3, Mode 2, hybrid-4s, Grade 2, hybrid-5, and hybrid-6 stay readable. Thei
 - Grade 2's one proof is not dual control.
 - A one-key maintenance committee can replace verifier keys.
 - The Hybrid-7 approval registry does not insert a verifier key.
-- Preprod is not ready. Mainnet is not authorized.
+- Preprod suite evidence is testnet-only; production drills and external audit are not complete. Mainnet is not authorized.
 
 ## Implementation
 
@@ -353,6 +354,7 @@ Follow [developer-testing-guide.md](mip-xxxx-post-quantum-hybrid-token/developer
 - Step 1 record: `biswasbikram016/qvitrn-prove-run`, `evidence/step1-release-manifest.json`.
 - Midnight Preview indexer `https://indexer.preview.midnight.network/api/v4/graphql`.
 
-## Copyright waiver
+## Copyright Waiver
 
-Copyright and related rights waived via [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+All contributions (code and text) submitted in this MIP are licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+Submission is governed by the Midnight Foundation Contributor License Agreement.
