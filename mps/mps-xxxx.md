@@ -1,11 +1,11 @@
 ---
-MPS: "xxxx"
+MPS: "0059"
 Title: Inconsistent Casing of Names in Compact Interface Specifications
 Authors:
   - Andrew Fleming (andrew-fleming)
-Status: Draft
+Status: Proposed
 Category: Standards
-Created: 16-DEC-2026
+Created: 16-Dec-2026
 Requires: none
 Replaces: none
 MIP: none
