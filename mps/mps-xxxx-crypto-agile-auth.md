@@ -1,8 +1,8 @@
 ---
-MPS: "xxxx"
+MPS: "0058"
 Title: Crypto-agile authentication and persisted state in Compact
 Authors:
-  - Karmel Elshinnawi <Karmoola>
+  - Karmel Elshinnawi (Karmoola)
 Status: Draft
 Category: Core
 Created: 17-Dec-2026
@@ -71,3 +71,7 @@ We'd like to assure dApp builders that their contracts will not need to be rewri
 | [MPS-0027 Domain separation](https://github.com/midnightntwrk/midnight-improvement-proposals/blob/main/mps/mps-0027-domain-separation.md) | Hashing hygiene; complementary |
 | ML-DSA-87 signature support (PR #466) | Adds a post-quantum scheme beside Schnorr and ECDSA; complementary, no dependency |
 | MPS-0051 Post-quantum spending authorization | Adds a scheme for spends; complementary |
+
+## **Copyright**
+
+This MPS is licensed under CC-BY-4.0.
