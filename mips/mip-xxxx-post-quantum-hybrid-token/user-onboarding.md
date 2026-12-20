@@ -8,7 +8,7 @@ Q-VITRN is a versioned authorization standard for fungible tokens, NFTs, semi-fu
 
 A user authorizes one specific action. That authorization cannot be reused for another asset family. A failed authorization leaves state unchanged. Q-VITRN does not store private keys, secrets, or preimages on-chain. The current implementation includes local conformance tests plus separate Midnight Preview and Preprod evidence. It is not a mainnet financial product.
 
-The post-quantum piece, where a profile has one, is a Keccak-256 secret preimage. Ed25519 is a classical check on the same intent. The Compact proof is an elliptic-curve zk-SNARK. A spend is not post-quantum end to end. Mode 2 does not use Keccak. It uses Compact `persistentHash`. That is the REV-shaped profile. It is not ML-DSA.
+Where a profile has a Keccak account id, that id is a Keccak-256 secret preimage. Ed25519 is a classical check, and not every spend path calls it. The Compact proof is an elliptic-curve zk-SNARK. Forging that proof forges the in-circuit preimage check. A spend is not post-quantum end to end. The commitment can stay the account id under a later proof system. It does not make today's spend post-quantum. Mode 2 does not use Keccak. It uses Compact `persistentHash`. That is the REV-shaped profile. It is not ML-DSA.
 
 ## Who it is for
 
