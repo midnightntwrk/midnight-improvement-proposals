@@ -8,7 +8,7 @@ Category: Standards
 Created: 16-Dec-2026
 Requires: none
 Replaces: none
-MIP: none
+MIP: MIP-0040
 ---
 
 <!--
