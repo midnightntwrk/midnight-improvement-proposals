@@ -47,6 +47,20 @@ A classical signature alone is not a hash lock. Shor's algorithm does not invert
 
 Earlier Preview deployments used one contract for several families, a free-form account name, or a one-key committee. Those rows stay as historical evidence. A new family does not reopen them.
 
+## Relationship to existing MIPs
+
+This draft is not a conforming extension of any MIP below. Overlap is not a claim that those MIPs copied this work, or that this work copied them. MIP-0004 was created 2026-03-21, MIP-0013 on 2026-07-10, MIP-0022 on 2026-08-24, MIP-0030 on 2026-08-25, MIP-0021 on 2026-09-15, and MIP-0036 on 2026-11-26. This pull request opened on 2026-12-02.
+
+MIP-0013 (Accepted) chooses a signature on purpose. Its abstract says the choice of an asymmetric signature scheme over the cheaper hash-preimage alternative is deliberate. AUTH-1 requires a signature gate. AUTH-4 says proof generation consumes the signature and never the signing key. AUTH-9 forbids a device identifier that is stable across two authorised calls. The same text says a hash-preimage gate makes the witness the long-term credential, so whoever generates the proof holds it. Q-VITRN keeps the Keccak-256 commitment as the account id so that id does not have to change when the signature scheme does. That is the difference. It is not AUTH-1. On token-1, nft-1, and sft-et-1, the spend paths do not call `ed25519Verify` at all.
+
+MIP-0022 (Accepted) rejects a preimage gate for recovery. It says Midnight proving delegates by handing the prover the full witness, so a preimage gate hands `s` to whoever produces the proof. REC-11 says no recovery operation requires the prover to learn `s`. Q-VITRN defines no recovery. The same delegation fact applies to a spend that opens a fixed preimage. This draft records that fact under Security considerations and does not answer it by editing a deployed circuit.
+
+MIP-0030 is a P-256 / WebAuthn account-authorisation scheme. It is a different signature at the same kind of seam. It is not this asset standard. MIP-0036 is note encryption. It is not this standard, and this standard is not a rival to it.
+
+MIP-0004, MIP-0011, and MIP-0014 are token standards. token-1 is fungible and uses its own envelope, receipt, and circuit labels (`qvitrn-token-1-bal`). nft-1 and sft-et-1 likewise keep their own labels. This draft does not claim those profiles implement MIP-0004, MIP-0011, or MIP-0014.
+
+MIP-0021 says separators already deployed by contracts stay valid, and that changing a separator which is an input to an on-chain hash changes the hash. Published `qvitrn-` tags stay frozen for that reason. They are not rewritten here to the `mip-NNNN:[vN]` shape. A profile that has not been deployed should use that shape once an editor assigns the number. This draft does not claim its current tags conform to MIP-0021.
+
 ## Specification
 
 Implementation code and the local tests live in [BikramBiswas786/qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1) at `c35b37153fb1dea1f1d626f1cbdec31716845cb5`. This pull request does not vendor circuits, scripts, or run logs. The profile matrix is `docs/PROFILE-MATRIX.md` in that repository. This draft does not unfreeze it.
@@ -62,6 +76,8 @@ These requirements use MUST and MUST NOT as in RFC 2119:
 - On token-1, nft-1, and sft-et-1, the issue, transfer, burn, and mint paths specified here MUST open the preimage and MUST NOT be read as calling `ed25519Verify`. `register` on those profiles, and token-1 `authorizeMigration`, MUST check the signature the circuit actually verifies.
 - Evidence from one profile MUST NOT be cited as readiness of another profile.
 - Loss of a Keccak preimage MUST be treated as final for that holder. This draft defines no recovery.
+- A profile that claims the Hybrid-7 replacement hatch MUST be deployed with a maintenance committee of at least 3 seats and a threshold of at least 2. An empty committee and a one-key committee MUST NOT be described as that hatch. Committee length is a ledger fact. Where this draft has no indexer read, the length is UNKNOWN.
+- A domain tag that already feeds a deployed commitment MUST stay frozen. This draft does not rewrite published `qvitrn-` tags into the MIP-0021 shape. A new profile that has not been deployed MUST NOT reuse one of those tags.
 - This text MUST NOT be read as an ML-DSA check, a lattice proof, an external audit, a mainnet deployment, or a spend that survives quantum forgery of the current Compact proof.
 
 ### Authorization
@@ -69,6 +85,28 @@ These requirements use MUST and MUST NOT as in RFC 2119:
 The Q-VITRN authorization core, on the profiles that check both, is knowledge of a Keccak-256 secret preimage together with an Ed25519 signature over the same canonical intent. The secret is a witness and is not written. Ed25519 is the classical compatibility gate. The Compact proof is an elliptic-curve zk-SNARK. Forging that proof forges the in-circuit preimage check. The Keccak commitment is the account id. It is not, by itself, a post-quantum spend authorization. Compact 0.37.0 (language 0.29.0) checks Ed25519. It has no `mlDsa65Verify` and no lattice verifier. This draft does not check ML-DSA-65 and does not specify Pretzel. REV is a transition-compatible Compact authorization model (`persistentHash` of the same 128-byte layout, on Mode 2). It is not Keccak-256 and it is not ML-DSA. This draft does not equate `persistentHash` with an untagged raw SHA-256.
 
 That pairing is not every circuit. Mode 1 and Hybrid-7 check the preimage and an Ed25519 signature in one spend. On token-1, nft-1, and sft-et-1, `register` checks both, and token-1 `authorizeMigration` checks the signature. Issue, transfer, burn, mint, and the other spend paths on those three profiles open the preimage and compare the verifier word `ed25519`. They do not call `ed25519Verify`. Comparing that word is not a signature check.
+
+### What each circuit checks
+
+Read from `contracts/` at qvitrn-mode1 `c35b37153fb1dea1f1d626f1cbdec31716845cb5`. The files were compared to that commit. This table is not an audit.
+
+| Profile | `ed25519Verify` | Spend | Commitment on spend |
+|---|---|---|---|
+| token-1 | `register` and `authorizeMigration` only | `issue`, `transfer`, and `burn` open `pqSecret()` and compare the word `ed25519` | No. `witness nextSecret()` is declared and never called. `advance` writes the nonce and the cursor. `keyHash` is written only in `register`. |
+| nft-1 | `register` only | `createCollection`, `mint`, `freeze`, and `transfer` open the account preimage and compare the word `ed25519` | No. `keyHash` is written only in `register`. |
+| sft-et-1 | `register` only | Lot and record calls other than `moveRecord` open `holderSecret()`, compare the word `ed25519`, and compare the family | No. `keyHash` is written only in `register`. `moveRecord` takes no secret and no signature. Both of its asserts refuse the call. |
+| fungible-1 | `register` only | `issue` opens `minterSecret()`. `transfer` and `burn` open `holderSecret()`. None of those three call `ed25519Verify`. | No. |
+| move-pin | `issue`, `transfer`, and `burn`, through `checkSig` | Those three also open the preimage. `checkSig` does not compare `pk` to a stored key. | No. `register` takes no signature. |
+| reader-7 | none | `record` checks the receipt against itself. No hash lock. | No. |
+| hybrid-3 (Mode 1) | `register` and `spend` | `spend` opens the current secret and `nextSecret()` | Yes. `spend` writes the next key into `keyHash`. |
+| hybrid-6 | `register` and `spend` | same shape as hybrid-3 | Yes, on `spend`. |
+| hybrid-7 | `register`, `spend`, and `exit` | `spend` and `exit` open `nextSecret()` | Yes, on `spend` and on `exit`. |
+| grade2 | `register`, `allow`, `mint`, and `spend` | those calls open `nextSecret()` | Yes. `allow` and `spend` write one next key. `mint` writes two. |
+| nft-auth-1 | `register`, `attach`, and `detach` | `grant` opens `holderSecret()` and does not call `ed25519Verify` and does not rotate | `attach` and `detach` write the next key. `grant` does not. |
+| hybrid-8 | `mintNote` only, and `pk` must equal the constructor `minterPk` | `spend` opens `secret()` and `nextSecret()` and does not call `ed25519Verify` | Yes, as a new note commitment, not a `keyHash` map. |
+| governance-1 | `enroll` only, two signatures | `upgrade` and `lock` open both officer preimages and do not call `ed25519Verify` | No key rotation. `enroll` stores the two officer commitments once. |
+
+`register` on token-1, nft-1, and fungible-1 calls `ed25519Verify`, then pins the constructor key only for that account: `if (accountPublic == minterAccount) assert(pk == minterPk)`. sft-et-1 uses `registrar` and `registrarPk` the same way. A different account name can still be registered first by whoever signs with their own key and opens their own preimage. That registration does not authorize `issue`. On token-1, `issue` passes `minterAccount` into `authorize`. Forging the pinned Ed25519 key would still register the constructor account. That forge is classical. The pin is not a post-quantum control.
 
 
 ### Asset identity survives a later verifier
@@ -104,9 +142,9 @@ The hatch is indexed. It is not a lattice check. Preview Hybrid-7 Step 1 is cont
 | hybrid-1 | Early hash lock | Archived test note. Not in the evidence index. Do not build on it. |
 | hybrid-2 | Same shape as hybrid-1 | Legacy. Preview `926856bd…`. One key. Account `a` reused hybrid-1's commitment. |
 | Mode 1 / hybrid-3 | Fungible, NFT, SFT, and data in one contract | Historical compatibility profile. Preview `f125cd8d…`. Keccak `qvitrn-hybrid-key3` plus Ed25519. One-key committee. Not redeployed. |
-| Mode 2 / rev-3 | REV authorization path for those same families | Separate profile. Preview `7e676d25…`. Compact `persistentHash`, domain `qvitrn-rev-key3`. Not Keccak-256. Not an upgrade of Mode 1. |
+| Mode 2 / rev-3 | REV authorization path for those same families | Separate profile. Preview `7e676d25…`. Compact `persistentHash`, domain `qvitrn-rev-key3`. One-key committee, length 1, threshold 1, in `evidence/maintenance.json` recorded 2026-12-09. Not re-read live for this sentence. Not Keccak-256. Not an upgrade of Mode 1. |
 | Grade 1 | None | Not a row in the frozen profile matrix. No Grade 1 contract and no Grade 1 evidence set. |
-| Grade 2 | Fungible, supply cap, two officer preimages | Separate evidence domain. Preview `8d15ef41…`. Not dual control and not an institution. |
+| Grade 2 | Fungible, supply cap, two officer preimages | Separate evidence domain. Preview `8d15ef41…`. That address is an empty committee in `evidence/maintenance.json` (length 0, threshold 1, lock "immutable lock", recorded 2026-12-09, not re-read live). Earlier Grade 2 addresses in that file are one-key. Not dual control and not an institution. |
 | Grade 3 and Grade 4 | None | Not rows in the frozen profile matrix. |
 | hybrid-4 | Not compiled | `hybrid4:deploy-gate` exits 2. Not a profile to deploy. |
 | hybrid-4s | Register and issue only | Legacy measurement. Preview `ca9d320d…` and `36b1f29b…`. One-key committee. |
@@ -117,7 +155,7 @@ The hatch is indexed. It is not a lattice check. Preview Hybrid-7 Step 1 is cont
 | NFT profile (`qvitrn-nft-1`) | Non-fungible assets | Version 1. One Preview deployment, block 510405. Mint and one transfer are indexed. Not an SFT or ET deployment. |
 | SFT profile (`qvitrn-sft-et-1` lots) | Semi-fungible lots | Version 1. One Preview deployment, block 511934. Partial transfer and close are indexed. Not ET qualification. |
 | ET profile (`qvitrn-sft-et-1` records) | Expressed Terms records | Same contract, no second deploy. Type, one record, and retirement are indexed. Not an SFT mint. |
-| governance-1 | No balances | Local experiment. Not the envelope governance domain. |
+| governance-1 | No balances | Local experiment. Not the envelope governance domain. Preprod suite run 49734027026 indexed `lock` on `2b463b81…`. That index is not this draft's governance standard. |
 
 `keyOf` for the published Mode 1 vector is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`. The 13-word Mode 1 issue intent vector (`intent_issue_25` in [vectors-hybrid3.json](mip-xxxx-post-quantum-hybrid-token/vectors-hybrid3.json)) is `9f89be7b2ded2fa22c6a7d2891141a77315828f4b1d10e30c72fe40df445b72a`. For Mode 2 (`qvitrn-rev-3`, domain `qvitrn-rev-key3`), Compact `persistentHash<Vector<4, Bytes<32>>>` over the same published dummy inputs (`0x11…11`, `pad("account-a")`, `0x07…07`) is `8d050c138f0a1efbbcbdb993ad82ac343eafb95379bf095fa8d5b8f44b764f6b`.
 
@@ -152,7 +190,7 @@ Rules:
 - The family identity is bound.
 - A state mismatch is stale state and is refused.
 - A reused nonce or cursor is replay and is refused.
-- The chain word in token-1, nft-1, and sft-et-1 is the constructor network name. It is not a Midnight kernel chain id. Preview token-1 `af84a5e8…` was constructed with `preview`. Preprod token-1 `b1a55cdb…` (run 49734027026) checks `preprod`. A `preview` word does not pass a `preprod` contract, and the reverse is also refused.
+- The chain word in token-1, nft-1, and sft-et-1 is the constructor network name. It is not a Midnight kernel chain id. Preview token-1 `af84a5e8…` was constructed with `preview`. Preprod token-1 `b1a55cdb…` (run 49734027026) checks `preprod`. A `preview` word does not pass a `preprod` contract, and the reverse is also refused. A later Preprod word-check copy, recorded in `evidence/preprod-network-word.json` at the same source pin and not re-indexed live for this sentence, is `fb49dad0c92baf19c0064719ef1bb8bb6999dc8d4f597ed52f286c33de528344`: deploy `00fa5d73…`, block 3896341, on-chain word `preprod`, register `00bc56ae…` block 3896598, issue `00ad31d2…` block 3897533. Word-only sibling `2f5e49c9…` deployed at block 3896316 and has no calls. This row does not close the unindexed burn on Preview `af84a5e8…`.
 - A receipt does not prove legal ownership, authorship, or post-quantum security of the whole system.
 
 Public names and circuit labels are different on purpose. Domain map version 1:
@@ -183,7 +221,7 @@ Changing the family, the profile, the contract, or any other block changes the h
 
 `issued` is the lifetime minted quantity. `burned` is one total per asset. Burn reduces the sender balance only. Burn does not reduce `issued`. Burn does not reduce `maxSupply`. Burn does not free cap room. A self-transfer is refused. The recipient must already be registered. A zero issue, transfer, or burn is refused. The wrong profile, family, issuer, contract, or verifier is refused. Stale state is refused. Replay is refused. A refused operation leaves balances, supply, cursor, and nonce unchanged.
 
-Migration authorization does not move balances. A higher version can set the migration flag. It does not transfer assets. `nextSecret` on token-1 is unused. Token-1 does not rotate a commitment. That rotation belongs to hybrid-6, not to token-1.
+Migration authorization does not move balances. A higher version can set the migration flag. It does not transfer assets. `witness nextSecret()` on token-1 is declared and never called. `advance` writes the next nonce and the next cursor. It does not write `keyHash`. Token-1 does not rotate the account commitment. Key-commitment rotation on a spend is in hybrid-3, hybrid-6, hybrid-7 (`spend` and `exit`), grade2 (`allow`, `mint`, and `spend`), and nft-auth-1 (`attach` and `detach`). hybrid-8 `spend` rotates a note commitment and does not call `ed25519Verify`.
 
 ### Token-1 Preview deployment
 
@@ -316,7 +354,7 @@ A later local receipt client, recorded in `docs/step6-receipt-manifest.json`, is
 - Token-1 has one Preview constructor deployment. Register, issue, and transfer are indexed on `af84a5e8…`. Burn on that address is not indexed. The indexed burn is the separate side probe `01918bdf…`, block 514611, transaction `00ea8003…`. That side probe does not close Step 8B. This is not full operation qualification of the original address.
 - NFT-1 has one Preview qualification, recorded under Path to Active. SFT lots and ET records are separate qualifications on one later contract.
 - Preview is not Preprod.
-- Midnight Preprod suite run `49734027026` (`evidence/preprod-suite.json`) is indexed for `token-1` (`b1a55cdb…`, issue and burn), `nft-1` (`eafe1b44…`), `sft-et-1` (`2956a31a…`), `fungible-1` (`acd5bc20…`), `nft-auth-1` (`74c7bd3e…`), and `governance-1` (`2b463b81…`). Frozen Preview `token-1` (`af84a5e8…`, block `510198`) remains separate with burn unindexed.
+- Midnight Preprod suite run `49734027026` (`evidence/preprod-suite.json`) is indexed for `token-1` (`b1a55cdb…`, issue and burn), `nft-1` (`eafe1b44…`), `sft-et-1` (`2956a31a…`), `fungible-1` (`acd5bc20…`), `nft-auth-1` (`74c7bd3e…`), and `governance-1` (`2b463b81…`). Frozen Preview `token-1` (`af84a5e8…`, block `510198`) remains separate with burn unindexed. The later Preprod word-check token-1 `fb49dad0…` is a different contract from `b1a55cdb…`. Its deploy, register, and issue are in `evidence/preprod-network-word.json`. It does not close `af84a5e8…`.
 - Later Preview contracts (`evidence/three-gaps-preview.json` and `docs/STATUS.md` at `524d3a5`) are mechanism proofs, not production authorization. `move-pin` (`c8e63dc6…`) does call `ed25519Verify` on issue (block `621754`), transfer (block `621812`), and burn (block `621884`). `reader-7` (`91c9370f…`) `record` is unauthenticated: no Ed25519 check and no hash lock. `reader-link` (`c7454391…`) admitted receipt `9198f9c7…` at block `622764` by calling `stored`. That pair is not an authorized hybrid-7 exit.  The block `622797` re-key was a 2-of-3 `VerifierKeyRemove` and `VerifierKeyInsert` of the same compiled key (`d88ff499…`), counter 1 to 2, with no `stored` call after the replace. Those two addresses stay mechanism proofs. A later contract, `d14a2b3910c3c882b2e9bcb50a8d9c43a564c9c44d15315e409d182165b8498e`, is the production-authorized reader and continuity pin (`evidence/auth-pin-preview.json` at qvitrn-mode1 `4bf54833e234fd7e591c9c7aa62e880694f46d16`). Deploy block 626600. Maintenance committee length 3, threshold 2, handoff block 626607. Circuit `replace` is seats 0 and 1, block 626922, and it changes the verifier word from `ed25519` to `ed25519-2`. `record` is refused until that replace; it is seats 1 and 2, block 627019, receipt `4e801b75…`. `bind` is seats 0 and 2, block 627138, and it stores the same public Keel digest `faaffac2…` and Cardano Preprod tx `d35a603d…`. Seat 2 signs the post-rekey calls and does not sign the replace. This is not an edit of `91c9370f…` or `ac46d932…`. It is not ML-DSA and not an external audit. `continuity-pin` (`ac46d932…`) `bind` at block `622900` is an unauthenticated one-shot hash of Keel digest `faaffac2…` and Cardano Preprod tx `d35a603d…`. It does not verify a Cardano, Mithril, or RISC Zero proof. `reader-link` and `continuity-pin` are still 1-of-1. The signed shield remains `d4f43d24…`.
 - No mainnet deployment exists.
 - No mainnet transaction was authorized.
@@ -326,7 +364,11 @@ A later local receipt client, recorded in `docs/step6-receipt-manifest.json`, is
 
 ### Maintenance authority
 
-A Hybrid-7 replace and rollback in the closed Step 1 run used a 2-of-3 committee. A one-key committee is not that rule. An empty hybrid-6 committee cannot be re-keyed. Midnight may install one Schnorr key at deploy. Until a governed committee replaces it, that key can replace verifier keys. Already-deployed one-key addresses are not locked by this draft and are not redeployed by it.
+Committee keys are classical Midnight maintenance keys. This draft cannot change their scheme. Whoever holds a threshold of them can replace the verifier. Replacement is the ledger pair `VerifierKeyRemove` then `VerifierKeyInsert`. This draft does not specify a delay or a cancel inside the contract, and it does not claim Midnight has added one.
+
+`evidence/maintenance.json` is an indexer read dated 2026-12-09. It was not repeated live for the sentences below. In that file, Mode 2 `7e676d25…` is length 1 and threshold 1. Grade 2 `8d15ef41…` is length 0, threshold 1, lock "immutable lock". hybrid-5 `8b6b569d…` and hybrid-6 `58cd0ce8…` are length 0. The file has 13 contracts. It does not contain token-1, nft-1, sft-et-1, fungible-1, nft-auth-1, governance-1, move-pin, reader-7, or Hybrid-7. Those committee lengths are UNKNOWN here. They are not filled from the one-Schnorr-key sentence.
+
+A Hybrid-7 replace and rollback in the closed Step 1 run used a 2-of-3 committee. A one-key committee is not that rule. An empty hybrid-6 committee cannot be re-keyed. The recorded Hybrid-7 swaps reused one compiled key (block 622797, key `d88ff499…`) or changed the verifier word from `ed25519` to `ed25519-2` on `d14a2b39…`. Neither is a rehearsal of a different signature scheme. Midnight may install one Schnorr key at deploy. Until a governed committee replaces it, that key can replace verifier keys. Already-deployed one-key addresses are not locked by this draft and are not redeployed by it.
 
 ### What no profile in this draft does
 
@@ -366,6 +408,7 @@ Hybrid-3, Mode 2, hybrid-4s, Grade 2, hybrid-5, and hybrid-6 stay readable. Thei
 - An issued balance is not the Ed25519 key. Retiring that gate is a new profile row plus a committee verifier replace. It is not a burn of the holder. hybrid-6 cannot take that replace. Hybrid-7 can, and the indexed replace did not move balances.
 - `reader-7.record` and `continuity-pin.bind` take no signature. They are not authorization. The authorized path is the separate contract `d14a2b39…`: two distinct seats of a 2-of-3 must sign, and `record` and `bind` are refused until `replace` has moved the verifier word. That does not rewrite `91c9370f…` or `ac46d932…`. `register` on token-1, nft-1, and sft-et-1 does take an Ed25519 signature. Do not describe those two facts as one fact.
 - Not a third-party audit. An independent review by Island-Ghost, dated 8 December 2026, is recorded in qvitrn-mode1 at `docs/review/island-ghost-2026-12-08.md`. It reviewed an earlier tree (`b2f0978`). This draft does not adopt that review as an audit opinion. The reviewer is not unnamed. The review is not an external audit.
+- Delegated proving. On token-1, nft-1, sft-et-1, and fungible-1, a spend opens a fixed preimage and does not rotate it, and those spends do not call `ed25519Verify`. A prover who is handed that witness learns a credential that remains valid for a later spend. Mode 1, Hybrid-7, hybrid-6, grade2, and nft-auth-1 `attach` and `detach` check a signature and rotate, so a leaked next secret on those paths is single-use. This draft does not mark the static-preimage profiles local-proving-only, and it does not edit their deployed circuits. Both choices stay open. This is not a claim that those profiles implement MIP-0022.
 - Hybrid-5 `8b6b569d…` still lacks the same-account checks.
 - Grade 2's one proof is not dual control.
 - A one-key maintenance committee can replace verifier keys.
