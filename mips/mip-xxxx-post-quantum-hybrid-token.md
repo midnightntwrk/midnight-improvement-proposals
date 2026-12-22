@@ -150,6 +150,7 @@ The hatch is indexed. It is not a lattice check. Preview Hybrid-7 Step 1 is cont
 | hybrid-4s | Register and issue only | Legacy measurement. Preview `ca9d320d…` and `36b1f29b…`. One-key committee. |
 | hybrid-5 | Fungible, NFT, SFT, and data | Legacy. Preview `8b6b569d…`. Empty committee. A same-account move is not refused. A self `sft-move` can increase a lot. |
 | hybrid-6 | Fungible, NFT, SFT, and data | Locked Preview profile `58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df`. Register and issue 25 are indexed (run 48319799409). No spend was submitted. Cannot be re-keyed. Not token-1. |
+| hybrid-9 | Fungible, NFT, SFT, and data in one spend | Not deployed. `contracts/qvitrn-hybrid-9.compact` on qvitrn-mode1 `7d838aa`. Spend rotates the commitment. Deploy gate refuses an empty committee and a one-key committee. Not an edit of hybrid-6 or of token-1, nft-1, sft-et-1, or fungible-1. Committee keys stay classical. Not an audit. Not mainnet. |
 | Hybrid-7 | Verifier replacement and rollback | Preview evidence only. Not an edit of hybrid-6. Not token-1 evidence. |
 | `qvitrn-token-1` | Fungible only | Version 1. One Preview deployment, block 510198. Register, issue, and transfer are indexed. Burn is not indexed. Not fully qualified. |
 | NFT profile (`qvitrn-nft-1`) | Non-fungible assets | Version 1. One Preview deployment, block 510405. Mint and one transfer are indexed. Not an SFT or ET deployment. |
@@ -158,6 +159,8 @@ The hatch is indexed. It is not a lattice check. Preview Hybrid-7 Step 1 is cont
 | governance-1 | No balances | Local experiment. Not the envelope governance domain. Preprod suite run 49734027026 indexed `lock` on `2b463b81…`. That index is not this draft's governance standard. |
 
 `keyOf` for the published Mode 1 vector is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`. The 13-word Mode 1 issue intent vector (`intent_issue_25` in [vectors-hybrid3.json](mip-xxxx-post-quantum-hybrid-token/vectors-hybrid3.json)) is `9f89be7b2ded2fa22c6a7d2891141a77315828f4b1d10e30c72fe40df445b72a`. For Mode 2 (`qvitrn-rev-3`, domain `qvitrn-rev-key3`), Compact `persistentHash<Vector<4, Bytes<32>>>` over the same published dummy inputs (`0x11…11`, `pad("account-a")`, `0x07…07`) is `8d050c138f0a1efbbcbdb993ad82ac343eafb95379bf095fa8d5b8f44b764f6b`.
+
+hybrid-9 is the our-side close of two gaps that are ours. token-1, nft-1, sft-et-1, and fungible-1 open a fixed preimage on spend and do not rotate. hybrid-9 spend opens the current commitment and a different next one. hybrid-6 rotates, but that address is empty and cannot be re-keyed. hybrid-9 is a new address, and `scripts/hybrid9-deploy-gate.mjs` exits 2 unless the committee is length at least 3 and threshold at least 2. It is not deployed. It does not edit `58cd0ce8…` or the four asset addresses. Committee keys stay classical until Compact has a post-quantum maintenance signature. There is no external audit.
 
 ### Envelope
 
