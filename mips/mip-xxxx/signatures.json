@@ -1,0 +1,23 @@
+[
+  {
+    "version": "1",
+    "scheme": "schnorr_bip340",
+    "verifyingKey": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+    "signature": "005357dc7065a2f349a92491f44992a159bcc075ebbdaf70178fff00dbd1f7b19001deebc2d77958b4e224fbf751fea61fc8885f1c807ea2686f19f125b274dd",
+    "digest": "8144cf87f12eab722a84250946b9fde28159e4367e32642d5ce01ebe135c868d"
+  },
+  {
+    "version": "1",
+    "scheme": "ecdsa_secp256k1_sha256",
+    "verifyingKey": "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+    "signature": "270c82e082c0e87f35a85a6e4eae499c4817d7784ad414326851fb237010a34e0b24b3922a40e2f3dee479b22f9d0f4fed83018eea6ad87b83f80f9982c619a3",
+    "digest": "5eea4704540fd9d1ebc10ebaf16dcb0bc98ae157d31d9f91380365deb139e5f1"
+  },
+  {
+    "version": "1",
+    "scheme": "schnorr_bip340",
+    "verifyingKey": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+    "signature": "ce3dafe053e280ecdc870219c528459827e294552c56eb724657cc7783f71a8f99e70497f59ba8b34a5dba87e00816dc8ecd5e782f03c9441d2d865da673076b",
+    "digest": "3ecde572904378292f3587b23d8c997fb6d0e88c9e8626d9fa6a337a27f1f6eb"
+  }
+]
