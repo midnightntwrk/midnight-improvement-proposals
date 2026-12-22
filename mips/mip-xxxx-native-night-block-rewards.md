@@ -392,7 +392,7 @@ Each block emits the following event. The event is deterministic, so every node 
 for the same block, but it is not kept in runtime state: the runtime keeps only the pool's total for
 the Cardano epoch and the treasury's (see below). The event exists for its readers. The indexer
 stores it to serve per-block reward queries (**Public query interface**), and a verifier compares it
-with its own recomputation (**Independent payout verification**).
+with its own recomputation (Appendix B).
 
 ```
 BlockRewardRecordV1 {
@@ -660,6 +660,7 @@ and the escrow releases come after every pool, and within a pool the operator co
 delegators, then its staking locks. `stake_credential` and `utxo` have the forms that the snapshot record
 gives them (staking rule 23, Snapshot record). Both types are encoded with SCALE like the other
 records of this MIP, so the codec writes the variant, and this MIP assigns no byte value by hand.
+The blocks above are notation for tagged unions, not Rust source; any language can implement them.
 
 An entry is settled whole or not at all. Every chunk, including its operator, delegator, lock, and
 treasury components, MUST be less than or equal to both its unsettled entitlement total and
@@ -791,7 +792,8 @@ indexer is a convenient historical projection.
 ### Versioning
 
 All new records and canonical encodings carry version 1, denoted by the `V1` suffix of the type
-name and encoded as a leading version tag. Unknown versions are rejected. A semantic
+name and encoded as a leading version tag. The canonical encoding is SCALE, and the normative
+vectors fix the bytes. Unknown versions are rejected. A semantic
 change to reward arithmetic, rounding, snapshot selection, author attribution, payee
 selection, or settlement ordering requires a network upgrade. Governance may change values already
 designated as parameters, but only by a new parameter version (**Tokenomics parameters**).
@@ -927,8 +929,9 @@ mainnet:
    split form's identifier, each pool's fixed cost and margin, operator aggregate, delegator
    aggregate, lock aggregate, treasury amount, and rounding remainder, in the Koios response
    shapes of **Public query interface**.
-5. An operator, a delegator or a holder of locked cNIGHT can query accrued rewards and withdraw
-   them through supported CLI and SDK flows into spendable unshielded NIGHT on Midnight.
+5. An operator, a delegator or a holder of locked cNIGHT can query the rewards accrued at the
+   reward address it registered, and withdraw them through supported CLI and SDK flows as
+   spendable unshielded NIGHT at that address.
 6. The reserve MIP is Accepted and its Plutus script is deployed with its `anchor_posix_ms` at or
    after this MIP's activation; the staking MIP meets its other acceptance criteria; and the three
    MIPs activate in the same coordinated upgrade.
@@ -939,7 +942,8 @@ mainnet:
    invariant**, coverage, and the Midnight ledger's internal supply invariant across settlement,
    interruption, rollback, and upgrade scenarios, and halts closed on each condition of **Halt and
    reconciliation**.
-9. Independent implementations reproduce every normative vector and a representative sample of
+9. At least one implementation maintained outside the node runtime crate (Implementation Plan
+   step 6) reproduces every normative vector and a representative sample of
    mainnet payouts from Midnight data finalized on Midnight and Cardano data stable on Cardano.
 10. Address locks that name different addresses, a missing address lock, a change of reward address, settlement
     interruption, runtime upgrade, and replay do not move rewards away from their payee,
@@ -958,9 +962,10 @@ mainnet:
 4. Consume the bridge's `ReserveReleaseObservationV1` records, add the supply identities, coverage
    check and halt rules, and connect bounded settlement out of `block_reward_pool` to the existing
    distribution, treasury, unclaimed-reward, and claim mechanisms.
-5. Add runtime APIs, RPCs, indexer storage and GraphQL fields, CLI commands, SDK types, forecasting,
-   and withdrawal construction.
-6. Publish an independent calculation library and cross-implementation conformance vectors.
+5. Add runtime APIs, RPCs, indexer storage and GraphQL fields, CLI commands, SDK types, and
+   withdrawal construction.
+6. Publish an independent calculation library, an SDK forecasting function (Appendix A), and
+   cross-implementation conformance vectors.
 7. Run migration rehearsals, cross-chain and internal economic-invariant tests, load tests at the
    maximum supported stake distribution, and at least two Cardano epochs on a public test network.
 8. Activate through a coordinated runtime and node upgrade after operator tooling and documentation
@@ -1071,6 +1076,10 @@ snapshot).
 **Settlement denial of service.** Work is bounded per block and ordered deterministically. A large
 delegator set delays availability but cannot change entitlement amounts or block all later block
 production. Performance limits and maximum queue lag are measured before activation.
+Settlement order is fixed (**Bounded native settlement**), so within a Cardano epoch earlier
+entries, starting with the Treasury and then pools in order, become claimable before later ones.
+If settlement is interrupted or halted, a prefix of the queue is claimable and the rest is not.
+No amount changes, and the remainder settles in the same order when settlement resumes.
 
 **Reserve-release liveness.** Claimability depends on periodic Cardano Reserve release while Cardano
 controls that Reserve. The CLI and public APIs distinguish calculated, release-gated, settled, and
@@ -1224,7 +1233,7 @@ records of each Cardano epoch in runtime state only until every entitlement they
 settled, with the indexer preserving them; and a cap on unsettled queue length that halts the split
 of new Cardano epochs rather than growing without limit. Escrow is bounded by the number of stake
 addresses and is not removed, because entitlements do not expire. Pruning interacts with
-**Independent payout verification**: the decision must name which records must stay obtainable for
+independent payout verification (Appendix B): the decision must name which records must stay obtainable for
 as long as an entitlement can be claimed (at least the per-block records, the split of each Cardano
 epoch, snapshot identifiers and parameter history), where they are kept, and who is responsible for
 keeping them available. Decides: authors, with the node maintainers. Blocks: `Proposed`.
@@ -1240,8 +1249,12 @@ or the operator of a retired pool, can never claim it, although **Acceptance Cri
 rewards are not stranded. Options: (a) a ledger change that allows a claim of the whole remaining
 balance below the minimum, paying its fee; (b) moving balances that stay below the minimum for a
 long period to the Treasury, which conflicts with entitlements never expiring; or (c) accepting
-the loss and stating it in the acceptance criteria and operator documentation. Decides: authors,
-with the ledger maintainers. Blocks: `Proposed`.
+the loss and stating it in the acceptance criteria and operator documentation; or (d) a governed
+settlement threshold below which an entitlement stays in runtime accounting and is not moved into
+`unclaimed_block_rewards` until it accumulates past the threshold. Option (d) reduces ledger churn
+but does not by itself solve stranding, and held-back amounts stay in `unsettled_draw`
+indefinitely, which **Settlement gate and supply invariant** would have to allow for. Decides: authors, with the ledger maintainers. Blocks:
+`Proposed`.
 
 ### 7. Order of work within a block
 
