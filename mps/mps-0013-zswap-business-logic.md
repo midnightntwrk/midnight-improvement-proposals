@@ -7,7 +7,7 @@ Category: Core
 Created: 29-05-2026  
 Requires: [none]  
 Replaces: [none]  
-MIP: none  
+MIP: MIP-0028  
 
 ---
 # MPS: business logic for zswap tokens
@@ -68,6 +68,12 @@ In priority order.
 4. **Maintain audit integrity.** On-chain supply reconciles to off-chain backing, and privileged actions are publicly verifiable.
 5. **Close the remaining baseline gaps:** verified-counterparty transfer, updatable rules without holder migration, and lost-key recovery.
 6. **Reduce per-issuer compliance audit surface** by providing these controls at a shared level, so no issuer needs bespoke per-asset cryptographic engineering.
+
+7.The solution must also support:
+* Rule persistence: when a controlled UTXO is spent, every output carries the same spend condition as the input. Any transaction that drops, weakens or swaps the condition is rejected.
+* The spend logic can validate a spend by checking the other UTXOs in the same transaction, like an observe script. This works for shielded and unshielded UTXOs and does not reveal asset type, holders or amounts.
+
+
 
 ## Expected Outcomes
 
