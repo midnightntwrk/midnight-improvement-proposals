@@ -1,9 +1,9 @@
 ---
-MIP: X
+MIP: "0042"
 Title: Adding and Switching Midnight Wallet Networks
 Authors:
   - Philip DiSarro (colll78)
-Status: Draft
+Status: Proposed
 Category: Standards
 Created: 2026-12-08
 Requires: none
