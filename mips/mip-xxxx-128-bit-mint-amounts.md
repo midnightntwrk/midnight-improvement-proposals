@@ -1,13 +1,13 @@
 ---
-MIP: X
+MIP: "0043"
 Title: 128-bit mint amounts
 Authors:
   - David Millar-Durrant (DavidM-D)
-Status: Draft
+Status: Proposed
 Category: Core
 Created: 2026-11-18
-Requires: N/A
-Replaces: N/A
+Requires: none
+Replaces: none
 MPS: none
 ---
 
