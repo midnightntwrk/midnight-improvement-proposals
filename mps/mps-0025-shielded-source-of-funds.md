@@ -9,7 +9,7 @@ Category: Core
 Created: 02-Jun-2026
 Requires: none
 Replaces: none
-MIP: none
+MIP: MIP-0028
 ---
 
 ## Abstract

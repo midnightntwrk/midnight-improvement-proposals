@@ -19,7 +19,7 @@ MIP: none
 
 Midnight promises selective disclosure: prove facts about private data without revealing it, and reveal specific data to a chosen party while keeping the rest private. Compact delivers the first half. The second half has one mechanism, a whole-wallet, permanent, incoming-only viewing key, and no contract-side equivalent.
 
-This MPS states that gap. It is the access-control slice of Confidential Contract Notifications (`mps-xxxx`, PR #271): who may read a specific piece of shielded data, for how long, and how they know it is real.
+This MPS states that gap. It is the access-control slice of Confidential Contract Notifications ([MPS-0056](/mps/mps-0056-confidential-contract-notifications.md)): who may read a specific piece of shielded data, for how long, and how they know it is real.
 
 ## **Vision**
 
@@ -37,7 +37,7 @@ Midnight has no first-class way to reveal specific shielded data to a specific p
 
 **What others learned.** Every mature shielded system started with a whole-account viewing key and found it too coarse for compliance. Zcash's specification records that its viewing keys cannot be limited in time or per transaction. Penumbra and Aleo added per-transaction disclosure objects, so a user reveals one transaction instead of a key that opens all past and future activity, and Aleo anchors each one on chain so the reader can verify it. Recent designs for regulated ledgers add grants that expire on their own and grants the user can withdraw. Midnight has only the coarse instrument, and it is coarser than Zcash's, since it has no sender side.
 
-**Out of scope.** Concealing that a disclosure happened, letting a reader find what was granted without being told, and choosing how the data travels belong to PR #271.
+**Out of scope.** Concealing that a disclosure happened, letting a reader find what was granted without being told, and choosing how the data travels belong to MPS-0056.
 
 ## **Use Cases**
 
