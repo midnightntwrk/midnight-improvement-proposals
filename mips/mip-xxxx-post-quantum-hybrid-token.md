@@ -140,6 +140,16 @@ The hatch is indexed. It is not a lattice check. Preview Hybrid-7 Step 1 is cont
 
 `wordOf(25)` is `545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea`.
 
+## One specification, three families
+
+This file is the only Q-VITRN MIP. Do not open a MIP for each profile. Do not delete a profile to create a default.
+
+- A **hybrid** checks a Keccak-256 preimage and, except the hash-only rows, an Ed25519 signature. hybrid-1 through hybrid-10, Hybrid-7, and `qvitrn-standard` are this family. hybrid-10 and exit-1 keep hybrid-era names and are hash locks, not hybrids.
+- A **mode** is an authorization path, not a hybrid grade. Mode 1 is hybrid-3: Keccak plus Ed25519, one maintenance key, the published `keyOf`. Mode 2 is `qvitrn-rev-3`: Compact `persistentHash` under `qvitrn-rev-key3`. Mode 2 is not a hybrid, not Keccak, and not an upgrade of Mode 1. A Keccak secret does not open it. It stays selectable when the product wants that REV path. Preview `7e676d25…`. Preprod `5c795446…`.
+- A **grade** is an officer model. Grade 1 has no contract. Grade 2 is two Keccak officer preimages, a supply cap, then an empty committee. It is not a 2-of-3 and not a company. Select it when two officers must mint and the rules must then freeze. Preview `8d15ef41…`. Grade 3 and Grade 4 do not exist. Do not invent them.
+
+The default a new Keccak hybrid compiles is `contracts/qvitrn-standard.compact`. It does not spend Mode 1, Mode 2, Grade 2, Hybrid-7, hybrid-6, hybrid-9, or hybrid-10. Those rows stay, each for the job named in the table.
+
 ### Profiles
 
 | Profile | Asset scope | Status |
@@ -147,7 +157,7 @@ The hatch is indexed. It is not a lattice check. Preview Hybrid-7 Step 1 is cont
 | hybrid-1 | Early hash lock | Archived test note. Not in the evidence index. Do not build on it. |
 | hybrid-2 | Same shape as hybrid-1 | Legacy. Preview `926856bd…`. One key. Account `a` reused hybrid-1's commitment. |
 | Mode 1 / hybrid-3 | Fungible, NFT, SFT, and data in one contract | Historical compatibility profile. Preview `f125cd8d…`. Keccak `qvitrn-hybrid-key3` plus Ed25519. One-key committee. Not redeployed. |
-| Mode 2 / rev-3 | REV authorization path for those same families | Separate profile. Preview `7e676d25…`. Compact `persistentHash`, domain `qvitrn-rev-key3`. One-key committee, length 1, threshold 1, in `evidence/maintenance.json` recorded 2026-12-09. Not re-read live for this sentence. Not Keccak-256. Not an upgrade of Mode 1. |
+| Mode 2 / rev-3 | REV authorization path for those same families. Not a hybrid | Separate profile. Preview `7e676d25…`. Compact `persistentHash`, domain `qvitrn-rev-key3`. One-key committee, length 1, threshold 1, in `evidence/maintenance.json` recorded 2026-12-09. Not re-read live for this sentence. Not Keccak-256. Not an upgrade of Mode 1. |
 | Grade 1 | None | Not a row in the frozen profile matrix. No Grade 1 contract and no Grade 1 evidence set. |
 | Grade 2 | Fungible, supply cap, two officer preimages | Separate evidence domain. Preview `8d15ef41…`. That address is an empty committee in `evidence/maintenance.json` (length 0, threshold 1, lock "immutable lock", recorded 2026-12-09, not re-read live). Earlier Grade 2 addresses in that file are one-key. Not dual control and not an institution. |
 | Grade 3 and Grade 4 | None | Not rows in the frozen profile matrix. |
@@ -158,6 +168,7 @@ The hatch is indexed. It is not a lattice check. Preview Hybrid-7 Step 1 is cont
 | hybrid-9 | Fungible, NFT, SFT, and data in one spend | Preview `9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e`. Deploy block 654042, tx `00fde26d…`. Handoff to 2-of-3 at block 654071, tx `00545598…`, before any issue. Indexed later, evidence `evidence/hybrid9-exercise.json` at qvitrn-mode1 `4e004c8`: register-minter block 662602 (`00d49a33…`), issue of 25 block 662858 (`00a8abcd…`), register-holder block 663758, transfer of 10 block 663828 (minter 15, holder 10), nft-mint block 664578 (`00ea30ac…`). Spend rotates and calls `ed25519Verify`. A wrong secret is a circuit refusal (`pq rejected`) before a proof exists. Replay of the nft-mint is node 244. An expired intent is node 228. Not an edit of hybrid-6 or of token-1, nft-1, sft-et-1, or fungible-1. Committee keys are classical Schnorr. Not an audit. Not mainnet. |
 | hybrid-10 | Fungible, hash-only | Not a hybrid. Preview `0bece586f23c3354c74ca0cd6f7af29f2cbf720d18c2e2ff1951d0b4336459e3`. Issue of 25 block 656852. Transfer of 10 block 656881. Minter 15, holder 10. Spend rotates and does not call `ed25519Verify`. Account domain `qvitrn-account10`. Earlier address `6228c686…` was abandoned because the next witness was not stored. Do not quote it as hybrid-9. |
 | exit-1 | Hash-lock exit | Not a hybrid. Older Preview `3f2287d2…` (block 610915) keys `admitted` on the account. Receipt-id deploy `97f47baf09d551ef20ee5c69cb706eac80d164db2729a426cd1ea36e947a97ce`: deploy block 662676 (`00d29514…`), register block 664364 (`008bd088…`), bindKeel block 664428 (`00cc8283…`), digest `faaffac2…`. `admit` is indexed at block 668194, tx `00f91df1…`, receipt `26ffbbf2…`. It stores the receipt id and writes no balance. No `ed25519Verify`. Not an edit of `3f2287d2…`. Not a bridge. Not ML-DSA. |
+| qvitrn-standard | Fungible, NFT, SFT, data, and holder exit | Default compile target for a new Keccak hybrid. Domain `qvitrn-standard-key`. Hybrid-7 circuits plus the hybrid-9 deploy gate. Preview `0622b930…`, deploy and 2-of-3 handoff block 695726, exit block 696373, data-set block 696763. Does not open key7, key9, Mode 1, or Mode 2. No verifier replace or rollback on this address. Hybrid-7 `96da9258…` remains that record. |
 | Hybrid-7 | Verifier replacement and rollback | Preview evidence only. Not an edit of hybrid-6. Not token-1 evidence. |
 | `qvitrn-token-1` | Fungible only | Version 1. One Preview deployment, block 510198. Register, issue, and transfer are indexed. Burn is not indexed. Not fully qualified. |
 | NFT profile (`qvitrn-nft-1`) | Non-fungible assets | Version 1. One Preview deployment, block 510405. Mint and one transfer are indexed. Not an SFT or ET deployment. |
