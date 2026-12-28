@@ -397,7 +397,7 @@ No implementation code is included in this PR per [MIP-0001](./mip-0001-mip-proc
 
 ## Testing
 
-Conforming implementations MUST pass the following normative test suite (machine-readable `vectors.json` to be added in `mips/mip-xxxx/` prior to Proposed status):
+Conforming implementations MUST pass the following normative test suite (machine-readable vectors published in [`mips/mip-xxxx/vectors.json`](./mip-xxxx/vectors.json), derived with `compact 0.31.1`):
 
 ### Normative Must-Accept Vectors (`A1–A6`)
 - **A1 (Native XRP `domainSep`):** `xrpl:0` (`0`), known 20-byte vault `AccountID` → exact 32-byte `domainSep_xrp` and `color = tokenType(domainSep_xrp, bridgeAddr)` match across independent TypeScript and Rust implementations.

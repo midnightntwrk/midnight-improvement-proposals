@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "mip": "MIP-XXXX",
+  "compiler": "compact 0.31.1 (language 0.23.0, runtime 0.16.0, ledger-8.0.2)",
+  "domain_separators": {
+    "xrp": "mip-xxxx:xrpl:xrp[v1]",
+    "iou": "mip-xxxx:xrpl:iou[v1]",
+    "mpt": "mip-xxxx:xrpl:mpt[v1]",
+    "mint": "mip-xxxx:xrpl:mint[v1]",
+    "burn": "mip-xxxx:xrpl:burn[v1]",
+    "link": "mip-xxxx:xrpl:link[v1]",
+    "intent": "mip-xxxx:xrpl:intent[v1]",
+    "operator": "mip-xxxx:xrpl:op[v1]"
+  },
+  "fixtures": {
+    "vault_classic_address": "rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn",
+    "vault_account_id_hex": "4b4e9c06f24296074f7bc48f92a97916c6dc5ea9",
+    "issuer_classic_address": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+    "issuer_account_id_hex": "e5e961c6a025c9404aa7b662dd1df975be75d13e",
+    "dest_classic_address": "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe",
+    "dest_account_id_hex": "f667b0ca50cc7709a220b0561b85e53a48461fa8",
+    "bridge_contract_address_hex": "1111111111111111111111111111111111111111111111111111111111111111",
+    "acc_address_hex": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "must_accept": {
+    "A1_native_xrp": {
+      "caip2": "xrpl:0",
+      "caip19": "xrpl:0/slip44:144",
+      "asset_kind": 1,
+      "xrpl_network_id": 0,
+      "vault": "rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn",
+      "domainSep_hex": "03e25258dbd3babe82eb518f2a8ed3019d31c33132ce74f04e65eba71a86ab61",
+      "color_hex": "b829bb08e5db98abaa09205f9b8de719a9066eb16f88e73514fe6dc6acaa1d82",
+      "deposit_memo": {
+        "MemoType": "6D69702D787878782F6465706F7369742F7631",
+        "MemoData": "7B226E6574223A226D69646E696768743A70726570726F64222C22746F223A2232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232222C226D6F6465223A22736869656C646564227D"
+      },
+      "mint_digest_25_xrp_hex": "57c1c33497d1594570e7bc5b1fd0f9dde3eb6928c6ba0d061a3ffb699e0beaac",
+      "burn_digest_10_xrp_nonce1_hex": "2d2304df8e18b5092651de120bae8116c155432b422acdcb27b1847189868401",
+      "account_link_digest_hex": "4a36456a0a20daf57138d01814a8d9319b31d4eceb1c434d91fce8732c1d2df8"
+    },
+    "A2_standard_3char_iou_usd": {
+      "caip2": "xrpl:0",
+      "caip19": "xrpl:0/token:USD.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "asset_kind": 2,
+      "currency": "USD",
+      "currency_20_hex": "0000000000000000000000005553440000000000",
+      "scale": 6,
+      "domainSep_hex": "c1441b056a52d69ee5d44fee969437353dd848a837586aebc2bff9efe3391faf",
+      "color_hex": "c5e24bc9635b3f7c1499524f5a6b7e09091a9bfef4aaa538b29555e739f6f973"
+    },
+    "A3_nonstandard_40hex_iou_rlusd": {
+      "caip2": "xrpl:0",
+      "caip19": "xrpl:0/token:524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "asset_kind": 2,
+      "currency": "524C555344000000000000000000000000000000",
+      "currency_20_hex": "524c555344000000000000000000000000000000",
+      "scale": 6,
+      "domainSep_hex": "e5e2c6db0bc1010bd38c3e9e9671d6b535ee0a8f570b0d1486c8cf5e4bcfc2ea",
+      "color_hex": "06ddaaa76c5477ff47df77fc5e9665100039e6d601cb94b534b56fba3dc6cc63"
+    },
+    "A4_mpt_issuance": {
+      "caip2": "xrpl:0",
+      "caip19": "xrpl:0/xls33:00070C44E5E961C6A025C9404AA7B662DD1DF975BE75D13E",
+      "asset_kind": 3,
+      "mpt_issuance_id_hex": "00070c44e5e961c6a025c9404aa7b662dd1df975be75d13e",
+      "domainSep_hex": "3e1f56577823a2bf20103b959b03a229ffc176099d56f5e18520cfb59a7d4726",
+      "color_hex": "92e26cb23e0a2f98ed675f3b987b0c197a82d4aab372c957175c3866f3a0942f"
+    },
+    "A5_mip0018_rlusd_provenance": {
+      "event_count": 2,
+      "domainSep_hex": "e5e2c6db0bc1010bd38c3e9e9671d6b535ee0a8f570b0d1486c8cf5e4bcfc2ea",
+      "color_hex": "06ddaaa76c5477ff47df77fc5e9665100039e6d601cb94b534b56fba3dc6cc63",
+      "metadata_digest_hex": "018b53b82ae8a41db7ab782a58a11238d34cced474df6dc28e71fb20b84333ba",
+      "events_hex": [
+        "e5e2c6db0bc1010bd38c3e9e9671d6b535ee0a8f570b0d1486c8cf5e4bcfc2ea010401136e616d65536869656c64656420526970706c652055534406010673796d626f6c73524c555344080201646563696d616c73060901117374616e64617264736d69702d30303131206d69702d787878780a01067872706c5f636861696e7872706c3a300902017872706c5f6b696e64020a01227872706c5f7661756c7472663142694765587777516f69385a32756546595445585377754a596656324a706e0b01227872706c5f697373756572724d78434b62454477717237365175686553554d64454766344239784a386d3544650000000000000000000000000000",
+        "e5e2c6db0bc1010bd38c3e9e9671d6b535ee0a8f570b0d1486c8cf5e4bcfc2ea010d01287872706c5f63757272656e6379353234433535353334343030303030303030303030303030303030303030303030303030303030300d02017872706c5f636c61776261636b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      ]
+    }
+  },
+  "must_reject": [
+    {
+      "id": "R1",
+      "case": "Partial Payment inflation (tx.Amount=1000 vs meta.delivered_amount=10)"
+    },
+    {
+      "id": "R2",
+      "case": "Unvalidated XRPL ledger (validated=false or TransactionResult!=tesSUCCESS)"
+    },
+    {
+      "id": "R3",
+      "case": "Duplicate deposit replay on (xrpl_network_id, xrpl_tx_hash)"
+    },
+    {
+      "id": "R4",
+      "case": "Spoofed MIP-0018 provenance where recomputed domainSep != header domainSep"
+    },
+    {
+      "id": "R5",
+      "case": "Cross-network replay (xrpl:1 deposit submitted to xrpl:0 bridge)"
+    },
+    {
+      "id": "R6",
+      "case": "Clawback-enabled IOU/MPT under default fail-closed bridge policy"
+    },
+    {
+      "id": "R7",
+      "case": "Illegal IOU currency code \"XRP\" or 40-hex starting with 0x00"
+    },
+    {
+      "id": "R8",
+      "case": "Xaman xApp read-only JWT (accountaccess !== FULL) or unbound session nonce"
+    }
+  ]
+}
