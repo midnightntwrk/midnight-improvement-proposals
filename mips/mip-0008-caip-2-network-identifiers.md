@@ -34,7 +34,7 @@ Midnight currently identifies networks using unqualified lowercase strings such 
 
 This MIP adopts [CAIP-2](https://github.com/ChainAgnostic/CAIPs/blob/master/CAIPs/caip-2.md) as the **external** network identification format for Midnight, using the namespace `midnight`.
 
-The reference portion is the existing Midnight network name, for example `midnight:mainnet` and `midnight:preprod`, mapped one-to-one from Midnight's `NetworkId` strings in [midnight-wallet `NetworkId.ts`](https://github.com/midnightntwrk/midnight-wallet/blob/main/packages/abstractions/src/NetworkId.ts). Each registered name is paired with a published genesis identifier, which clients use to verify that they are connected to the intended chain instance. The genesis identifier is verification metadata: it does not appear in the CAIP-2 identifier, in addresses or in transactions.
+The reference portion is the existing Midnight network name, for example `midnight:mainnet` and `midnight:preprod`, mapped one-to-one from Midnight's `NetworkId` strings in [midnight-wallet `NetworkId.ts`](https://github.com/midnightntwrk/midnight-wallet/blob/main/packages/abstractions/src/NetworkId.ts). Each registered name is paired with a published genesis identifier, which clients compare with the node's block 0 to detect a chain with a different genesis. The genesis identifier is verification metadata: it does not appear in the CAIP-2 identifier, in addresses or in transactions.
 
 The specification covers CAIP-2 grammar constraints, parsing rules, a canonical network registry, reset and reuse rules for registered names, chain-instance verification, and a backwards-compatible transition strategy (dual acceptance of legacy and CAIP-2 forms, canonicalizing to CAIP-2 in new APIs). Genesis-hash, numeric, and hybrid reference formats were considered and are documented as alternatives. Scope is limited to CAIP-2 chain identifiers; account IDs (CAIP-10), address encoding, bridge semantics, and ledger consensus are out of scope.
 
@@ -86,7 +86,7 @@ This MIP specifies:
 - The format of the CAIP-2 `reference` portion
 - A canonical registry mapping CAIP-2 identifiers to legacy Midnight network strings and genesis identifiers
 - Reset and reuse rules for registered names
-- How clients verify that they are connected to the intended chain instance
+- How clients check a node's genesis against the registry, and what that check does and does not detect
 - Parsing, validation, and canonical serialization rules
 - The resolution method for a future ChainAgnostic namespace registration
 - Backwards-compatible transition requirements for APIs and SDKs
@@ -164,7 +164,7 @@ This follows the Cosmos namespace pattern (`cosmos:cosmoshub-4`) and MPS-0003 Ap
 
 **What the name provides.** The network name is already part of ledger state, appears in every Bech32m address, and is checked in every transaction. Using it as the reference keeps the CAIP-2 identifier consistent with everything Midnight already emits, without a mapping table.
 
-**What the name does not provide.** A name does not fingerprint a chain instance. Different genesis instances can carry the same string, for example after a test network reset, or in a private or local deployment that reuses a public name. This MIP closes that gap with published genesis identifiers (*Canonical network registry*), rules for what happens to a name when its network is reset (*Reset and reuse rules*), and a procedure clients follow to check the instance (*Chain-instance verification*).
+**What the name does not provide.** A name does not fingerprint a chain instance. Different genesis instances can carry the same string, for example after a test network reset, or in a private or local deployment that reuses a public name. This MIP narrows that gap with published genesis identifiers (*Canonical network registry*), rules that make every reset change the genesis (*Reset and reuse rules*), and a genesis check (*Chain-instance verification*). The check detects chains with a different genesis. It does not detect a fork after genesis, a chain started from the same chain specification, or a dishonest node.
 
 #### Documented alternatives (not adopted)
 
@@ -172,9 +172,9 @@ The following alternatives from MPS-0003 Open Question #1 were considered and ar
 
 | Option | Example | Ecosystem precedent | Summary |
 |---|---|---|---|
-| **B. Genesis hash** | `midnight:1941ca8e2bb88146c14dea08…` | Solana, Bitcoin, Polkadot | Truncated genesis hash as the reference. Verifiable, but not human-readable and not aligned with the strings Midnight already uses. This MIP uses the genesis hash as verification metadata instead. |
+| **B. Genesis hash** | `midnight:1941ca8e2bb88146c14dea08…` | Solana, Bitcoin, Polkadot | Truncated genesis hash as the reference. Detects a different genesis, but not human-readable and not aligned with the strings Midnight already uses. This MIP uses the genesis hash as verification metadata instead. |
 | **C. Numeric ID** | `midnight:1`, `midnight:109` | EIP-155 (`eip155:1`) | Familiar to EVM developers; no established public Midnight numeric chain ID; internal values risk confusion with unrelated numeric namespaces. |
-| **D. Hybrid name + hash prefix** | `midnight:mainnet-1941ca8e` | — | Readability plus verifiability, but complex parsing, and the 32-character limit constrains the hash prefix. |
+| **D. Hybrid name + hash prefix** | `midnight:mainnet-1941ca8e` | — | Readability plus a genesis check, but complex parsing, and the 32-character limit constrains the hash prefix. |
 | **E. Hashed fallback** | `midnight:hashed-0204c92a0388779d` | Cosmos (long `chain_id`s) | Only needed if a reference exceeds 32 characters. No Midnight network name does. |
 
 ### Canonical network registry
@@ -218,7 +218,7 @@ Mapping rules:
 
 ### Reset and reuse rules
 
-A registered name identifies a network's role. Its genesis identifier identifies the current chain instance in that role.
+A registered name identifies a network's role. Its genesis identifier is the block 0 hash of the current chain instance in that role. Other chains can share it (see *Chain-instance verification*).
 
 1. **A name survives a reset.** When a registered test network is reset, it keeps its name. `midnight:preprod` still means "the Preprod network" after the reset.
 2. **A reset MUST produce a new genesis identifier.** Whoever performs the reset changes the genesis, for example the chain specification's genesis timestamp or a reset nonce in the genesis configuration, so that block 0 differs from every previous instance. Relaunching a registered network from an unchanged chain specification reproduces the old genesis hash, so clients cannot detect the reset. That is not a permitted reset of a registered network.
@@ -227,7 +227,7 @@ A registered name identifies a network's role. Its genesis identifier identifies
 5. **Nothing carries across a reset.** Contracts, balances, channels and other state of a superseded instance do not exist on its successor. An application that stores a CAIP-2 identifier alongside state SHOULD also store the genesis identifier it observed, so that a reset is detectable rather than silently misread.
 6. **`mainnet` is never reset or reused.** A new production genesis would be a new network. It requires an amendment to this MIP and a new registered name.
 7. **Names are never reassigned to another role.** A retired name stays retired. For example, `preview` cannot later be used for the network now known as `preprod`.
-8. **Other chains using a registered name are not that network.** Any chain can set its network ID to a registered string, for example a private deployment or a fork. Only the instance whose genesis identifier is the registry's current entry is the registered network. *Chain-instance verification* is how a client tells them apart.
+8. **Other chains using a registered name are not that network.** Any chain can set its network ID to a registered string, for example a private deployment or a fork. *Chain-instance verification* tells them apart only when the chain's genesis differs from the registry's entry. A fork after genesis, or a chain started from the same chain specification, has the same block 0 and passes the check.
 9. **Unregistered names carry no guarantees.** Any number of chains may use `undeployed`, `stagenet` or the other unregistered names at once. Tools MUST NOT present them as registered references, and production builds SHOULD reject them.
 
 ### Parsing and validation
@@ -261,18 +261,24 @@ expectedGenesis(id: string): string      // current genesis identifier from the 
 
 ### Chain-instance verification
 
-A client resolves `midnight:<name>` to a live chain, and checks that it is the intended instance, as follows:
+A client resolves `midnight:<name>` to a live chain, and checks its name and genesis against the registry, as follows:
 
 1. Connect to a node, or to an indexer that reports its node, for the intended network.
 2. **Check the network name.** Read the network ID the indexer or connector configuration reports, and check that `midnight:` + that ID equals the expected CAIP-2 identifier. A client with only node RPC access MAY instead check that `system_chain` equals the registry's chain name. This is the same network the ledger checks in every transaction and that appears in addresses.
 3. **Check the chain instance.** Read the genesis identifier with `chain_getBlockHash(0)`, and check that it equals the registry's current entry for that name. A client connected through an indexer MAY read the hash of the indexer's block at height 0 instead, and SHOULD check that it matches the node's. An all-zero hash means the read failed: it never matches, and the client treats it as a failed check, not as an unknown network.
-4. If either check fails, the client MUST NOT sign or submit value-bearing transactions for that identifier. It SHOULD tell the user which check failed: a name mismatch is a wrong network, and a genesis mismatch on a matching name is a reset, a fork or a private deployment.
+4. If either check fails, the client MUST NOT sign or submit value-bearing transactions for that identifier. It SHOULD tell the user which check failed: a name mismatch is a wrong network, and a genesis mismatch on a matching name means a different chain with its own genesis, such as a private deployment, or that the client's copy of the registry predates a reset under these rules.
 
 Requirements by context:
 
 - Wallets and any service that holds or moves value MUST perform both checks before the first value-bearing operation on a connection, and SHOULD repeat step 3 on reconnect.
 - Read-only tools MAY skip step 3.
 - For unregistered names there is no registry entry, so step 3 does not apply. Such connections are development use only.
+
+#### Limits of the genesis check
+
+The genesis check is a sanity check. It catches accidental misconfiguration, such as connecting to the wrong network, and test network resets that produce a new genesis. It is not an anti-spoofing or fork-resolution mechanism. A genesis mismatch means the node is not reporting the genesis in the client's copy of the registry: it is a different chain, or that copy predates a reset. A match does not prove the client is on the registered network: a fork after genesis, a chain launched from the same specification, or a dishonest node can all present the same genesis identifier.
+
+Wallets and services that hold or move value SHOULD use a node they operate or trust, or compare the hash of a recent finalized block at the same height across independently operated sources. If compared sources disagree, the client MUST NOT sign or submit value-bearing transactions until the discrepancy is resolved, and SHOULD tell the user.
 
 **Existing practice.** Step 3 codifies what Midnight's wallet SDK already does. Its node client compares the node's genesis hash with the indexer's block at height 0 and treats a mismatch as `WrongNetwork` ([`NodeClient.ts`](https://github.com/midnightntwrk/midnight-wallet/blob/main/packages/node-client/src/effect/NodeClient.ts)). This MIP adds the published registry value as the reference both are checked against. It reuses existing plumbing, with no ledger, address or transaction-format changes.
 
@@ -329,16 +335,18 @@ Cosmos resolves via Tendermint `/status` → `chain_id`, hashing only if the nam
 The decision was reached in [Discussion #195](https://github.com/midnightntwrk/midnight-improvement-proposals/discussions/195):
 
 - The network ID string points back to the genesis and ledger state, is part of every wallet address, and is checked in every transaction. As a reference it is consistent with why it was introduced and how it is used today, and it is human-readable.
-- It is not a genesis fingerprint: different genesis instances can use the same string, particularly across resets or private deployments. Identifying the chain instance needs a separate check.
-- Publishing genesis identifiers as verification metadata provides that check without changing Midnight's internal network IDs, address serialization or transaction serialization.
+- It is not a genesis fingerprint: different genesis instances can use the same string, particularly across resets or private deployments. Telling chain instances apart needs a separate check.
+- Publishing genesis identifiers as verification metadata provides a check against chains with a different genesis, without changing Midnight's internal network IDs, address serialization or transaction serialization. It does not distinguish chains that share a genesis (*Chain-instance verification*, *Limits of the genesis check*).
 
 | Criterion | Option A (name + genesis metadata) | Option B (genesis) | Option C (numeric) | Option D (hybrid) |
 |---|---|---|---|---|
 | Matches existing SDK strings | Yes | No | No | Partial |
 | Human-readable | Yes | No | Moderate | Yes |
-| Verifies the chain instance | Yes, against the registry | Yes | Only if IDs are published | Partial |
+| Detects a different genesis¹ | Yes, against the registry | Yes | Only if IDs are published | Partial |
 | MPS-0003 alignment | Appendix B recommendation | Open Question #1 | Open Question #1 | Open Question #1 |
 | Ledger / ZK impact | None | None | None | None |
+
+¹ No option detects a fork after genesis, a chain launched from the same specification, or a dishonest node (*Limits of the genesis check*).
 
 ### Why a reset must change the genesis
 
@@ -432,7 +440,8 @@ End users SHOULD NOT need manual migration if wallets auto-canonicalize on upgra
 
 **Mitigations:**
 
-- Wallets MUST perform *Chain-instance verification* before value-bearing operations. A DApp- or RPC-supplied identifier is never sufficient on its own.
+- Wallets MUST perform *Chain-instance verification* before value-bearing operations. A DApp- or RPC-supplied identifier is never sufficient on its own. The genesis check in that procedure is a sanity check against misconfiguration, not protection against spoofing: a fork after genesis, a chain launched from the same specification, or a dishonest node can present the registered genesis identifier (*Limits of the genesis check*).
+- Wallets SHOULD use a node they operate or trust, or compare the hash of a recent finalized block at the same height across independently operated sources. If compared sources disagree, the wallet MUST NOT sign or submit value-bearing transactions until the discrepancy is resolved, and SHOULD tell the user.
 - Wallets SHOULD display the human-readable network name prominently in confirmation UI.
 - Production builds MUST reject `midnight:` references that are not in the canonical registry, except in explicit development or local modes.
 - A node that reports a registered name with a different genesis identifier is treated as a different chain, whatever name it reports.
@@ -529,7 +538,7 @@ Network identifier format changes MUST NOT alter zero-knowledge proof structures
 ### Integration tests
 
 - A client connected to Preprod passes both verification checks against the registry.
-- A local chain started with network ID `preprod` fails the genesis check and is reported as a different chain.
+- A local chain started with network ID `preprod` and its own genesis fails the genesis check and is reported as a different chain. A chain started from Preprod's chain specification passes it; the test documents this limit.
 - After a registry update that records a new Preprod genesis identifier, a client that stored the old identifier detects the change.
 - DApp connector accepts both `preprod` and `midnight:preprod` during transition.
 
