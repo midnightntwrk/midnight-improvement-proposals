@@ -1,11 +1,11 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "4.0.0",
   "mip": "MIP-XXXX",
-  "compiler": "compact 0.31.1 (language 0.23.0, runtime 0.16.0, ledger-8.0.2)",
+  "compiler": "compact 0.38.0 (language 0.30.0, compact-runtime-v1 0.23.0, onchain-runtime-v4 4.0.2, ledger-v9 1.0.2)",
   "auth_scheme": "jubjub-schnorr-v1",
   "post_quantum_profile": {
-    "assetIdentityHash": "SHA-256 (Compact persistentHash — 128-bit PQ security)",
-    "shieldedNoteConfidentiality": "MIP-0036 X-Wing (ML-KEM-768 + X25519 hybrid KEM inherited via Zswap)",
+    "assetIdentityHash": "SHA-256 (Compact persistentHash — 128-bit PQ security, active today)",
+    "shieldedNoteConfidentiality": "Roadmap: MIP-0036 X-Wing (ML-KEM-768 + X25519; Draft MIP, pending Midnight testnet/mainnet deployment)",
     "committeeAuthActive": "jubjub-schnorr-v1",
     "committeeAuthRoadmap": [
       "ml-dsa-65-v2",
@@ -19,6 +19,7 @@
     "iou": "mip-xxxx:xrpl:iou[v1]",
     "mpt": "mip-xxxx:xrpl:mpt[v1]",
     "dep": "mip-xxxx:xrpl:dep[v1]",
+    "slt": "mip-xxxx:xrpl:slt[v1]",
     "wid": "mip-xxxx:xrpl:wid[v1]",
     "mint": "mip-xxxx:xrpl:mint[v1]",
     "burn": "mip-xxxx:xrpl:burn[v1]",
@@ -26,6 +27,9 @@
     "pau": "mip-xxxx:xrpl:pau[v1]",
     "ref": "mip-xxxx:xrpl:ref[v1]",
     "rot": "mip-xxxx:xrpl:rot[v1]",
+    "can": "mip-xxxx:xrpl:can[v1]",
+    "cap": "mip-xxxx:xrpl:cap[v1]",
+    "met": "mip-xxxx:xrpl:met[v1]",
     "sig": "mip-xxxx:xrpl:sig[v1]",
     "link": "mip-xxxx:xrpl:link[v1]",
     "intent": "mip-xxxx:xrpl:intent[v1]"
@@ -55,7 +59,7 @@
         "MemoData": "7B226E6574223A226D69646E696768743A70726570726F64222C22746F223A2232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232222C22726563697069656E7454797065223A22636F6E7472616374222C226D6F6465223A22736869656C646564227D"
       },
       "deposit_nullifier_hex": "266f50f6648f506860cfbafef31cd58e300b6e341674520c3f7801e3da3d1048",
-      "mint_digest_25_xrp_hex": "57c1c33497d1594570e7bc5b1fd0f9dde3eb6928c6ba0d061a3ffb699e0beaac",
+      "mint_digest_25_xrp_hex": "4940b9a796bd66b63df7db99d6ab0a4156869b462cf86b2bb924d0d32da4d196",
       "withdrawal_id_10_xrp_hex": "9e6b617c7bb17426be373835c05dc1b621300c32b9ec2f917b6d9830fa21767a",
       "burn_digest_10_xrp_hex": "7154f1d9c023204940476c74ffcba3e2e60b4093769a02666e0247174cd1e2ec",
       "account_link_digest_hex": "15223d7410db156c9df0d7ce39be30adffc7c96f12b2adf372c54415aad7e29f"
@@ -92,7 +96,7 @@
       "event_count": 2,
       "domainSep_hex": "e5e2c6db0bc1010bd38c3e9e9671d6b535ee0a8f570b0d1486c8cf5e4bcfc2ea",
       "color_hex": "06ddaaa76c5477ff47df77fc5e9665100039e6d601cb94b534b56fba3dc6cc63",
-      "metadata_digest_hex": "018b53b82ae8a41db7ab782a58a11238d34cced474df6dc28e71fb20b84333ba",
+      "metadata_digest_hex": "824e099a24f63f4a5f9c9ae3f7eebab9a6c14660fd443687ff1bcb8a4978c300",
       "events_hex": [
         "e5e2c6db0bc1010bd38c3e9e9671d6b535ee0a8f570b0d1486c8cf5e4bcfc2ea010401136e616d65536869656c64656420526970706c652055534406010673796d626f6c73524c555344080201646563696d616c73060901117374616e64617264736d69702d30303131206d69702d787878780a01067872706c5f636861696e7872706c3a300902017872706c5f6b696e64020a01227872706c5f7661756c7472663142694765587777516f69385a32756546595445585377754a596656324a706e0b01227872706c5f697373756572724d78434b62454477717237365175686553554d64454766344239784a386d3544650000000000000000000000000000",
         "e5e2c6db0bc1010bd38c3e9e9671d6b535ee0a8f570b0d1486c8cf5e4bcfc2ea010d01287872706c5f63757272656e6379353234433535353334343030303030303030303030303030303030303030303030303030303030300d02017872706c5f636c61776261636b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
