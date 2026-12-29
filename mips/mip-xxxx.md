@@ -141,8 +141,15 @@ All hash constructions in this MIP conform strictly to [MIP-0021](./mip-0021-dom
 | `mip-xxxx:xrpl:xrp[v1]` | 21 | `domainSep` derivation for native XRP |
 | `mip-xxxx:xrpl:iou[v1]` | 21 | `domainSep` derivation for Trust Line IOUs |
 | `mip-xxxx:xrpl:mpt[v1]` | 21 | `domainSep` derivation for Multi-Purpose Tokens |
-| `mip-xxxx:xrpl:mint[v1]` | 22 | Mint attestation digest (XRPL → Midnight) |
+| `mip-xxxx:xrpl:dep[v1]` | 21 | Consumed XRPL deposit nullifier |
+| `mip-xxxx:xrpl:wid[v1]` | 21 | Deterministic per-withdrawal identifier (`withdrawal_id`) |
+| `mip-xxxx:xrpl:mint[v1]` | 22 | Committee mint attestation digest (XRPL → Midnight) |
 | `mip-xxxx:xrpl:burn[v1]` | 22 | Burn/withdrawal receipt digest (Midnight → XRPL) |
+| `mip-xxxx:xrpl:reg[v1]` | 21 | Committee asset-registration attestation digest |
+| `mip-xxxx:xrpl:pau[v1]` | 21 | Guardian pause / committee unpause digest |
+| `mip-xxxx:xrpl:ref[v1]` | 21 | Committee expired-withdrawal refund digest |
+| `mip-xxxx:xrpl:rot[v1]` | 21 | Committee epoch key-rotation digest |
+| `mip-xxxx:xrpl:sig[v1]` | 21 | Committee JubJub Schnorr signature challenge domain |
 | `mip-xxxx:xrpl:link[v1]` | 22 | Off-chain / on-chain XRPL ↔ Passport account link digest |
 | `mip-xxxx:xrpl:intent[v1]` | 24 | Cross-chain XRPL intent digest (C22/C25) |
 
@@ -196,32 +203,33 @@ When a Bridge Issuer Contract registers a new XRPL asset `domainSep`, an access-
 | `xrpl_mpt_id` | UTF-8 string (`1`) | MUST if `xrpl_kind == 3` | 48-char uppercase hex `MPTokenIssuanceID` |
 | `xrpl_clawback` | unsigned integer (`2`), `Uint<8>` | MUST if `xrpl_kind != 1` | `0` = clawback disabled on XRPL; `1` = clawback-enabled (see §6.2) |
 
-**Consumer verification rule:** A Passport wallet or indexer MUST recompute `domainSep` from `(xrpl_chain, xrpl_kind, xrpl_vault, ...)` and verify that it equals the event header's `domainSep` and that `tokenType(domainSep, event.contractAddress) == color`. If the recomputed `domainSep` does not match, the consumer MUST reject the provenance claim and MUST NOT display the asset as a verified XRPL asset. Because `MIP-0018` payloads are 256 bytes each, issuers SHOULD split keys across two consecutive `TokenMetadata` events for the same `(domainSep, kind)` when total record bytes exceed 223 bytes.
+**Consumer verification rule:** A Passport wallet or indexer MUST enforce a non-empty `trustedBridgeContracts` allowlist (omitting the allowlist MUST fail closed), verify `event.contractAddress` is allowlisted, verify `decimals === 6` for `xrpl_kind == 1` (and matching scale for IOUs/MPTs), recompute `domainSep` from `(xrpl_chain, xrpl_kind, xrpl_vault, ...)`, and verify that it equals the event header's `domainSep` and that `tokenType(domainSep, event.contractAddress) == color`. Malformed or truncated `MIP-0018` payloads MUST fail closed without unhandled exceptions. Because `MIP-0018` payloads are 256 bytes each, issuers SHOULD split keys across two consecutive `TokenMetadata` events for the same `(domainSep, kind)` when total record bytes exceed 223 bytes.
 
 ### 6. XRPL Vault Custody and Settlement Invariants
 
 Any XRPL Vault backing tokens under this MIP MUST enforce the following invariants:
 
 #### 6.1 Vault Account Configuration (Fail-Closed Defaults)
-1. **No single-key master custody:** Production vaults (`xrpl:0`) MUST disable the master key (`AccountSet` with `asfDisableMaster`) and authorize transactions exclusively via either (a) `SignerListSet` with `quorum > floor(total_weight / 2)` (RECOMMENDED `>= 2/3` of total weight across independent operators), or (b) a threshold-MPC/FROST key with no single-party reconstruction.
-2. **No rippling:** Vault accounts MUST NOT enable `asfDefaultRipple` and MUST set `tfSetNoRipple` on every Trust Line created via `TrustSet`.
-3. **Reserve floor:** The vault MUST maintain an unbridged XRP buffer strictly greater than `base_reserve + (owner_count + reserve_headroom) * owner_reserve + max_pending_multisig_fees`. The reserve buffer MUST NOT be counted as mintable backing supply.
+1. **No single-key master custody:** Production vaults (`xrpl:0`) MUST disable the master key (`AccountSet` with `asfDisableMaster`), MUST NOT configure an unapproved `RegularKey` or unexpected delegated permissions, and MUST authorize transactions exclusively via either (a) `SignerListSet` with at least 2 distinct signers, no individual signer weight `>= quorum`, and `quorum > floor(total_weight / 2)` (RECOMMENDED `>= 2/3` of total weight across independent operators), or (b) a threshold-MPC/FROST key with no single-party reconstruction.
+2. **Network identity verification:** Relayers MUST query XRPL `server_info` and verify `info.network_id` matches the configured `xrpl_network_id` before attesting or submitting transactions.
+3. **No rippling:** Vault accounts MUST NOT enable `asfDefaultRipple` and MUST set `tfSetNoRipple` on every Trust Line created via `TrustSet`.
+4. **Reserve floor & backing invariant:** The vault MUST maintain an unbridged XRP buffer strictly greater than `base_reserve + (owner_count + reserve_headroom) * owner_reserve + max_pending_multisig_fees`. The reserve buffer MUST NOT be counted as mintable backing supply, and outstanding wrapped supply MUST NOT exceed reserve-adjusted vault balance.
 
 #### 6.2 Asset Admission Policy (Clawback, Freeze, Transfer Fees)
-1. **Clawback fail-closed default:** A Bridge Issuer Contract SHOULD reject admission of Trust Line IOUs whose issuer has `lsfAllowTrustLineClawback` enabled and MPTs with `tfMPTCanClawback` set. If a specialized institutional bridge explicitly opts in (`xrpl_clawback = 1`), it MUST expose an on-chain insolvency/circuit-breaker halt state and Passport UIs MUST display a prominent issuer-clawback risk warning.
-2. **Non-transferable MPTs:** Vaults MUST reject MPTs where `tfMPTCanTransfer` is unset.
-3. **Freeze handling:** If an XRPL issuer freezes the vault's Trust Line or locks its MPT (`tfMPTCanLock`), the bridge MUST pause minting and withdrawals for that asset's `domainSep` immediately rather than allowing partial-reserve redemptions.
+1. **Clawback fail-closed default:** A Bridge Issuer Contract SHOULD reject admission of Trust Line IOUs whose issuer has `lsfAllowTrustLineClawback` enabled and MPTs with `tfMPTCanClawback` set. Relayer admission policies MUST require explicit, freshness-checked per-asset facts (`registered`, `scale`, `assetFrozen`, `assetClawbackEnabled`, `mptCanTransfer`, `maxMintUnits`) indexed by normalized canonical asset key; missing or stale facts MUST fail closed. If a specialized institutional bridge explicitly opts in (`xrpl_clawback = 1`), it MUST expose an on-chain insolvency/circuit-breaker halt state and Passport UIs MUST display a prominent issuer-clawback risk warning.
+2. **Non-transferable & out-of-scope assets:** Vaults MUST reject MPTs where `tfMPTCanTransfer` is unset, invalid 3-character IOU currency codes (outside XRPL's standard 3-char alphabet), `"XRP"` as an IOU code, `0x00`-prefixed 40-hex codes, and `0x03`-prefixed XRPL AMM LP token codes.
+3. **Freeze handling & role separation:** If an XRPL issuer freezes the vault's Trust Line or locks its MPT (`tfMPTCanLock`), a dedicated guardian role MAY fast-pause the asset via a non-contending `pausedAssets: Set<Bytes<32>>` (with per-asset `pauseNonces` replay protection), while unpausing and key rotation MUST require M-of-N committee quorum.
 4. **Transfer fees:** For IOUs or MPTs with non-zero issuer `TransferRate` / `TransferFee`, the minted amount MUST equal the exact net amount credited to the vault (`delivered_amount`), never the gross amount sent by the user.
 
 #### 6.3 Deposit Verification (XRPL → Midnight)
 1. **Finality:** A deposit MUST NOT be attested until the XRPL transaction is in a **validated** ledger (`validated === true`) with `meta.TransactionResult === "tesSUCCESS"`.
-2. **Partial Payment defense:** Verifiers MUST read `meta.delivered_amount` (never `tx.Amount`). Transactions lacking a valid `meta.delivered_amount` MUST be rejected.
-3. **Replay protection:** Each XRPL deposit is uniquely identified by `(xrpl_network_id, xrpl_tx_hash: Bytes<32>)`. The Bridge Issuer Contract MUST record consumed deposit nullifiers/IDs in ledger state (e.g., `Set<Bytes<32>>` or Merkle nullifier set) and MUST abort if a deposit ID is submitted twice.
-4. **Structured XRPL Memo binding:** Deposits from XRPL MUST carry a Memo with:
+2. **Partial Payment defense & exact arithmetic:** Verifiers MUST read `meta.delivered_amount` (never `tx.Amount`) using exact integer decimal and scientific-notation parsing, and reject amounts exceeding the asset's per-tx `maxMintPerTx` cap or Midnight's `Uint<64>` mint limit. Transactions lacking a valid `meta.delivered_amount` MUST be rejected.
+3. **Replay protection & threshold committee quorum:** Each XRPL deposit is uniquely identified by `deposit_nullifier = persistentHash("mip-xxxx:xrpl:dep[v1]", xrpl_network_id, xrpl_tx_hash)`. The Bridge Issuer Contract MUST verify an M-of-N threshold committee quorum (e.g., 2-of-3 JubJub Schnorr signatures per `MIP-0013` §5.2 over `mint_digest`), reject zero recipients, enforce unique coin nonces (`usedCoinNonces`), and abort if `deposit_nullifier` was already consumed.
+4. **Structured XRPL Memo binding & refund queue:** Deposits from XRPL MUST carry a Memo with:
    - `MemoType` = hex(`"mip-xxxx/deposit/v1"`)
-   - `MemoData` = canonical UTF-8 JSON or compact binary encoding `{ "net": "midnight:<name>", "to": "<32-byte-hex-ACC-or-commitment>", "mode": "shielded" | "unshielded" }`
-   - Deposits missing a valid memo or specifying an invalid Midnight address MUST NOT be minted and SHOULD be refunded to `tx.Account` minus XRPL transaction cost (or claimed via a signed refund flow).
-5. **Mint attestation preimage:** The attestation signed by the bridge/MPC committee over `mip-xxxx:xrpl:mint[v1]` MUST bind:
+   - `MemoData` = canonical UTF-8 JSON `{ "net": "midnight:<name>", "to": "<non-zero-32-byte-hex>", "recipientType": "user" | "contract", "mode": "shielded" }` (unsupported modes such as `"unshielded"` MUST be rejected until an unshielded Mint circuit is implemented)
+   - Any validated `tesSUCCESS` deposit that delivers funds to the vault but fails admission MUST emit a durable `DepositRefundRecord` so funds can be returned to `tx.Account` rather than stranded.
+5. **Mint attestation preimage:** The attestation signed by the M-of-N bridge/MPC committee over `mip-xxxx:xrpl:mint[v1]` MUST bind:
    ```text
    mint_digest = persistentHash(
      "mip-xxxx:xrpl:mint[v1]",
@@ -235,14 +243,22 @@ Any XRPL Vault backing tokens under this MIP MUST enforce the following invarian
    ```
 
 #### 6.4 Withdrawal Verification (Midnight → XRPL)
-1. **Burn finality:** An XRPL release `Payment` MUST NOT be signed until the Midnight burn transaction reaches GRANDPA finality on the target Midnight network.
+1. **Burn finality & durable `SUBMITTED` state machine:** An XRPL release `Payment` MUST NOT be signed until the Midnight burn transaction reaches GRANDPA finality. Before broadcasting any XRPL payment, the relayer MUST persist the withdrawal in a durable store (surviving restarts) in state `SUBMITTED` along with `(txHash, sequence, LastLedgerSequence)`. Ambiguous submission results (`terQUEUED`, `tefPAST_SEQ`, `tefALREADY`, timeouts) MUST remain `SUBMITTED` and MUST NOT be re-submitted or refunded until either a validated XRPL ledger confirms inclusion or `validated_ledger_index > LastLedgerSequence` proves expiry.
 2. **Transient vs. Merkle burn compliance:** Per [MIP-0011](./mip-0011-native-shielded-token.md), when a user sends a shielded coin to the Bridge Issuer Contract in the same transaction (`withdraw_shielded_to_contract` joined with `burn_to_xrpl`), the bridge contract MUST burn the coin via the transient path (`sendImmediateShielded` to `shieldedBurnAddress()`); contract-held coins from prior blocks MUST use the Merkle path (`sendShielded`).
-3. **Withdrawal receipt preimage:** The Bridge Issuer Contract MUST increment a monotonic `withdrawal_nonce: Uint<64>` and emit a [MIP-0002](./mip-0002-public-contract-log-emission.md) `Misc` event committing to:
+3. **Non-contending per-withdrawal on-chain record:** To prevent concurrent burns, mints, and pauses from invalidating one another's ZK proof transcripts on Midnight, the Bridge Issuer Contract MUST NOT mutate global counters or shared asset structs during `burnToXrpl`. Instead, it MUST validate `xrplDestAccountId != 0`, `xrplDestAccountId != xrplVaultAccountId`, and `(hasDestTag == 1 || destTag == 0)`, derive a deterministic `withdrawal_id`, and insert a full `WithdrawalRecord` (domainSep, amount, destination, tag, `burn_digest`) into `withdrawals: Map<Bytes<32>, WithdrawalRecord>`:
    ```text
+   withdrawal_id = persistentHash(
+     "mip-xxxx:xrpl:wid[v1]",
+     bridge_contract_addr,
+     coin_nonce,
+     coin_color,
+     coin_value_u128
+   )
+
    burn_digest = persistentHash(
      "mip-xxxx:xrpl:burn[v1]",
      bridge_contract_addr,
-     withdrawal_nonce,
+     withdrawal_id,
      xrpl_network_id,
      domainSep,
      amount_u128,
@@ -251,8 +267,8 @@ Any XRPL Vault backing tokens under this MIP MUST enforce the following invarian
      dest_tag_u32
    )
    ```
-4. **Degraded / Failure Mode (Missing XRPL Opt-In):** If the destination XRPL account lacks the required `TrustSet` (for an IOU), lacks `MPTokenAuthorize` (for an MPT), has `DepositAuth` enabled without credential authorization, or is unfunded below the XRP base reserve (e.g., `tecNO_LINE`, `tecNO_AUTH`, `tecNO_DST_INSUF_XRP`), the withdrawal MUST NOT be lost. The bridge MUST transition the `withdrawal_nonce` into a `RETRYABLE_CLAIM` state on the relayer/committee so the user can establish the Trust Line / MPT authorization (notified via Xaman push if linked) and re-trigger settlement, or request a refund re-mint on Midnight after a bounded timeout (RECOMMENDED: 72 hours).
-5. **Committee Rotation / Liveness Fallback:** If a vault rotates its `SignerListSet` or MPC epoch, pending `withdrawal_nonce` items signed under the prior epoch MUST either settle before rotation or be deterministically re-signed by the new epoch. If the committee halts beyond an emergency timeout (RECOMMENDED: 14 days), governance/recovery procedures MUST publish an auditable snapshot of unspent Midnight supply per `domainSep` against locked XRPL vault balances.
+4. **Degraded / Failure Mode & On-Chain Refund:** If a validated XRPL release fails with a non-paying `tec*` code (`tecNO_LINE`, `tecNO_AUTH`, `tecNO_DST_INSUF_XRP`, `tecNO_PERMISSION`, `tecPATH_DRY`), the withdrawal transitions `SUBMITTED` → `RETRYABLE_CLAIM` so the user can establish the Trust Line / MPT authorization and retry with a fresh sequence. After a bounded timeout (RECOMMENDED: 72 hours) with no live `SUBMITTED` XRPL transaction (`validated_ledger_index > LastLedgerSequence`), the withdrawal becomes `REFUND_ELIGIBLE` and the committee executes the single-use `refundExpiredWithdrawal` circuit (tracked in `refundedWithdrawals: Set<Bytes<32>>`), transitioning the relayer record to terminal `REFUNDED`.
+5. **Committee Rotation / Liveness Fallback:** If a vault rotates its `SignerListSet` or MPC epoch (via `rotateCommittee` incrementing `committeeEpoch`), pending withdrawals signed under the prior epoch MUST either settle before rotation or be deterministically re-signed by the new epoch. If the committee halts beyond an emergency timeout (RECOMMENDED: 14 days), governance/recovery procedures MUST publish an auditable snapshot of unspent Midnight supply per `domainSep` against locked XRPL vault balances.
 
 ### 7. Midnight Passport ACC Composition
 
@@ -272,6 +288,7 @@ Because [MIP-0012](./mip-0012-native-asset-custody.md) deposits are permissionle
 #### 7.3 Zero-DUST Fee Abstraction (`C24`)
 XRP holders onboarding to Midnight Passport MUST NOT be required to hold NIGHT or DUST:
 - Clients balance `['shielded', 'unshielded']` only and hand the proven transaction to a substitutable DUST Sponsor service (`adapter-broadcast` / `sponsorFees`), which balances `['dust']` and submits within the transaction's TTL.
+- The sponsor MUST decode `provenTransactionHex` directly (never trusting caller-supplied target contract, circuit, fee, or TTL metadata), recheck remaining TTL immediately prior to submission inside its serialized queue, bound each submission with a finite timeout so one hung submission cannot stall the queue, and enforce queue depth, per-requester quotas, and daily DUST budgets.
 - The sponsor MUST NOT be treated as an authorizing party in any Bridge or ACC circuit.
 - Sponsors MAY recoup operating costs via a transparent basis-point bridge fee denominated in the bridged XRPL asset (deducted explicitly in-circuit), or via Midnight's Capacity Exchange once its public integration interface is published.
 
@@ -279,9 +296,9 @@ XRP holders onboarding to Midnight Passport MUST NOT be required to hold NIGHT o
 
 #### 8.1 Dual-Signed Account Linking (XRPL Wallet ↔ Passport ACC)
 Because XRPL wallets cannot directly sign [MIP-0030](./mip-0030-ecdsa-account-authorisation.md) `k1` envelope-0 challenges, linking an XRPL `r-address` to a Passport account MUST use dual proof-of-possession:
-1. The server generates a single-use, session-bound 32-byte `nonce` with TTL `<= 300s`.
+1. The server generates a single-use, session-bound 32-byte `nonce` with finite issued-at and expiry timestamps (TTL `<= 300s`, rejecting non-finite, future-dated, or empty-session requests) and atomically consumes the nonce on verification.
 2. **Midnight side:** User completes Passport Signed Sign-In ([MIP-0033](./mip-0033-scoped-grants.md) §10) verified server-side against the ACC and `@midnames/sdk` name registry root.
-3. **XRPL side:** User signs a Xaman `SignIn` pseudo-transaction (or CAIP-122 `xrpl` message) carrying `MemoData = persistentHash("mip-xxxx:xrpl:link[v1]", acc_address, xrpl_network_id, nonce)`. The server MUST verify the XRPL signature cryptographically (e.g., via `verify-xrpl-signature`) and, in Xaman xApp mode, MUST verify the JWT claim `accountaccess === "FULL"`.
+3. **XRPL side:** User signs a Xaman `SignIn` pseudo-transaction (or CAIP-122 `xrpl` message) carrying `MemoData = persistentHash("mip-xxxx:xrpl:link[v1]", sha256(midnight_network), acc_address, xrpl_network_id, xrpl_account_id_20b, nonce, expires_at_ms)`. The server MUST cryptographically verify the XRPL secp256k1/Ed25519 signature over this exact digest, verify that the signing public key controls the claimed `xrpl_account_id_20b` (accounting for `lsfDisableMaster` and `RegularKey`), and in Xaman xApp mode MUST verify the JWT claim `accountaccess === "FULL"`.
 4. **Privacy rule:** The link record SHOULD remain private (stored in encrypted WPP storage or server session) unless the user explicitly consents to publishing a W3C DID binding (`did:xrpl:1:<r-address>` via `DIDSet` referencing `did:midnight`).
 
 #### 8.2 Xaman xApp WebAuthn Handoff Rule
@@ -294,19 +311,24 @@ In mobile xApp WebViews where WebAuthn `navigator.credentials` (`p256` passkeys 
 Mirroring the SDK architecture's `mn-passport-ecosystems` packages (`/solana` and `/evm`), a conforming XRPL ecosystem adapter:
 - MUST depend only on `mn-passport-protocol` (holding no private keys and no ACC runtime).
 - Exposes a lightweight request interface (`connect()`, `signAndSubmitXrplTx(txJson)`, `signMessage(memo)`) to XRPL dApps so Passport appears alongside Xaman and browser wallets.
-- Routes each request to the Passport `owner` popup, where the user approves a human-readable XRPL intent with a Passkey tap; the ACC authorizes the `mip-xxxx:xrpl:intent[v1]` digest; and `adapter-multi-chain` obtains the XRPL signature from a substitutable MCS/MPC signing network (or an XRPL `DelegateSet` / `SignerListSet` controller) and returns the validated XRPL transaction hash and `TransactionResult`.
+- Sends the raw `txJson` (requiring `Account`, `TransactionType`, `Fee`, `Sequence`/`TicketSequence`, and `LastLedgerSequence`) plus a fresh 32-byte `nonce` to Passport `owner`. Passport `owner` MUST independently compute the canonical XRPL binary encoding commitment (via `ripple-binary-codec`, never `JSON.stringify`), derive the browser-verified `MessageEvent.origin`, render its own deterministic human-readable transaction summary (never trusting dApp-supplied text), and authorize `persistentHash("mip-xxxx:xrpl:intent[v1]", acc_address, xrpl_network_id, sha256(origin), canonical_tx_commitment, nonce)`. The connector MUST verify that the returned `requestId`, `accAddressHex`, `xrplChain`, `canonicalTxCommitmentHex`, and `intentDigestHex` match the request before resolving.
 
 #### 8.4 Optional Compliance Interoperability (`XLS-70` ↔ Passport ZK Proofs)
 Where a dApp requires regulatory compliance:
 - **XRPL → Midnight:** An attestor MAY verify an active XRPL `Credential` (`XLS-70`) or Xaman KYC attestation and issue a private leaf into Passport's attestation tree (`C18–C19`), allowing the holder to prove eligibility inside Midnight circuits via ZK selective disclosure (`C20`) without revealing their XRPL `r-address`.
 - **Midnight → XRPL:** A holder MAY present a Midnight Passport selective-disclosure proof to an XRPL Credential Issuer, which submits `CredentialCreate` for a fresh XRPL address so the user can participate in XRPL Permissioned Domains and `DepositAuth`-gated pools.
 
-### 9. Versioning
+### 9. Versioning and Post-Quantum Evolution (`MIP-0036` & `LFDT-Nightstream`)
 
 This MIP uses two versioning axes:
 
 1. **Wire and hash format version (`[vN]` / `/vN`):** Carried in every [MIP-0021](./mip-0021-domain-separation.md) domain separator (`mip-xxxx:xrpl:*[v1]`) and XRPL memo type (`mip-xxxx/deposit/v1`). Adding optional `MIP-0018` metadata keys or supporting additional XRPL networks (`xrpl:<N>`) is a backwards-compatible amendment requiring no version bump. Changing any `domainSep` preimage, binary asset descriptor layout, or fail-closed settlement invariant MUST increment the version suffix (`[v2]`) via a superseding MIP that lists this MIP in `Replaces`.
-2. **Ecosystem adapter version:** Follows `mn-passport-protocol` semantic versioning (`PROTOCOL_VERSION`).
+2. **Ecosystem adapter & committee auth scheme version:** Follows `mn-passport-protocol` semantic versioning (`PROTOCOL_VERSION`) and explicit `auth_scheme` identifiers (`jubjub-schnorr-v1`, reserving `ml-dsa-65-v2`, `musig-l-nightstream-v2`, and `nightstream-xrpl-ivc-v3`).
+
+#### 9.1 Post-Quantum Readiness & Roadmap
+- **Phase 1 (Active in V1):** All deterministic asset derivations, nullifiers, and signing digests use **SHA-256 (`persistentHash`)**, retaining 128-bit post-quantum collision/preimage security. Shielded `sXRP`, `sRLUSD`, and `sMPT` notes held in Passport ACCs automatically inherit [MIP-0036](./mip-0036-post-quantum-note-encryption-zswap.md) (**X-Wing / ML-KEM-768 + X25519** hybrid note encryption) at the Zswap layer, mitigating *harvest-now, decrypt-later* attacks with zero bridge-contract changes.
+- **Phase 2 (Post-Quantum Committee & XRPL PQ Keys):** Once Midnight exposes post-quantum signature verification primitives and XRPL activates post-quantum account keys, bridge deployments upgrade committee attestations from `jubjub-schnorr-v1` to lattice-based threshold signatures (**ML-DSA** / **MuSig-L**, as studied in `LFDT-Nightstream/MVE-Planning`) via epoch rotation without altering canonical `domainSep` or token `color` identities.
+- **Phase 3 (Trustless `LFDT-Nightstream` / `Starstream` Proving):** Today, [`LFDT-Nightstream/Nightstream`](https://github.com/LFDT-Nightstream/Nightstream) (Module-SIS lattice IVC folding) is unaudited research code whose v1 proofs are non-zero-knowledge and bounded to 64 steps, so it is intentionally excluded from V1. Once Nightstream reaches audited, zero-knowledge production readiness on Midnight, a superseding `[v2]`/`[v3]` profile can replace committee mint attestations with post-quantum Nightstream IVC proofs of XRPL UNL consensus and `meta.delivered_amount` inclusion.
 
 ## Rationale
 
@@ -407,15 +429,17 @@ Conforming implementations MUST pass the following normative test suite (machine
 - **A5 (`MIP-0018` provenance verification):** Two-event `TokenMetadata` emission for `sRLUSD` (`xrpl_kind = 2`) decodes cleanly and passes recomputed `domainSep` equality check.
 - **A6 (Joined ACC withdrawal + transient burn):** `ACC.withdraw_shielded_to_contract` joined via `Transaction.addIntent` with `XrplBridge.burn_to_xrpl` settles `SucceedEntirely` on localnet/preprod with a zero-DUST user via sponsor, preserving surviving change coin.
 
-### Normative Must-Reject Vectors (`R1–R8`)
+### Normative Must-Reject Vectors (`R1–R10`)
 - **R1 (Partial Payment inflation):** XRPL `Payment` with `tfPartialPayment`, `Amount = 1000`, `meta.delivered_amount = 10` → minting `1000` MUST fail; only `10` is admissible.
 - **R2 (Unvalidated XRPL ledger):** Deposit with `validated: false` or `TransactionResult != "tesSUCCESS"` → MUST reject.
-- **R3 (Duplicate deposit replay):** Submitting an already-consumed `(xrpl_network_id, xrpl_tx_hash)` → Bridge circuit MUST abort.
-- **R4 (Spoofed `MIP-0018` provenance):** Event whose `xrpl_vault` or `xrpl_issuer` hashes to a different `domainSep` than the event header → Consumer MUST reject provenance.
+- **R3 (Duplicate deposit replay):** Submitting an already-consumed domain-separated deposit nullifier `persistentHash("mip-xxxx:xrpl:dep[v1]", xrpl_network_id, xrpl_tx_hash)` → Bridge circuit MUST abort.
+- **R4 (Spoofed `MIP-0018` provenance / missing allowlist / wrong decimals):** Event whose `xrpl_vault` or `xrpl_issuer` hashes to a different `domainSep`, omitted/untrusted `trustedBridgeContracts`, malformed payload, or `decimals != 6` for native XRP → Consumer MUST fail closed.
 - **R5 (Cross-network replay):** Deposit attested for `xrpl:1` (Testnet) submitted to a `midnight:mainnet` bridge expecting `xrpl:0` → MUST reject.
 - **R6 (Clawback-enabled asset under default policy):** IOU with `lsfAllowTrustLineClawback` or MPT with `tfMPTCanClawback` submitted to a default bridge → MUST reject.
-- **R7 (Illegal `"XRP"` IOU currency code):** `asset_kind = 0x02` with standard code `"XRP"` or 20-byte non-standard code starting with `0x00` → MUST reject.
-- **R8 (Xaman xApp read-only JWT):** xApp linking request whose JWT carries `accountaccess !== "FULL"` or whose Passport sign-in nonce belongs to another session → MUST reject.
+- **R7 (Illegal IOU currency codes):** `asset_kind = 0x02` with `"XRP"`, invalid 3-char characters (e.g. `"a.b"`), `0x00`-prefixed 40-hex, or `0x03`-prefixed AMM LP token code → MUST reject.
+- **R8 (Xaman link forgery / replay):** Read-only xApp JWT (`accountaccess !== "FULL"`), invalid/mismatched XRPL cryptographic signature, unbound `xrpl_account_id`, non-finite/future timestamp, empty/mismatched session, or replayed nonce → MUST reject.
+- **R9 (Single-signer mint / cap violation):** Single committee member attempting to mint without M-of-N distinct threshold signatures or exceeding per-asset `maxMintPerTx` → Bridge circuit MUST abort.
+- **R10 (Zero recipient / unsupported mode / unsafe burn destination):** Zero 32-byte recipient, unsupported `"unshielded"` deposit mode, zero or vault XRPL burn destination, or `hasDestTag == 0` with `destTag != 0` → MUST reject.
 
 ### End-to-End Regression & Failure-Mode Tests
 - XRPL Testnet (`xrpl:1`) ↔ Midnight Preprod (`midnight:preprod`) full round-trip for XRP, IOU, and MPT.
@@ -437,6 +461,8 @@ Conforming implementations MUST pass the following normative test suite (machine
 - [MIP-0023: Committee Bridge Consensus Integration](./mip-0023-committee-bridge-consensus.md)
 - [MIP-0030: ECDSA Authorisation for Custody Accounts](./mip-0030-ecdsa-account-authorisation.md)
 - [MIP-0033: Scoped Grants and dApp Connection for Custody Accounts](./mip-0033-scoped-grants.md)
+- [MIP-0036: Post-Quantum Note Encryption for Zswap](./mip-0036-post-quantum-note-encryption-zswap.md)
+- LFDT-Nightstream (Post-Quantum Lattice Proving System & Starstream): https://github.com/LFDT-Nightstream
 - Midnight Passport Architecture & C25 Cross-Chain Interface: https://github.com/midnightntwrk/passport/blob/main/docs/plans/components/C25-cross-chain-integration-interface.md
 - Midnight Passport SDK Architecture: https://github.com/midnightntwrk/midnight-passport-sdk/blob/main/docs/architecture.md
 - ChainAgnostic XRPL CAIP-2 / CAIP-10 / CAIP-19 Specifications: https://namespaces.chainagnostic.org/xrpl/README

@@ -1,16 +1,34 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "mip": "MIP-XXXX",
   "compiler": "compact 0.31.1 (language 0.23.0, runtime 0.16.0, ledger-8.0.2)",
+  "auth_scheme": "jubjub-schnorr-v1",
+  "post_quantum_profile": {
+    "assetIdentityHash": "SHA-256 (Compact persistentHash — 128-bit PQ security)",
+    "shieldedNoteConfidentiality": "MIP-0036 X-Wing (ML-KEM-768 + X25519 hybrid KEM inherited via Zswap)",
+    "committeeAuthActive": "jubjub-schnorr-v1",
+    "committeeAuthRoadmap": [
+      "ml-dsa-65-v2",
+      "musig-l-nightstream-v2",
+      "nightstream-xrpl-ivc-v3"
+    ],
+    "nightstreamReference": "https://github.com/LFDT-Nightstream/Nightstream"
+  },
   "domain_separators": {
     "xrp": "mip-xxxx:xrpl:xrp[v1]",
     "iou": "mip-xxxx:xrpl:iou[v1]",
     "mpt": "mip-xxxx:xrpl:mpt[v1]",
+    "dep": "mip-xxxx:xrpl:dep[v1]",
+    "wid": "mip-xxxx:xrpl:wid[v1]",
     "mint": "mip-xxxx:xrpl:mint[v1]",
     "burn": "mip-xxxx:xrpl:burn[v1]",
+    "reg": "mip-xxxx:xrpl:reg[v1]",
+    "pau": "mip-xxxx:xrpl:pau[v1]",
+    "ref": "mip-xxxx:xrpl:ref[v1]",
+    "rot": "mip-xxxx:xrpl:rot[v1]",
+    "sig": "mip-xxxx:xrpl:sig[v1]",
     "link": "mip-xxxx:xrpl:link[v1]",
-    "intent": "mip-xxxx:xrpl:intent[v1]",
-    "operator": "mip-xxxx:xrpl:op[v1]"
+    "intent": "mip-xxxx:xrpl:intent[v1]"
   },
   "fixtures": {
     "vault_classic_address": "rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn",
@@ -20,7 +38,8 @@
     "dest_classic_address": "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe",
     "dest_account_id_hex": "f667b0ca50cc7709a220b0561b85e53a48461fa8",
     "bridge_contract_address_hex": "1111111111111111111111111111111111111111111111111111111111111111",
-    "acc_address_hex": "2222222222222222222222222222222222222222222222222222222222222222"
+    "acc_address_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+    "link_expires_at_ms": 1800000000000
   },
   "must_accept": {
     "A1_native_xrp": {
@@ -33,11 +52,13 @@
       "color_hex": "b829bb08e5db98abaa09205f9b8de719a9066eb16f88e73514fe6dc6acaa1d82",
       "deposit_memo": {
         "MemoType": "6D69702D787878782F6465706F7369742F7631",
-        "MemoData": "7B226E6574223A226D69646E696768743A70726570726F64222C22746F223A2232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232222C226D6F6465223A22736869656C646564227D"
+        "MemoData": "7B226E6574223A226D69646E696768743A70726570726F64222C22746F223A2232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232323232222C22726563697069656E7454797065223A22636F6E7472616374222C226D6F6465223A22736869656C646564227D"
       },
+      "deposit_nullifier_hex": "266f50f6648f506860cfbafef31cd58e300b6e341674520c3f7801e3da3d1048",
       "mint_digest_25_xrp_hex": "57c1c33497d1594570e7bc5b1fd0f9dde3eb6928c6ba0d061a3ffb699e0beaac",
-      "burn_digest_10_xrp_nonce1_hex": "2d2304df8e18b5092651de120bae8116c155432b422acdcb27b1847189868401",
-      "account_link_digest_hex": "4a36456a0a20daf57138d01814a8d9319b31d4eceb1c434d91fce8732c1d2df8"
+      "withdrawal_id_10_xrp_hex": "9e6b617c7bb17426be373835c05dc1b621300c32b9ec2f917b6d9830fa21767a",
+      "burn_digest_10_xrp_hex": "7154f1d9c023204940476c74ffcba3e2e60b4093769a02666e0247174cd1e2ec",
+      "account_link_digest_hex": "15223d7410db156c9df0d7ce39be30adffc7c96f12b2adf372c54415aad7e29f"
     },
     "A2_standard_3char_iou_usd": {
       "caip2": "xrpl:0",
@@ -89,11 +110,11 @@
     },
     {
       "id": "R3",
-      "case": "Duplicate deposit replay on (xrpl_network_id, xrpl_tx_hash)"
+      "case": "Duplicate deposit replay on domain-separated (xrpl_network_id, xrpl_tx_hash)"
     },
     {
       "id": "R4",
-      "case": "Spoofed MIP-0018 provenance where recomputed domainSep != header domainSep"
+      "case": "Spoofed MIP-0018 provenance, missing trustedBridgeContracts allowlist, or wrong XRP decimals"
     },
     {
       "id": "R5",
@@ -105,11 +126,19 @@
     },
     {
       "id": "R7",
-      "case": "Illegal IOU currency code \"XRP\" or 40-hex starting with 0x00"
+      "case": "Illegal IOU currency code \"XRP\", invalid 3-char alphabet, 0x00 prefix, or 0x03 AMM LP token"
     },
     {
       "id": "R8",
-      "case": "Xaman xApp read-only JWT (accountaccess !== FULL) or unbound session nonce"
+      "case": "Xaman xApp read-only JWT, missing/invalid XRPL signature, unbound XRPL AccountID, or replayed nonce"
+    },
+    {
+      "id": "R9",
+      "case": "Single committee member minting without 2-of-3 JubJub Schnorr quorum or exceeding maxMintPerTx cap"
+    },
+    {
+      "id": "R10",
+      "case": "Zero recipient, unsupported unshielded mode, zero/vault burn destination, or non-zero tag with hasDestTag=0"
     }
   ]
 }
