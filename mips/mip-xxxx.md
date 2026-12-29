@@ -382,7 +382,7 @@ This MIP uses two versioning axes:
 
 This MIP advances from **Accepted** to **Active** when all of the following objective milestones are met and publicly evidenced:
 
-1. **Reference Bridge Contract & Vault:** At least one open-source Compact Bridge Issuer Contract (`NativeShieldedTokenFamily`) and XRPL `SignerListSet` / MPC vault reference implementation pass all normative test vectors (`A1–A6` and `R1–R8` in [Testing](#testing)).
+1. **Reference Bridge Contract & Vault:** At least one open-source Compact Bridge Issuer Contract (`NativeShieldedTokenFamily`) and XRPL `SignerListSet` / MPC vault reference implementation pass all normative test vectors (`A1–A6` and `R1–R10` in [Testing](#testing)).
 2. **Independent Consumer Interoperability:** At least **two independent consumers** (e.g., Midnight Passport SDK/wallet UI and an independent indexer or Xaman xApp) decode the `MIP-0018` XRPL provenance events, recompute `domainSep`/`color`, and reject spoofed metadata (`R4`).
 3. **End-to-End Testnet Receipts:** Published, reproducible transaction receipts across **XRPL Testnet (`xrpl:1`) ↔ Midnight Preprod (`midnight:preprod`)** demonstrating:
    - Native XRP deposit → shielded `sXRP` inside a Schema-10 Passport ACC (zero-DUST user, sponsored via `C24`).

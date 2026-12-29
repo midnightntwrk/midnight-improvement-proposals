@@ -48,7 +48,11 @@
   "must_accept": {
     "A1_native_xrp": {
       "caip2": "xrpl:0",
-      "caip19": "xrpl:0/slip44:144",
+      "caip19_parts": {
+        "chain_id": "xrpl:0",
+        "asset_namespace": "slip44",
+        "asset_reference": "144"
+      },
       "asset_kind": 1,
       "xrpl_network_id": 0,
       "vault": "rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn",
@@ -66,7 +70,11 @@
     },
     "A2_standard_3char_iou_usd": {
       "caip2": "xrpl:0",
-      "caip19": "xrpl:0/token:USD.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "caip19_parts": {
+        "chain_id": "xrpl:0",
+        "asset_namespace": "token",
+        "asset_reference": "USD.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+      },
       "asset_kind": 2,
       "currency": "USD",
       "currency_20_hex": "0000000000000000000000005553440000000000",
@@ -76,7 +84,11 @@
     },
     "A3_nonstandard_40hex_iou_rlusd": {
       "caip2": "xrpl:0",
-      "caip19": "xrpl:0/token:524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "caip19_parts": {
+        "chain_id": "xrpl:0",
+        "asset_namespace": "token",
+        "asset_reference": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+      },
       "asset_kind": 2,
       "currency": "524C555344000000000000000000000000000000",
       "currency_20_hex": "524c555344000000000000000000000000000000",
@@ -86,7 +98,11 @@
     },
     "A4_mpt_issuance": {
       "caip2": "xrpl:0",
-      "caip19": "xrpl:0/xls33:00070C44E5E961C6A025C9404AA7B662DD1DF975BE75D13E",
+      "caip19_parts": {
+        "chain_id": "xrpl:0",
+        "asset_namespace": "xls33",
+        "asset_reference": "00070C44E5E961C6A025C9404AA7B662DD1DF975BE75D13E"
+      },
       "asset_kind": 3,
       "mpt_issuance_id_hex": "00070c44e5e961c6a025c9404aa7b662dd1df975be75d13e",
       "domainSep_hex": "3e1f56577823a2bf20103b959b03a229ffc176099d56f5e18520cfb59a7d4726",
