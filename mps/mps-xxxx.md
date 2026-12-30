@@ -49,7 +49,7 @@ Midnight provides foundational primitives for shielded native tokens (`MIP-0011`
 2. **XRPL settlement and issuer hazards break naive bridge assumptions.**
    XRPL payments and issued assets exhibit protocol behaviors that cause loss of funds or under-collateralization when ignored:
    - **Partial payments (`tfPartialPayment`):** A validated `tesSUCCESS` payment can deliver far less than `tx.Amount`; only `meta.delivered_amount` reflects actual credited value.
-   - **Transfer fees, freezes, and issuer clawback:** Trust Line IOUs and MPTs may enforce `TransferRate` / `TransferFee`, global or individual freezes, and issuer clawback (`lsfAllowTrustLineClawback`, `tfMPTCanClawback`). If custodied XRPL reserves are frozen or clawed back while Midnight-side shielded tokens remain spendable, supply conservation fails.
+   - **Transfer fees, freezes, and issuer clawback:** Trust Line IOUs and MPTs may enforce `TransferRate` / `TransferFee`, global or individual freezes, and issuer clawback (`lsfAllowTrustLineClawback`, `tfMPTCanClawback`). Unlike public XRPL—where clawback targets a specific holder—a shielded Midnight pool is backed by an omnibus XRPL vault; if an issuer claws back custodied reserves while Midnight-side shielded tokens remain spendable, the resulting under-collateralization is unattributable to any individual shielded holder and socializes the shortfall across all holders unless explicitly bounded or prevented.
    - **Redemption failures and tag routing:** Outbound XRPL payouts can fail with `tec*` codes (such as `tecNO_LINE`, `tecNO_AUTH`, `tecDST_TAG_NEEDED`, or insufficient reserve), and exchange or custodial deposits rely on `SourceTag` / `DestinationTag`. Without single-outcome recovery rules, failed deposits or withdrawals can be stranded or paid twice.
 
 3. **Unresolved custody, governance, and provenance trust model.**
@@ -105,7 +105,7 @@ Community and editor input is needed on the following questions before normative
 
 1. **Trust and custody model:** Who should be eligible to operate an XRPL custody vault under an ecosystem standard (independent M-of-N multisig, distributed MPC/TSS, or future ZK light-client verification)? Who should hold emergency pause authority, and should pauses always remain fail-closed until quorum unpause?
 2. **Bridge-bound colors vs. canonical asset registry:** Should a Midnight token color bind to a specific bridge contract address (isolating per-bridge custody risk at the cost of requiring a trusted bridge allowlist and splitting liquidity), or should Midnight pursue a canonical governed asset registry?
-3. **Issuer clawback and freeze policy:** Should standards reject clawback-enabled XRPL IOUs and MPTs by default, or allow opt-in representations with mandatory on-chain provenance flags and automatic pause rules?
+3. **Issuer clawback and freeze policy:** Should standards reject clawback-enabled XRPL IOUs and MPTs by default, or allow opt-in representations with mandatory on-chain provenance flags, automatic pause rules, and an explicit up-front shortfall/loss-allocation rule specifying who absorbs an unattributable vault clawback?
 4. **Cross-chain privacy floor:** Should stealth or ephemeral deposit targets and fresh exit addresses be normative requirements, or recommended best practices paired with mandatory linkability disclosure?
 5. **Cryptographic agility:** How should cross-chain asset identifiers and attestations align with Midnight's post-quantum and crypto-agility work (`MPS-0050`, `MPS-0058`) without creating premature dependencies on Draft MIPs?
 
