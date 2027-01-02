@@ -4,3 +4,7 @@ useDefault = true
 [[allowlists]]
 description = "MIP-0031 test vectors: publicly known test keys, never real credentials"
 paths = ['''^mips/mip-0031-message-signing/vectors\.json$''']
+
+[[allowlists]]
+description = "MIP-0044 test vectors: secp256k1 generator point used as a public test key, never a real credential"
+paths = ['''^mips/mip-0044-typed-wallet-signing/signatures\.json$''']
