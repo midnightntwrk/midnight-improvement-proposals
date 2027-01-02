@@ -189,9 +189,9 @@ considered and rejected (Rationale R2).
 ### 3. Public ledger state
 
 ```compact
-export ledger round: Uint<64>;
-// Strictly increased by every state-changing circuit. Gives the seam a
-// replay anchor and observers a cheap consistency post-condition.
+export ledger round: Counter;
+// Strictly increased by every state-changing circuit. Observers use it
+// as a cheap consistency post-condition. It is not a replay anchor.
 
 export ledger enc_key: Bytes<32>;
 // The account encryption public key. Depositors encrypt coin
@@ -223,14 +223,19 @@ following observable semantics:
 1. The caller proves authority by a mechanism an instantiating
    standard specifies. The proof MUST bind to the specific call: at
    minimum to the circuit identity, its arguments, and a freshness
-   element that the contract state advances (the `round` counter of
-   section 3). A witness-supplied secret entering the call's own proof
-   satisfies the binding, freshness included, by construction, because
-   the transaction transcript pins the pre-state it executes against; a
-   transferable artefact such as a signature MUST cover the freshness
-   element explicitly, since INV-7 on its own does not make stale
-   authorisations fail.
-2. On success, the circuit proceeds and `round` is incremented.
+   element. The freshness element is contract state that the gated
+   call reads and advances, and that no deposit or inbox append
+   writes; the account standard's authorisation counter is an
+   example. Because the call reads it, the transaction transcript pins
+   it. A witness-supplied secret entering the call's own proof
+   therefore satisfies the binding, freshness included, by
+   construction; a transferable artefact such as a signature MUST
+   cover the freshness element explicitly, since INV-7 on its own does
+   not make stale authorisations fail. `round` is not a freshness
+   element. Item 2 increments it without reading it, so the increment
+   pins nothing.
+2. On success, the circuit proceeds and `round` is incremented by one.
+   The increment MUST NOT read `round`.
 3. On failure, the circuit aborts; no state changes.
 
 Conforming contracts MUST document which instantiating standard their
@@ -254,7 +259,28 @@ former. The instantiating standard selects and profiles these.
 
 Deposits (sections 5 and 6.2) and inbox appends (section 6.2) are
 permissionless: anyone may fund the account or contribute a discovery
-entry. They still increment `round`.
+entry. They still increment `round`, without reading it.
+
+*Non-normative note.* Under item 1, a deposit leaves every
+authorisation valid. Through its reads, it invalidates a pending
+transaction only if that transaction reads a cell the deposit writes.
+The transaction is then rebuilt and proven again under the same
+authorisation. A deposit can also change a pending transaction's
+storage cost. In offline replay of the Passport implementation in
+progress, this took a pending call outside the gas the ledger's
+transaction builder had declared for it, and the call was rebuilt. On
+a local node such a call was recorded as failed and charged, and the
+rebuilt call settled. Two cells of section 3 remain shared between
+deposits and gated circuits:
+
+- a color's entry in `unshielded_balances`, read by an unshielded
+  deposit and by a withdrawal or payment of the same color;
+- `inbox_count`, read by a shielded deposit and by every other inbox
+  writer, including a gated append and the receiving leg of a direct
+  transfer (section 6.6).
+
+A gated call that reads `round` is invalidated by every state-changing
+call, deposits included.
 
 ### 5. Unshielded custody
 
@@ -741,6 +767,12 @@ valid; they do not conform to INV-2 and carry the documented publicity
 leak, and migrating requires spending held coins into a conforming
 instance. Wallets unaware of this standard are unaffected.
 
+The `round` correction in sections 3 and 4 changes no stored layout: a
+`Counter` occupies the same 64-bit cell as a `Uint<64>`. An
+implementation that increments `round` by reading it must change every
+such circuit, which changes their verifier keys. Updating this
+document does not alter an installed verifier.
+
 ## Security Considerations
 
 - **S1. Secretless coins.** A contract-owned coin's commitment and
@@ -828,6 +860,22 @@ instance. Wallets unaware of this standard are unaffected.
   the baseline realisation through both custody patterns. Remaining
   dependency: an indexer surface for contract-transaction enumeration
   (Path to Active).
+- **`round` correction.** Sections 3 and 4 earlier typed `round` as
+  `Uint<64>` and named it the freshness element. An increment written
+  as a read and a write pins the transaction to the value read, so any
+  permissionless deposit invalidated every pending authorised
+  transaction. The Passport implementation in progress declares
+  `round` a `Counter`, and no circuit of its account contract reads it.
+  Freshness comes from per-enrolment nonces, per-grant nonces, an
+  account-wide grant issuance serial and per-field revision counters.
+  On a local node, an owner withdrawal, a grant withdrawal and a
+  recovery cancellation settled after an intervening credit of another
+  color, and a cancellation settled after a shielded deposit. A
+  same-color credit still conflicts with the withdrawal. A cancellation
+  on an account holding no unshielded balance was recorded as failed
+  and charged after the account's first unshielded credit. A local
+  replay of the same proof ran out of gas. Rebuilt under the same
+  approval, the cancellation settled.
 - This MIP contains no implementation code; the artefacts above are its
   evidence base, and the reference implementation is an acceptance
   criterion, not an existing artefact.
