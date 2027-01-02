@@ -1,0 +1,7 @@
+{
+  "note": "Index only. This file is not a new vector set and it holds no secret.",
+  "files": [
+    "vectors-hybrid3.json",
+    "vectors-grade2.json"
+  ]
+}

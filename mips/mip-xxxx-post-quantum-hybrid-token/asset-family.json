@@ -1,0 +1,14 @@
+{
+  "mapping_version": 1,
+  "note": "Public protocol names are not the strings the circuits hash. Governance, migration, and verifier replacement have no circuit in this package.",
+  "entries": [
+    {"public": "qvitrn-asset-fungible", "circuit": "qvitrn-token-1-bal"},
+    {"public": "qvitrn-asset-nft", "circuit": "qvitrn-nft-1-token"},
+    {"public": "qvitrn-asset-sft", "circuit": "qvitrn-sft-et-1-lot"},
+    {"public": "qvitrn-asset-et", "circuit": "qvitrn-sft-et-1-rec"},
+    {"public": "qvitrn-asset-governance", "circuit": null},
+    {"public": "qvitrn-asset-migration", "circuit": null},
+    {"public": "qvitrn-asset-verifier", "circuit": null}
+  ],
+  "not_public": ["qvitrn-fungible-1-bal", "qvitrn-sft-et-1-lotid"]
+}
